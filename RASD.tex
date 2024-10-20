@@ -8,13 +8,14 @@
 \usepackage{fancyhdr} % For headers and footers
 \usepackage{xcolor}
 \usepackage{array}
-
+\usepackage{longtable}
 
 \usepackage[T1]{fontenc}
 \usepackage[utf8x]{inputenc}
 \usepackage{fullpage}
 \usepackage{tikz}
 \usepackage{tikz-uml}
+\usepackage{float}
 \geometry{top=3cm, bottom=3cm, left=2.5cm, right=2.5cm} % Set page margins
 
 \sloppy
@@ -50,8 +51,10 @@
     
     % Document title
     {\Huge \textbf{Students \& Companies}}
-
     \vspace{1cm}
+    {\Huge \textbf{\\Requirements Analysis and Specification Document}}
+    
+    \vspace{0.3cm}
 
     % Authors section
     {\Large \textbf{Authors:}}
@@ -81,10 +84,224 @@
 \newpage
 \section{Introduction}
 \subsection{Purpose}\label{subsec:purpose}
+In a world where professional roles are becoming increasingly specialize, where there seems to be an expert for everything, and where companies are sometimes uncertain about which specialized figure best fits their needs, is it possible to not only facilitate the meeting of these two distinct realities but also ensure it becomes a mutually beneficial experience?\\ \\
+The "Students \& Companies" (S\&C) platform is designed to bridge the gap between university students seeking internships and companies offering them, aligning student qualifications with company needs. The system aims to streamline the process of matching students with internship opportunities utilizing a combination of manual search features and automated recommendation mechanisms. Additionally, this platform will enhance both the student’s CV and the internship description, making them more appealing to the respective parties. It will also facilitate the interview and selection process, ultimately contributing to a more positive and productive internship experience overall.\\ \\
+This document will outline the functional and non-functional requirements for the S\&C platform, providing a clear framework to guide its development process.
+
+
+\subsubsection{Goals}\label{subsubsec:goals}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|m{2cm}|m{14cm}|}
+        \hline
+        \textbf{Goal} & \textbf{Description} \\
+        \hline
+        G &  Help match university students looking for internships and companies offering them \\
+        \hline
+        G &  Provide suggestions both to students and companies to make their submissions more appealing for their counterparts \\
+        \hline
+        G & Provides interested parties with mechanisms to keep track and monitor the outcomes of the matchmaking process\\
+        \hline
+        G &  Provides spaces where interested parties can show information about the current status of the ongoing internship\\
+        \hline
+        G &  Provides spaces where interested parties can give a feedback about the current internship\\
+        \hline
+        G &  Permits the monitoring of internships by Universities\\
+        \hline
+    \end{tabular}
+    \label{tab:effort}
+\end{table}
+
 \subsection{Scope}\label{subsec:scope}
+
+This document focuses on addressing the primary interactions between students seeking internships and companies offering them through the Students\&Companies (S\&C) platform. The core functionality involves managing internship offers, student profiles, and the matchmaking process, ensuring that both parties can efficiently connect and communicate.
+
+Universities can implement this platform to streamline the process of helping students find valuable internships. Additionally, they remain involved throughout the entire process, acting as overseers and handling any concerns or complaints from both students and internship providers.
+
+
+\subsubsection{World Phenomena}\label{subsubsec:world_phenomena}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|m{2cm}|m{14cm}|}
+        \hline
+        \textbf{Code} & \textbf{Description} 
+        \\ \hline
+        W1 & The university decides to adopt S\&C system to handle internships. \\ \hline
+        W2 & The company opens a project requiring an internship \\ \hline
+        W3 & The group following a project of the company have a meeting about opening a new internship role in their team \\ \hline 
+        W4 & The company decides to open a new internship position in a project (just created or already existing) and its term*   \\ \hline
+        W5 & The student prepares their curriculum vitae (CV). \\ \hline
+        W6 & The company conducts one or multiple interview with a student outside the system. \\ \hline
+        W7 & The company decide that is better to change the terms of an already posted internship \\ \hline 
+        W8 & The student finds an internship offline or through external sources \\ \hline
+        W9 & The intern works in the project \\ \hline
+               
+        
+    \end{tabular}
+    \caption{List of World Events}
+    \label{tab:world_events}
+\end{table}
+
+ * To know more about what we intend as term of the internship watch in the definition section.
+
+\newpage
+\subsubsection{Shared Phenomena}\label{subsubsec:shared_phenomena}
+
+\begin{longtable}{|m{2cm}|m{14cm}|}
+    \hline
+    \textbf{Code} & \textbf{Description} \\ \hline
+    \endfirsthead
+
+    \hline
+    \textbf{Code} & \textbf{Description} \\ \hline
+    \endhead
+
+    \hline
+    \endfoot
+
+    \hline
+    \endlastfoot
+
+    SP1 & University creates its university profile* in the system \\ \hline
+    SP2 & The company creates its company profile* in the system \\ \hline
+    SP3 & The company posts a new internship offer in the system. \\ \hline
+    SP4 & The company uses the analyzer tool to make the project description requiring the internship more appealing \\ \hline
+    SP5 & The company changes the terms of the internship in the system \\ \hline
+    SP6 & The student creates his/her student profile into the system. \\ \hline
+    SP7 & The student inputs the document about his/her CV \\ \hline
+    SP8 & The student inputs his/her soft/hard skills using tags \\ \hline
+    SP9 & The student uses the analyzer tool of the system to improve his CV based on the offer \\ \hline
+    SP10 & The student submits an application for an internship through the system. \\ \hline
+    SP11 & The student decides to withdraw his/her application \\ \hline
+    SP12 & The company views the student’s profile and downloads their CV from the system. \\ \hline
+    SP13 & The company sends to the student a timed psycho-attitudinal test \\ \hline
+    SP14 & The student answers the standardized psycho-attitudinal test whenever he/she wants but before a certain deadline \\ \hline
+    SP15 & The company asks the student for an interview selecting a date \\ \hline
+    SP16 & The student accepts the date of the interview or asks for rescheduling \\ \hline
+    SP17 & After the interview, the company compiles a questionnaire regarding impression and result of the process \\ \hline
+    SP18 & Company selects the best candidate and eventually sends him/her the contract to sign \\ \hline
+    SP19 & Best candidate student signs the contract becoming the intern of that company \\ \hline
+    SP20 & The student and company that have already established an autonomous agreement can input the details of their agreement to leverage the system's capabilities afterward. \\ \hline
+    SP21 & The company decides to remove the internship advertisement (either because they found the right candidate or due to a change of plan) \\ \hline
+    SP22 & The company provides feedback on the student’s internship experience through the system. \\ \hline
+    SP23 & The student provides feedback on their internship experience with the company. \\ \hline
+    SP24 & Both student and company provide feedback and suggestion about a possible improvement of the system \\ \hline
+    SP25 & The university mediates between intern and the company (handling the complaints from both). \\ \hline
+    SP26 & The student updates their profile or CV in the system. \\ \hline
+    SP27 & University or the company decides to terminate early the internship \\ \hline
+    SP28 & The system sends a notification to the student about relevant internship offers. \\ \hline
+    SP29 & The system recommends a student for an internship offer to a company, based on their qualifications. \\ \hline
+    SP30 & The system notifies the company when a student has submitted an application. \\ \hline
+    SP31 & The system shows available internships to the student based on the filters they set. \\ \hline
+    SP32 & The system sends information about the best fitting student for a specific internship opportunity. \\ \hline
+    SP33 & The system displays to the company a list of students sorted by various criteria (such as university scores, number of projects, skills, etc.). \\ \hline
+    SP34 & The system notifies the student if the company decides to change the terms of the internship. \\ \hline
+    SP35 & The system reminds the student and company about the scheduled interview beforehand. \\ \hline
+    SP36 & The system notifies the student when the company submits their decision. \\ \hline
+    SP37 & The system forwards complaints from the university to the company. \\ \hline
+    SP38 & The system forwards complaints from the company to the university. \\ \hline
+    SP39 & The system informs the student/company/university about the internship termination. \\ \hline
+\end{longtable}
+ * To know more about what we intend as company profile, student profile or university profile watch in the definition section.
+
+\newpage
 \subsection{Definitions, Acronyms, Abbreviations}\label{subsec:definitions_acronyms_abbreviations}
+\subsubsection{Definitions}\label{subsubsec:definitions}
+
+
+\begin{longtable}{|p{5cm}|p{11cm}|}
+    \hline
+    \textbf{Acronym} & \textbf{Description} \\
+    \hline
+    \endfirsthead
+    
+    \hline
+    \textbf{Acronym} & \textbf{Description} \\
+    \hline
+    \endhead
+
+    \hline
+    \endfoot
+
+    \hline
+    \caption{List of definitions}
+    \label{tab:abbreviations}
+    \endlastfoot
+
+    Terms of the internship & Term of the internship is a broad term that includes: 
+    \begin{enumerate}
+        \item The possible salary of the intern
+        \item The possible tangible and intangible benefits of the intern
+        \item Whether or not the internship will include an initial training
+        \item Whether or not the internship will include a mentorship
+    \end{enumerate} \\
+    \hline
+    Company profile & Company profile might include: 
+    \begin{enumerate}
+        \item Company Overview: company name, logo, mission and vision statements, company type (public, private, nonprofit)
+        \item Company industry sector info 
+        \item Products and Services
+        \item Company Culture and Values
+        \item Internship Opportunities: Current internship openings
+        \item Contact and Engagement Information: Official website link, contact details, social media profiles
+    \end{enumerate} \\
+    \hline
+    Student profile & Student profile might include: 
+    \begin{itemize}
+        \item General information (name, surname, email, phone...)
+        \item Area of expertise
+        \item Technical Skills, proficiencies
+        \item CV 
+        \item Reference to university
+        \item Links to previous projects done
+    \end{itemize} \\
+    \hline
+    University profile & University profile might include: 
+    \begin{itemize}
+        \item General information (name, city, ...)
+        \item Contact information of responsibles for internships, divided by subject
+        \item Technical Skills, proficiencies
+    \end{itemize} \\
+    \hline
+\end{longtable}
+
+
+\subsubsection{Acronyms}\label{subsubsec:acronyms}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|m{2cm}|m{14cm}|}
+        \hline
+        \textbf{Acronym} & \textbf{Description} \\
+        \hline
+        CV & Curriculum Vitae \\
+        \hline
+        RASD & Requirements Analysis and Specification Document \\
+        \hline
+        WPX & World Phenomena number X \\
+        \hline
+        SPX & Shared Phenomena number X \\
+        \hline
+        GX & Goal number X \\
+        \hline
+        DX & Domain assumption number X \\
+        \hline
+        RX & Requirement number X \\
+        \hline
+    \end{tabular}
+    \caption{List of Abbreviations}
+    \label{tab:abbreviations}
+\end{table}
+
+\subsubsection{Abbreviations}\label{subsubsec:abbreviations}
+
+
 \subsection{Revision History}\label{subsec:revision_history}
 \subsection{Reference Documents}\label{subsec:reference_documents}
+\begin{description}[font=$\bullet$]
+\item The specification document “Assignment RDD AY 2024-2025.pdf”
+\end{description}
 \subsection{Document Structure}\label{subsec:document_structure}
 
 \newpage
@@ -93,7 +310,43 @@
 \subsection{Product Perspective}\label{subsec:product_perspective}
 \subsection{Product Functions}\label{subsec:product_functions}
 \subsection{User Characteristics}\label{subsec:user_characteristics}
+
 \subsection{Assumptions, Dependencies, and Constraints}\label{subsec:assumptions_dependencies_constraints}
+\subsubsection{Domain Assumptions}\label{subsec:domain_assumptions}
+
+\begin{table}[H]
+    \centering
+    %Used to adjust height of rows, remember to set \egroup after \end{tabular}
+    \bgroup
+    \def\arraystretch{2}%
+    %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+    \begin{tabular}{|m{2cm}|m{14cm}|}
+        \hline
+        \textbf{Identifier} & \textbf{Description} \\
+        \hline
+        D & The student enrolled into an university that adopted S\&C use it to handle their internship\\
+        \hline
+        D &  The students provide accurate and truthful information and CVs. \\
+        \hline
+        D &  The student consent to the analysis of his CV accordingly to GDPR parameters and are open to participate in interviews and selection processes. \\
+        \hline
+        D &  Companies must be trustworthy and not ill willed, also its personal should reflect the company will.\\
+        \hline
+        D &  Companies post complete and clear, detailed, accurate description of internship offers. Also companies commit to keep these updated to match reality, so no unexisting offer shall be accessible.\\
+        \hline
+        D & Companies and students communicate in a clear and professional manner, using the platform tools. \\
+        \hline
+        D & the company acts impartially and does not engage in favoritism. \\
+        \hline
+        D & Universities will actively monitor the status of internships, provide guidance where necessary, and intervene when problems arise.\\
+        \hline
+        D & External services (notification and authentication services, including third party APIs) are available and functional. \\
+        \hline
+    \end{tabular}
+    \egroup
+    \label{tab:domain_assumptions_table}
+\end{table}
+
 
 \newpage
 
@@ -105,6 +358,29 @@
 \subsubsection{Communication Interfaces}\label{subsubsec:communication_interfaces}
 
 \subsection{Functional Requirements}\label{subsec:functional_requirements}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|m{5cm}|m{10cm}|}
+        \hline
+        \textbf{Requirements} & \textbf{Description} \\
+        \hline
+        R1 &  Allow students to upload their CV\\
+        \hline
+        R2 &  Allow companies to advertise their internship\\
+        \hline
+        R3 &  Match student's CV and internship with a recommendation system\\
+        \hline
+        R4 &  Inform students when an internship that might interest them becomes available\\
+        \hline
+        R5 & Inform companies about the availability of student CVs corresponding to their needs\\
+        \hline
+        R6 &  Allow students to upload their CV\\
+        \hline
+        R & The matching algorithms must be capable of making accurate and relevant matches between students and internships based on the data provided. \\
+        \hline
+    \end{tabular}
+    \label{tab:effort}
+\end{table}
 \subsection{Performance Requirements}\label{subsec:performance_requirements}
 \subsection{Design Constraints}\label{subsec:design_constraints}
 \subsubsection{Standards Compliance}\label{subsubsec:standards_compliance}
@@ -134,7 +410,7 @@ Note: we have decided to include a row specifically for the time spent setting u
 \begin{center}
 
 \textbf{Mauro Simone}
-\begin{table}[h]
+\begin{table}[H]
     \centering
     \begin{tabular}{|m{6cm}|m{6cm}|}
         \hline
@@ -142,7 +418,7 @@ Note: we have decided to include a row specifically for the time spent setting u
         \hline
         Setup & 5 \\
         \hline
-        1 &  \\
+        1 &  10\\
         \hline
         2 &  \\
         \hline
@@ -157,15 +433,15 @@ Note: we have decided to include a row specifically for the time spent setting u
 \vspace{1cm}
 
 \textbf{Saulle Giulio}
-\begin{table}[h]
+\begin{table}[H]
     \centering
     \begin{tabular}{|m{6cm}|m{6cm}|}
         \hline
         \textbf{Chapter} & \textbf{Effort (in hours)} \\
         \hline
-        Setup &  \\
+        Setup &  5 \\ 
         \hline
-        1 &  \\
+        1 &  3\\
         \hline
         2 &  \\
         \hline
@@ -180,15 +456,15 @@ Note: we have decided to include a row specifically for the time spent setting u
 \vspace{1cm}
 
 \textbf{Bove Thomas}
-\begin{table}[h]
+\begin{table}[H]
     \centering
     \begin{tabular}{|m{6cm}|m{6cm}|}
         \hline
         \textbf{Chapter} & \textbf{Effort (in hours)} \\
         \hline
-        Setup &  \\
+        Setup & 3 \\
         \hline
-        1 &  \\
+        1 & 3 \\
         \hline
         2 &  \\
         \hline
