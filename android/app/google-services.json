@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "278081153138",
+    "project_id": "sandc-a6d1a",
+    "storage_bucket": "sandc-a6d1a.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:278081153138:android:51a5d74cf1cb7c8e0e7aeb",
+        "android_client_info": {
+          "package_name": "com.sandc.swe2"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyASk6T2Qmk4-jJBsq5yA-JtqLmBybSlI90"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
