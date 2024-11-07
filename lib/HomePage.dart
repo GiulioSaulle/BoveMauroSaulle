@@ -50,7 +50,7 @@ class _HomePageState extends State<HomePage> {
       extendBodyBehindAppBar: true,
       extendBody: true,
       appBar: AppBar(
-        iconTheme: IconThemeData(color: Colors.black, size: deviceHeight * 0.05),
+        iconTheme: IconThemeData(color: Colors.orange, size: deviceHeight * 0.05),
         backgroundColor: Colors.transparent,
         centerTitle: true,
         title: const Text(''),
@@ -74,7 +74,7 @@ class _HomePageState extends State<HomePage> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 0.4),
                 child: Text(
-                  'Welcome!',
+                  'Welcome ',
                   style: TextStyle(
                       fontSize: deviceHeight * 0.04,
                       color: Colors.black,

@@ -74,8 +74,8 @@ class _SignInState extends State<SignIn> {
             children: [
               Image(image: AssetImage("images/S&Clogo.jpeg")),
               TextField(
-                style: const TextStyle(color: Colors.white),
-                cursorColor: Colors.white,
+                style: const TextStyle(color: Colors.black),
+                cursorColor: Colors.black,
                 controller: _emailController,
                 decoration: const InputDecoration(labelText: 'Email', labelStyle: TextStyle(color: Colors.black), fillColor: Colors.white),
               ),
