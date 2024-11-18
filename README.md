@@ -85,8 +85,7 @@
       Integrations with overleaf and github led to having only one person to appear as the committer one, to get actual 
       informations about the history of the document, here are the links to the projects (check the upper-right field "History"):
       <ul>
-        <li><strong>RASD</strong>: https://www.overleaf.com/1472287554nrwjqpsxbzbj#85c3eb</li>
-        <li><strong>DD</strong>: </li>
+        <li><strong>RASD & DD</strong>: https://www.overleaf.com/1472287554nrwjqpsxbzbj#85c3eb</li>
       </ul>
     </p>
       <h2>License</h2>
