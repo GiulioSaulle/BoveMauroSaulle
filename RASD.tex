@@ -9,37 +9,103 @@
 \usepackage{xcolor}
 \usepackage{array}
 \usepackage{longtable}
-
-\usepackage[T1]{fontenc}
+\usepackage{tabularx}
+\usepackage{pdflscape}
 \usepackage[utf8x]{inputenc}
 \usepackage{fullpage}
-\usepackage{tikz}
-\usepackage{tikz-uml}
+\usepackage{plantuml}
 \usepackage{float}
+\usepackage{fancyhdr}
 \geometry{top=3cm, bottom=3cm, left=2.5cm, right=2.5cm} % Set page margins
+\usepackage{comment}
+\usepackage{sectsty}      % For section title styling
+\usepackage{titlesec}     % For section formatting control
+\usepackage{listings}     % For Alloy syntax format
+\usepackage{everypage}
+\usepackage{lipsum}
+ 
+% Alloy colors
+\definecolor{keywordcolor}{rgb}{0.5,0,0.5}
+\definecolor{commentcolor}{rgb}{0.0,0.5,0.0}
+\definecolor{stringcolor}{rgb}{0.58,0,0.82}
+%
+\definecolor{purple}{rgb}{0.4, 0.0, 0.4}
+\definecolor{darkred}{rgb}{0.65, 0.0, 0.0}
+\definecolor{customblue}{RGB}{92, 125, 151} % Adjust RGB values as needed
+
+\definecolor{darkblue}{RGB}{0, 51, 102}
+\definecolor{forestgreen}{RGB}{34, 139, 34}
+
+\newcounter{spcounter}
+
+\newcommand{\itemSP}[1]{%
+  \refstepcounter{spcounter}%
+  \item[\textcolor{#1}{[SP\thespcounter]}]%
+}
+
+
+% Customize section titles with specific font sizes
+\titleformat{\section}
+  {\color{customblue}\bfseries\fontsize{40}{48}\selectfont} 
+  {\thesection\hspace{1pt}\textbar} % Section number with separator
+  {0.5cm} % Spacing between number and title
+  {\color{customblue}\fontsize{20}{24}\selectfont\selectfont} % Slightly smaller but large title text
 
 \sloppy
 \hyphenpenalty 10000000
+
+\newcommand{\Lpagenumber}{\ifdim\textwidth=\linewidth\else\bgroup
+  \dimendef\margin=0 %use \margin instead of \dimen0
+  \ifodd\value{page}\margin=\oddsidemargin
+  \else\margin=\evensidemargin
+  \fi
+  \raisebox{\dimexpr -\topmargin-\headheight-\headsep-0.5\linewidth}[0pt][0pt]{
+    \rlap{\hspace{\dimexpr \margin+\textheight+\footskip}
+    \llap{\rotatebox{90}{\thepage}}}}
+\egroup\fi}
+\AddEverypageHook{\Lpagenumber}
+
+%Alloy definition
+\lstdefinelanguage{Alloy}{
+    keywords={sig, one, set, pred, all, fact, some, disj, run, check, assert, fun, let, module, open, enum, exactly, extends, abstract, this, Int, none, univ, lone, seq, private, public},
+    keywordstyle=\color{blue}\bfseries,
+    comment=[l][\color{commentcolor}\ttfamily]{//},
+    stringstyle=\color{stringcolor},
+    morestring=[b]",
+    sensitive=true
+}
+
+\lstset{
+    language=Alloy,
+    basicstyle=\ttfamily\small,
+    showstringspaces=false,
+    tabsize=4,
+    breaklines=true,
+    keywordstyle=\color{blue}\bfseries,
+    commentstyle=\color{commentcolor}\itshape,
+    stringstyle=\color{stringcolor},
+    captionpos=b
+}
 
 
 %DOCUMENT 
 \begin{document}
 
-% Center the content on the page
+
 \begin{center}
 
-    % University logo with more space above
+
     \vspace{2cm}
-    \includegraphics[width=0.4\textwidth]{images/Logo_Politecnico_Milano.png} % Smaller logo for a cleaner look
+    \includegraphics[width=0.4\textwidth]{images/Logo_Politecnico_Milano.png} 
 
     \vspace{1cm}
 
-    % University name in bold, large font
+
     {\Huge \textbf{POLITECNICO DI MILANO}}
 
     \vspace{1 cm}
 
-    % Course name
+
     {\LARGE \textbf{SOFTWARE ENGINEERING II}}
 
     \vspace{2.5cm}
@@ -85,125 +151,144 @@
 \section{Introduction}
 \subsection{Purpose}\label{subsec:purpose}
 In a world where professional roles are becoming increasingly specialize, where there seems to be an expert for everything, and where companies are sometimes uncertain about which specialized figure best fits their needs, is it possible to not only facilitate the meeting of these two distinct realities but also ensure it becomes a mutually beneficial experience?\\ \\
-The "Students \& Companies" (S\&C) platform is designed to bridge the gap between university students seeking internships and companies offering them, aligning student qualifications with company needs. The system aims to streamline the process of matching students with internship opportunities utilizing a combination of manual search features and automated recommendation mechanisms. Additionally, this platform will enhance both the student’s CV and the internship description, making them more appealing to the respective parties. It will also facilitate the interview and selection process, ultimately contributing to a more positive and productive internship experience overall.\\ \\
-This document will outline the functional and non-functional requirements for the S\&C platform, providing a clear framework to guide its development process.
+The "Students \& Companies" (S\&C) platform aims to connect university students seeking internships with companies offering them, aligning student skills and qualifications with company requirements. By combining manual search features with automated recommendation tools, the system simplifies the matching process for internship opportunities. Additionally, S\&C enhances the overall internship journey by improving both student CVs and internship descriptions, facilitating the interview and selection stages, and supporting effective internship management, ultimately fostering a more positive and productive experience for everyone involved. \\\\
+This document will outline the requirements, goals, and specifications for the S\&C platform, providing a clear framework to guide its development process.
 
 
 \subsubsection{Goals}\label{subsubsec:goals}
-\begin{table}[H]
-    \centering
-    \begin{tabular}{|m{2cm}|m{14cm}|}
-        \hline
-        \textbf{Goal} & \textbf{Description} \\
-        \hline
-        G &  Help match university students looking for internships and companies offering them \\
-        \hline
-        G &  Provide suggestions both to students and companies to make their submissions more appealing for their counterparts \\
-        \hline
-        G & Provides interested parties with mechanisms to keep track and monitor the outcomes of the matchmaking process\\
-        \hline
-        G &  Provides spaces where interested parties can show information about the current status of the ongoing internship\\
-        \hline
-        G &  Provides spaces where interested parties can give a feedback about the current internship\\
-        \hline
-        G &  Permits the monitoring of internships by Universities\\
-        \hline
-    \end{tabular}
-    \label{tab:effort}
-\end{table}
+
+A more structured summary of the goals outlined in the introductory section:
+\begin{enumerate}[label={[G\arabic*]}, align=left, left=0pt, itemsep=0.2em, labelsep=1em, labelwidth=2.5cm]
+    \item Offer tailored recommendations to enhance student CVs and company internship descriptions, making them more attractive to potential matches.
+    \item Support effective matching between university students and companies, connecting students with internships that align with their skills and interests.
+    \item Streamline the interview process for companies, facilitating efficient candidate evaluation.
+    \item Provide dedicated areas for relevant parties to access information and share feedback regarding active internships.
+    \item Enable effective management of ongoing internships, allowing universities and companies to conclude them if necessary.
+
+\end{enumerate}
 
 \subsection{Scope}\label{subsec:scope}
 
-This document focuses on addressing the primary interactions between students seeking internships and companies offering them through the Students\&Companies (S\&C) platform. The core functionality involves managing internship offers, student profiles, and the matchmaking process, ensuring that both parties can efficiently connect and communicate.
+The Students\&Companies (S\&C) platform is designed to simplify and enhance the process of matching university students seeking internships with companies offering them. The system is tailored to meet the needs of three primary stakeholders: \textbf{students}, \textbf{companies}, and \textbf{universities}. 
 
-Universities can implement this platform to streamline the process of helping students find valuable internships. Additionally, they remain involved throughout the entire process, acting as overseers and handling any concerns or complaints from both students and internship providers.
+\vspace{0.5cm}
+\Large{\textbf{In-Scope}} \\\\
+\normalsize
+1. \textbf{Core Platform Features}: 
+   \begin{itemize}
+       \item Support for creating and managing user profiles for students, companies, and universities.
+       \item Basic mechanisms for students to browse and apply for internships, and for companies to post opportunities.
+   \end{itemize}
+2. \textbf{Recommendation System}:
+   \begin{itemize}
+       \item A recommendation system that matches students and internships using keyword tags from CVs and internship postings.
+   \end{itemize}
+3. \textbf{Internship Process Support}:
+   \begin{itemize}
+       \item Tools to manage and track the application process, from initial contact to final selection.
+       \item Feedback mechanisms for students and companies to provide insights about the internship experience.
+   \end{itemize}
+4. \textbf{Basic Insights and Statistics}:
+   \begin{itemize}
+       \item High-level analytics and reporting features to assist stakeholders in evaluating platform usage and outcomes.
+   \end{itemize}
+\vspace{0.5cm}
+\Large{\textbf{Out-of-Scope}}\\\\
+\normalsize
+1. \textbf{Advanced CV/Internship Analysis}:
+\begin{itemize}
+    \item The platform will not perform detailed analyses of CVs or internship submissions. Instead, it will rely on tags and keywords for generating recommendations and suggesting improvements.
+\end{itemize}
+2. \textbf{Video Conferencing for Interviews}:
+\begin{itemize}
+    \item The platform will not include functionalities for conducting online interviews (e.g., features similar to Zoom or Google Meet). It assumes that users will rely on external tools for such interactions.
+\end{itemize}
+3. \textbf{Payroll and Financial Management}:
+\begin{itemize}
+    \item The platform will not manage payments, tax compliance, or any financial transactions between students and companies.
+\end{itemize}
+4. \textbf{General Job Postings}:
+\begin{itemize}
+    \item The platform will focus exclusively on internships and will not support postings for regular job positions.
+\end{itemize}
+
+
+
 
 
 \subsubsection{World Phenomena}\label{subsubsec:world_phenomena}
 
-\begin{table}[H]
-    \centering
-    \begin{tabular}{|m{2cm}|m{14cm}|}
-        \hline
-        \textbf{Code} & \textbf{Description} 
-        \\ \hline
-        W1 & The university decides to adopt S\&C system to handle internships. \\ \hline
-        W2 & The company opens a project requiring an internship \\ \hline
-        W3 & The group following a project of the company have a meeting about opening a new internship role in their team \\ \hline 
-        W4 & The company decides to open a new internship position in a project (just created or already existing) and its term*   \\ \hline
-        W5 & The student prepares their curriculum vitae (CV). \\ \hline
-        W6 & The company conducts one or multiple interview with a student outside the system. \\ \hline
-        W7 & The company decide that is better to change the terms of an already posted internship \\ \hline 
-        W8 & The student finds an internship offline or through external sources \\ \hline
-        W9 & The intern works in the project \\ \hline
-               
-        
-    \end{tabular}
-    \caption{List of World Events}
-    \label{tab:world_events}
-\end{table}
+\begin{enumerate}[label={[W\arabic*]}, align=left, left=0pt, itemsep=0.2em, labelsep=1em, labelwidth=2.5cm]
+    \item The university decides to adopt the S\&C system to manage internships. To confirm the account creation, an S\&C administrator must manually verify that the university account request is legitimate and actually submitted by an authorized university representative, rather than, for example, a student.
+    \item A company either initiates a new project requiring an intern or identifies an internship need within an existing project.
+    \item The company decides to open a new internship position and its term*
+    \item The student prepares their curriculum vitae (CV).
+    \item The company conducts one or multiple interview with a student outside the system.
+    \item The company decides that is better to change the terms of an already posted internship
+    \item The student finds an internship offline or through external sources 
+    \item The student, the company and a representative of the univerity do an online meeting to try to resolve complaints from one or both the part. 
 
- * To know more about what we intend as term of the internship watch in the definition section.
+\end{enumerate}
+* To know more about what we intend as term of the internship watch in the class diagram
 
-\newpage
 \subsubsection{Shared Phenomena}\label{subsubsec:shared_phenomena}
+\vspace{1em} 
+% Legend for coloring
+\noindent\textbf{Legend:}
+\begin{itemize}[align=left, left=0pt]
+    \item[\textcolor{darkblue}{\textbullet}] \textbf{Dark Blue}: Phenomena controlled by the world and observed by the machine.
+    \item[\textcolor{forestgreen}{\textbullet}] \textbf{Forest Green}: Phenomena controlled by the machine and observed by the world.
+\end{itemize}
+\vspace{1em} 
 
-\begin{longtable}{|m{2cm}|m{14cm}|}
-    \hline
-    \textbf{Code} & \textbf{Description} \\ \hline
-    \endfirsthead
+\noindent\textbf{1. Profile Creation}
 
-    \hline
-    \textbf{Code} & \textbf{Description} \\ \hline
-    \endhead
+\begin{enumerate}[label={[SP\arabic*]}, align=left, left=0pt, labelindent=0pt, labelsep=1em, labelwidth=2.5cm]
+    \itemSP{darkblue} University start the process of creation of its university profile in the system by inseting its data and uploading a file that proves that the request is legitimate
+    \itemSP{darkblue}  The User (Company/Student/university) creates his profile in the system
+    \itemSP{darkblue} The company uses the analyzer tool to make the project description requiring the internship more appealing.
+    \itemSP{darkblue} The student inputs the document about his/her CV.
+    \itemSP{darkblue} The student inputs his/her soft/hard skills using tags. 
+\end{enumerate}
 
-    \hline
-    \endfoot
+\noindent\textbf{2. Matching Process}
 
-    \hline
-    \endlastfoot
+\begin{enumerate}[label={[SP\arabic*]}, labelindent=0pt,align=left, left=0pt, itemsep=0.5em, labelsep=1em, labelwidth=2.5cm, resume]
+    \itemSP{darkblue} The company posts a new internship offer in the system.
+    \itemSP{darkblue} The student submits an application for an internship through the system.
+    \itemSP{darkblue} The company views the student’s profile and downloads their CV from the system.
+    \itemSP{darkblue} The company decides to remove the internship advertisement (either because they found the right candidate or due to a change of plan).
+    \itemSP{forestgreen} The system sends a notification to the student about relevant internship offers.
+    \itemSP{forestgreen} The system recommends a student for an internship offer to a company, based on their qualifications.
+    \itemSP{forestgreen} The system notifies the company when a student has submitted an application.
+    \itemSP{forestgreen} The system notifies the student if the company decides to change the terms of the internship.
+\end{enumerate}
 
-    SP1 & University creates its university profile* in the system \\ \hline
-    SP2 & The company creates its company profile* in the system \\ \hline
-    SP3 & The company posts a new internship offer in the system. \\ \hline
-    SP4 & The company uses the analyzer tool to make the project description requiring the internship more appealing \\ \hline
-    SP5 & The company changes the terms of the internship in the system \\ \hline
-    SP6 & The student creates his/her student profile into the system. \\ \hline
-    SP7 & The student inputs the document about his/her CV \\ \hline
-    SP8 & The student inputs his/her soft/hard skills using tags \\ \hline
-    SP9 & The student uses the analyzer tool of the system to improve his CV based on the offer \\ \hline
-    SP10 & The student submits an application for an internship through the system. \\ \hline
-    SP11 & The student decides to withdraw his/her application \\ \hline
-    SP12 & The company views the student’s profile and downloads their CV from the system. \\ \hline
-    SP13 & The company sends to the student a timed psycho-attitudinal test \\ \hline
-    SP14 & The student answers the standardized psycho-attitudinal test whenever he/she wants but before a certain deadline \\ \hline
-    SP15 & The company asks the student for an interview selecting a date \\ \hline
-    SP16 & The student accepts the date of the interview or asks for rescheduling \\ \hline
-    SP17 & After the interview, the company compiles a questionnaire regarding impression and result of the process \\ \hline
-    SP18 & Company selects the best candidate and eventually sends him/her the contract to sign \\ \hline
-    SP19 & Best candidate student signs the contract becoming the intern of that company \\ \hline
-    SP20 & The student and company that have already established an autonomous agreement can input the details of their agreement to leverage the system's capabilities afterward. \\ \hline
-    SP21 & The company decides to remove the internship advertisement (either because they found the right candidate or due to a change of plan) \\ \hline
-    SP22 & The company provides feedback on the student’s internship experience through the system. \\ \hline
-    SP23 & The student provides feedback on their internship experience with the company. \\ \hline
-    SP24 & Both student and company provide feedback and suggestion about a possible improvement of the system \\ \hline
-    SP25 & The university mediates between intern and the company (handling the complaints from both). \\ \hline
-    SP26 & The student updates their profile or CV in the system. \\ \hline
-    SP27 & University or the company decides to terminate early the internship \\ \hline
-    SP28 & The system sends a notification to the student about relevant internship offers. \\ \hline
-    SP29 & The system recommends a student for an internship offer to a company, based on their qualifications. \\ \hline
-    SP30 & The system notifies the company when a student has submitted an application. \\ \hline
-    SP31 & The system shows available internships to the student based on the filters they set. \\ \hline
-    SP32 & The system sends information about the best fitting student for a specific internship opportunity. \\ \hline
-    SP33 & The system displays to the company a list of students sorted by various criteria (such as university scores, number of projects, skills, etc.). \\ \hline
-    SP34 & The system notifies the student if the company decides to change the terms of the internship. \\ \hline
-    SP35 & The system reminds the student and company about the scheduled interview beforehand. \\ \hline
-    SP36 & The system notifies the student when the company submits their decision. \\ \hline
-    SP37 & The system forwards complaints from the university to the company. \\ \hline
-    SP38 & The system forwards complaints from the company to the university. \\ \hline
-    SP39 & The system informs the student/company/university about the internship termination. \\ \hline
-\end{longtable}
- * To know more about what we intend as company profile, student profile or university profile watch in the definition section.
+\noindent\textbf{3. Interviews and Selection}
+
+\begin{enumerate}[label={[SP\arabic*]}, labelindent=0pt, itemsep=0.5em,align=left, left=0pt, labelsep=1em, labelwidth=2.5cm, resume]
+    \itemSP{darkblue} The company sends to the student a timed psycho-attitudinal test and he/she answers the questions before a certain deadline.
+    \itemSP{darkblue} The company asks the student for an interview by selecting a date.The student accepts the date of the interview or asks for rescheduling
+    \itemSP{darkblue} After the interview, the company compiles a questionnaire regarding impressions and results of the process.
+    \itemSP{darkblue} Company selects the best candidate and eventually sends him/her the contract to sign.
+    \itemSP{darkblue} Best candidate student signs the contract becoming the intern of that company.
+    \itemSP{forestgreen} The system reminds student and company about scheduled interview beforehand.
+    \itemSP{forestgreen} The system notifies the student when the company submits their decision.
+\end{enumerate}
+
+\noindent\textbf{4. Internship Management}
+
+\begin{enumerate}[label={[SP\arabic*]}, labelindent=0pt, itemsep=0.5em, align=left, left=0pt, labelsep=1em, labelwidth=2.5cm, resume]
+    \itemSP{darkblue} The student and the company provide feedback on the internship experience through the system
+    \itemSP{darkblue} Both student and company provide feedback and suggestions about possible improvement of the system.
+
+    \itemSP{darkblue} University or the company decides to terminate the internship early.
+    \itemSP{forestgreen} The system forwards complaints from the university to the company and vice versa.
+
+    \itemSP{forestgreen} The system informs the student/company/university about the internship termination.
+\end{enumerate}
+
+
 
 \newpage
 \subsection{Definitions, Acronyms, Abbreviations}\label{subsec:definitions_acronyms_abbreviations}
@@ -212,7 +297,7 @@ Universities can implement this platform to streamline the process of helping st
 
 \begin{longtable}{|p{5cm}|p{11cm}|}
     \hline
-    \textbf{Acronym} & \textbf{Description} \\
+    \textbf{Definition} & \textbf{Description} \\
     \hline
     \endfirsthead
     
@@ -229,40 +314,7 @@ Universities can implement this platform to streamline the process of helping st
     \label{tab:abbreviations}
     \endlastfoot
 
-    Terms of the internship & Term of the internship is a broad term that includes: 
-    \begin{enumerate}
-        \item The possible salary of the intern
-        \item The possible tangible and intangible benefits of the intern
-        \item Whether or not the internship will include an initial training
-        \item Whether or not the internship will include a mentorship
-    \end{enumerate} \\
-    \hline
-    Company profile & Company profile might include: 
-    \begin{enumerate}
-        \item Company Overview: company name, logo, mission and vision statements, company type (public, private, nonprofit)
-        \item Company industry sector info 
-        \item Products and Services
-        \item Company Culture and Values
-        \item Internship Opportunities: Current internship openings
-        \item Contact and Engagement Information: Official website link, contact details, social media profiles
-    \end{enumerate} \\
-    \hline
-    Student profile & Student profile might include: 
-    \begin{itemize}
-        \item General information (name, surname, email, phone...)
-        \item Area of expertise
-        \item Technical Skills, proficiencies
-        \item CV 
-        \item Reference to university
-        \item Links to previous projects done
-    \end{itemize} \\
-    \hline
-    University profile & University profile might include: 
-    \begin{itemize}
-        \item General information (name, city, ...)
-        \item Contact information of responsibles for internships, divided by subject
-        \item Technical Skills, proficiencies
-    \end{itemize} \\
+   
     \hline
 \end{longtable}
 
@@ -299,53 +351,436 @@ Universities can implement this platform to streamline the process of helping st
 
 \subsection{Revision History}\label{subsec:revision_history}
 \subsection{Reference Documents}\label{subsec:reference_documents}
-\begin{description}[font=$\bullet$]
+\begin{itemize}
 \item The specification document “Assignment RDD AY 2024-2025.pdf”
-\end{description}
+\end{itemize}
 \subsection{Document Structure}\label{subsec:document_structure}
+6
 
 \newpage
 
 \section{Overall Description}
 \subsection{Product Perspective}\label{subsec:product_perspective}
+\subsubsection{Scenarios}
+
+\begin{enumerate}
+\item \textbf{User registers to find job offers}\\
+Anna, a computer engineering student, is looking for an internship to complete her studies. She has heard about the Students\&Companies (S\&C) app from a colleague, so she decides to download it.
+
+After opening the app, Anna starts the registration process, which asks for basic information such as her name, email address, university, and field of study. Once this is completed, the system prompts her to upload her CV and add skills relevant to her field, such as programming languages or other certifications.
+
+Once the profile is created, Anna browses through a list of job offers from various companies looking for interns. She applies to a few offers that match her qualifications and preferences, and the system provides updates as companies respond to her applications.
+
+\item\textbf{Company publishes a new job posting}\\
+TechWorld, a company specializing in software development, needs to hire a new intern for their backend development team. Marcos, a HR operator, logs into the S\&C platform to post a new job offer.
+
+Marcos fills in the necessary details, including the job title, description, required skills (e.g., Java, SQL), and the duration of the internship. He also specifies the type of contract and salary range. After filling in all the fields, he publishes the job offer.
+
+Once published, the job offer becomes visible to all registered students, and Marco can monitor how many candidates have applied.
+
+\item \textbf{3. User applies to a job offer}\\
+Luca, a mechanical engineering student, is interested in gaining practical experience in the field of industrial automation. After browsing through several job listings on the S\&C app, he finds a perfect match: a company looking for an intern in automation systems.
+
+Luca clicks on the offer and reviews the job description in detail, including the required skills, location and the terms. He then decides to apply and includes a short cover letter explaining why he is interested in the position.
+
+The system confirms the submission of his application.Luca, after submitting his application, has nothing left to do but hope for the best.
+
+\item \textbf{4. Company selects a candidate for an interview}\\
+TechSpace, a startup focused on AI development, is looking for a marketing intern. After receiving numerous applications through the S\&C platform, they use the built-in filters to find the candidates with marketing and digital communication skills.
+
+Chiara, the HR manager, reviews the profiles and shortlists three candidates. She decides to invite them for an interview. Using the platform, she sends a message to each selected candidate, proposing a few available interview slots and a  psycho-attitudinal test.
+
+The candidates receive the interview invitations and can choose the time slot that suits them best. After selecting their time slot, the students will fill out the psychometric aptitude test prior to the interview. Once confirmed, the system schedules the interview and sends reminders to both Chiara and the candidates.
+
+\item \textbf{5. User attends the interview}\\
+Martina, a student in business administration, has been invited to interview for an internship at a finance firm. She logs into the S\&C platform, where she selects an available interview slot proposed by the company.
+
+On the day of the interview, Martina receives a notification reminding her of the appointment. She prepares accordingly and attends the interview, either virtually or in person, depending on the company’s instructions.
+
+After the interview, the system allows the company to provide feedback on the candidate, which Martina can view in her profile. This helps her improve her future applications if needed.
+
+\item \textbf{6. Company hires a candidate}\\
+After the interview process, GreenTech selects Giorgio, an environmental engineering student, for their internship program. The company uses the S\&C platform to finalize the hiring process.
+
+Marco, the HR manager, sends an official offer to Giorgio through the platform, specifying the start date, contract details, and other relevant information. Giorgio receives the offer on his profile, reviews the contract, and accepts the position signing the contract. 
+
+Once accepted, the system updates Giorgio’s status as “hired”.
+
+\item \textbf{7. Student updates their profile}\\
+Maria is an economics student who has recently acquired new skills through a business analytics course. She wants to update her profile on the S\&C app to reflect these new competencies and make her profile more attractive to companies.
+
+She logs into the "My Profile" section, where she can edit her resume, add work experience, and upload certifications. Maria adds "Business Analytics" and "Data Visualization" as new skills and uploads her course certification. After saving the changes, the system updates her profile and confirms that her information has been successfully updated.
+
+With these updates, her applications become more visible to companies seeking analytics skills.
+
+\item \textbf{8. Company evaluates an intern’s performance}\\
+InnovateLab hired Matteo as an intern through the S\&C system, and after the first three months, they decide to evaluate his performance. Laura, the manager in charge, logs into the system and selects the "Evaluate Intern" option for Matteo's profile.
+
+Laura fills out the evaluation based on several criteria such as:
+
+\begin{itemize}
+    \item Technical skills;
+    \item Teamwork ability;
+    \item Punctuality and meeting deadlines;
+    \item Proactivity.
+\end{itemize}
+
+After completing the evaluation, the system generates a detailed report for Matteo, which he, and his university, can view in his profile.
+
+\item \textbf{9. S\&C recommends students to companies and vice versa via notification}\\
+The S\&C system identifies potential matches between students and companies based on their profiles, skills, and job postings.Anna updates her profile with new skills, the platform recommends her to TechWorld, a company looking for backend development interns. The system sends a notification to TechWorld's HR manager, Marco, suggesting Anna as a strong candidate. Similarly, Anna receives a notification about TechWorld’s job posting that matches her qualifications, prompting her to apply.
+
+\item \textbf{10. Early termination of an internship}\\
+After starting an internship, unforeseen circumstances lead to an early termination of the agreement. For instance, Giorgio, who was hired by GreenTech, decides to end the internship early due to personal reasons. He uses the S\&C platform to notify the company of his decision.The system updates Giorgio’s status and informs both parties of the early termination, providing an option to give reasons for the decision and submit feedback.
+
+\item \textbf{11. Student leaves feedback on the internship and on the app}\\
+At the end of her internship, Martina logs into the S\&C platform to share her feedback. She navigates to the "Leave Feedback" section, where she rates her overall internship experience with Apex Asset Management,a finance firm, rating factors such as the learning opportunities, mentorship, and work environment. She also provides positive feedback on the S\&C platform itself, noting its ease of use, application process, and communication features. The feedback helps both the company and the platform improve future experiences for interns.
+\end{enumerate}
+
+
+\begin{landscape}
+\subsubsection{Class diagram}
+\pagestyle{empty}
+
+\includegraphics[width=1.2\textwidth]{images/ClassDiagram.png}
+
+
+\end{landscape}
+\pagestyle{plain}%    
+
+\begin{itemize}
+    \item From the diagram it is clear that the core class is the internship one. This is the reason why we decided to model this important class in the state diagram we will see in the next chapter. 
+    \item We chose aggregation over composition for terms and benefits, as we thought it might be helpful to have standard pre-defined terms and benefits that can be added to internships independently (allowing these entities to exist on their own).
+    \item The same type of internship can be assigned to multiple students if the company needs more interns to work on the same project.
+    \item we excluded the feedback on the system itself to avoid overcomplicating the diagram.
+    \item We did not use inheritance for internship feedbacks to avoid overcomplicating the diagram.
+\end{itemize}
+
+
+
+
+% PlantUML code
+\begin{comment}
+@startuml
+skinparam class { 
+FontSize 10 
+AttributeFontSize 10 
+Padding 8
+BackgroundColor<<core>> AliceBlue 
+BorderColor<<core>> MidnightBlue
+
+} 
+
+
+
+scale 2.5
+
+class Student { 
+    + studentId: 
+    + name: String 
+    + email: String 
+    + linkToWebPage  : String
+    + enrollmentYear: Integer
+} 
+
+class CV { 
+    + experiences: List<String> 
+    + skills: List<String> 
+    + attitudes: List<String> 
+    + pdfFile: File
+} 
+
+class Company { 
+    + name: String 
+    + email: String 
+    + linkToWebPage  : String
+    + industry: String 
+} 
+
+class Internship <<core>> { 
+    + title: String 
+    + description: String 
+    + applicationDomain: String 
+    + tasks: List<String> 
+    + startingDate  : Date
+    + endingDate : Date
+    + lengthInMonths : Integer
+} 
+
+class InterviewEvaluation {
+    + communicationSkills: StarRating
+    + technicalKnowledge: StarRating
+    + problemSolving: StarRating
+    + culturalFit: StarRating
+    + PersonalComments: Text
+}
+
+class Terms { 
+    + isPaid: Boolean 
+    + paymentAmount  : Double 
+    + providesMentorship: Boolean 
+    + providesTraining: Boolean 
+} 
+
+class Benefits { 
+    + healthInsurance: Boolean 
+    + transportationAllowance: Boolean 
+    + remoteWorkOption: Boolean 
+    + gymMembership: Boolean
+    + others: List<String> 
+} 
+
+class Interview { 
+    + date: Date 
+} 
+
+
+
+class StudentFeedback { 
+    + flexibility: StarRating 
+    + learningExperience: StarRating 
+    + managementSupport: StarRating 
+    + comments: Text 
+    + date: Date 
+} 
+
+class CompanyFeedback { 
+    + punctuality: StarRating 
+    + skillLevel: StarRating 
+    + workEthic: StarRating 
+    + comments: Text 
+    + date: Date 
+} 
+
+
+
+enum StarRating { 
+    One_Star 
+    Two_Star 
+    Three_Star 
+    Four_Star 
+    Five_Star 
+} 
+
+class University { 
+    + name: String 
+    + email: String 
+    + linkToWebPage  : String
+    + location: String 
+} 
+
+Student *-- "0..1" CV 
+Student "0..*" -- "1" University : belongs to 
+Student "1" -- "0..*" Internship : applies to 
+Company "1" <-- "0..*" Internship : offered by 
+Student "1" <-- "0..*" Interview : participants 
+Company "1" <-- "0..*" Interview : conducted by 
+Internship "0..*" -- "0..*" Student : matched with 
+Internship o-- "1" Terms 
+Terms o-- "1" Benefits 
+Interview  *--  InterviewEvaluation
+Student "1" <-- "0..*" StudentFeedback : written by 
+Company "1" <-- "0..*" CompanyFeedback : written by
+Internship "1" <-- "0..*" StudentFeedback : evaluated by 
+Internship "1" <-- "0..*" CompanyFeedback : evaluated by
+University "1" -- "0..*" Internship : monitors 
+Interview "0..*" --> "1" Internship : isForPosition
+Company "1" <-- "0..*" InterviewEvaluation : compiled by
+@enduml
+\end{comment}
+
+\begin{landscape}
+\subsubsection{State Charts}
+\pagestyle{empty}
+\includegraphics[width=1.5\textwidth]{images/StateChartInternship.png}
+\end{landscape}
+\pagestyle{plain}% 
+
+This statechart outlines the class internship lifecycle, covering creation, application, selection, and completion stages.\\
+Explanation of the States
+
+\begin{itemize}
+    \item \textbf{SavedAsDraft}: The internship is created and saved but remains invisible to students. This allows the company to draft details before officially publishing the internship offer.
+
+    \item \textbf{ApplicationProcess}: The main phase where student applications are collected, and the company manages the selection process.
+    
+    \begin{itemize}
+        \item \textbf{CVCollection}: The company collects student applications.
+        
+        \item \textbf{ChangingTerms}: The company may modify the terms while applications are being collected. Any updates are communicated to all applicants.
+        
+        \item \textbf{CandidateSelection}: The interview process begins, and no new applications are accepted. Once in this stage, the company can only alter the terms by canceling the entire process, ensuring clarity and preventing misuse.
+        
+        \item \textbf{OfferMade}: The company sends a contract to the selected student.
+    \end{itemize}
+
+    \item \textbf{Accepted}: The student accepts the offer, moving the internship to \textbf{Ongoing}.
+
+    \item \textbf{Rejected}: The student declines the offer. The company may either reconsider other candidates (\textbf{ReconsiderCandidates}) or close the position (\textbf{ClosePosition}) if suitable candidates are lacking.
+
+    \item \textbf{Ongoing}: The internship is active and will conclude as either \textbf{Completed} (successful completion) or \textbf{Terminated} (due to issues).
+    \item \textbf{Completed/Terminated}: Internship will remain in this state for a week so that company or student can write an overall feedback. 
+
+    \item \textbf{Archived}: The final state for internships that reach completion, termination, or closure of the position. In this state no further comment are possible
+
+    \item \textbf{Canceled}: The company cancels the internship, ending the process. This can be done at any stage within \textbf{ApplicationProcess}.
+\end{itemize}
+The other classes are quite straightforward, so creating statecharts for them would be redundant; therefore, we decided not to model them.
+
+% PlantUML code
+\begin{comment}
+@startuml
+[*] --> SavedAsDraft: Internship created
+
+SavedAsDraft--> ApplicationProcess: Internship published
+
+
+state ApplicationProcess {
+    [*] --> CVCollection: Students apply for the internship
+    CVCollection--> CandidateSelection: Company start interview process
+    CandidateSelection --> OfferMade : Offer made to selected student
+    CVCollection--> ChangingTerms : The company changes Terms
+    ChangingTerms --> CVCollection: The company publish the changes
+
+    OfferMade --> [*]
+}
+
+ApplicationProcess --> Accepted : Student accepts offer
+ApplicationProcess --> Rejected : Student rejects offer
+
+
+
+Accepted --> Ongoing : Internship starts
+
+Rejected --> ReconsiderCandidates : Company considers other candidates
+ReconsiderCandidates --> OfferMade : New offer made
+ReconsiderCandidates --> ClosePosition : Company closes the position
+
+ClosePosition --> Archived : Internship archived
+
+Ongoing --> Completed : Internship completed successfully
+Ongoing --> Terminated : Internship terminated due to issues
+
+Completed --> Archived : Internship archived
+Terminated --> Archived : Internship archived
+
+ApplicationProcess --> Canceled : Internship canceled by company
+
+Canceled --> [*]
+Archived --> [*]
+@enduml
+\end{comment}
+
+
+
 \subsection{Product Functions}\label{subsec:product_functions}
+
+\subsection*{General Platform Functions}
+\begin{itemize}
+    \item \textbf{Registration and Login:} Secure registration and login for all user types, with distinct profiles for students, companies, and university staff.
+    \item \textbf{Notifications:} Timely alerts for opportunities, deadlines, and platform updates.
+    \item \textbf{Search and Matchmaking:} Advanced search capabilities and a recommendation system leveraging CVs and preferences.
+\end{itemize}
+
+\subsection*{Student-Specific Functions}
+\begin{itemize}
+    \item \textbf{Profile Management:} Enables students to update CVs and preferences.
+    \item \textbf{Internship Application:} Allows students to browse and apply for internships.
+    \item \textbf{Feedback Submission:} Provides a mechanism for reviewing internships post-completion.
+\end{itemize}
+
+\subsection*{Company-Specific Functions}
+\begin{itemize}
+    \item \textbf{Internship Posting:} Tools for creating, editing, and managing internship offers.
+    \item \textbf{Application Review:} Enables application management, interview scheduling, and selection.
+    \item \textbf{Feedback Submission:} Allows companies to evaluate student performance post-internship.
+\end{itemize}
+
+\subsection*{University-Specific Functions}
+\begin{itemize}
+    \item \textbf{Monitoring Tools:} Provides oversight for ongoing internships with regular updates.
+    \item \textbf{Complaint Management:} Tools for logging, tracking, and resolving complaints.
+\end{itemize}
+
+\subsection*{Advanced System Functions}
+\begin{itemize}
+    \item \textbf{Recommendation Engine:} Uses algorithms to recommend internships and candidates.
+\end{itemize}
+
+
+
+
+
 \subsection{User Characteristics}\label{subsec:user_characteristics}
 
+\subsection*{Student}
+
+\textit{Capabilities:}
+\begin{itemize}
+    \item Register, log in, and manage their profile.
+    \item Search and filter internship offers.
+    \item Receive notifications for relevant opportunities.
+    \item Submit applications and interact with company representatives.
+\end{itemize}
+
+\textit{Needs:}
+\begin{itemize}
+    \item Personalized recommendations based on CV data and preferences.
+    \item A straightforward process to apply for internships.
+    \item Feedback on app and internships.
+\end{itemize}
+
+\subsection*{Company}
+
+\textit{Capabilities:}
+\begin{itemize}
+    \item Post and manage internship offers, including details like tasks and benefits.
+    \item Browse and manage student applications.
+    \item Evaluate students and provide feedback on internship.
+\end{itemize}
+
+\textit{Needs:}
+\begin{itemize}
+    \item Tools to streamline internship postings and application review.
+    \item Feedback mechanisms to refine job descriptions.
+\end{itemize}
+
+\subsection*{University }
+
+\textit{Capabilities:}
+\begin{itemize}
+    \item Monitor ongoing internships and review feedback.
+    \item Manage complaints and disputes effectively.
+\end{itemize}
+
+\textit{Needs:}
+\begin{itemize}
+    \item Gain update about student's internships.
+\end{itemize}
+
+
+
+
 \subsection{Assumptions, Dependencies, and Constraints}\label{subsec:assumptions_dependencies_constraints}
+
+\subsubsection{Regulatory policies}\label{subsec:domain_assumptions}
+Personal information will be processed in compliance with SPthe GPDR.
+
 \subsubsection{Domain Assumptions}\label{subsec:domain_assumptions}
 
-\begin{table}[H]
-    \centering
-    %Used to adjust height of rows, remember to set \egroup after \end{tabular}
-    \bgroup
-    \def\arraystretch{2}%
-    %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-    \begin{tabular}{|m{2cm}|m{14cm}|}
-        \hline
-        \textbf{Identifier} & \textbf{Description} \\
-        \hline
-        D & The student enrolled into an university that adopted S\&C use it to handle their internship\\
-        \hline
-        D &  The students provide accurate and truthful information and CVs. \\
-        \hline
-        D &  The student consent to the analysis of his CV accordingly to GDPR parameters and are open to participate in interviews and selection processes. \\
-        \hline
-        D &  Companies must be trustworthy and not ill willed, also its personal should reflect the company will.\\
-        \hline
-        D &  Companies post complete and clear, detailed, accurate description of internship offers. Also companies commit to keep these updated to match reality, so no unexisting offer shall be accessible.\\
-        \hline
-        D & Companies and students communicate in a clear and professional manner, using the platform tools. \\
-        \hline
-        D & the company acts impartially and does not engage in favoritism. \\
-        \hline
-        D & Universities will actively monitor the status of internships, provide guidance where necessary, and intervene when problems arise.\\
-        \hline
-        D & External services (notification and authentication services, including third party APIs) are available and functional. \\
-        \hline
-    \end{tabular}
-    \egroup
-    \label{tab:domain_assumptions_table}
-\end{table}
+
+\begin{enumerate}[label={[D\arabic*]}, align=left, left=0pt, itemsep=0.2em, labelsep=1em, labelwidth=2.5cm]
+    \item The student enrolled in a university that adopted S\&C uses it to handle their internship.
+    \item The students provide accurate and truthful information and CVs.
+    \item The students consent to the analysis of their CVs according to GDPR parameters and are open to participate in interviews and selection processes.
+    \item Companies must be trustworthy and not ill-willed, and their personnel should reflect the company's intentions.
+    \item Companies post complete, clear, detailed, and accurate descriptions of internship offers. They commit to reflect reality with the internship terms.
+    \item Companies and students gives feedback in a clear and professional manner that reflects reality.
+    \item The company acts impartially and does not engage in favoritism.
+    \item Universities will actively monitor the status of internships, provide guidance where necessary, and intervene when problems arise. In particular when a particularly negative feedback is published they should organize a meeting involving both parts. 
+    \item External services (notification and authentication services, including third-party APIs) are available and functional.
+\end{enumerate}
+
 
 
 \newpage
@@ -358,52 +793,903 @@ Universities can implement this platform to streamline the process of helping st
 \subsubsection{Communication Interfaces}\label{subsubsec:communication_interfaces}
 
 \subsection{Functional Requirements}\label{subsec:functional_requirements}
+
+\vspace{0.5cm}
+
+\noindent\textbf{1. Profile Creation}
+
+\begin{enumerate}[label={[R\arabic*]}, align=left, left=0pt, itemsep=0.2em, labelsep=1em, labelwidth=2.5cm]
+    \item Allow students to create profile and upload their CVs into the system.
+    \item Allow companies to create their profile and manage their internship offers, including position descriptions and terms.
+    \item Allow students to update their CV and profile in the system.
+    \item Provide an analyzer tool to help companies improve the descriptions of their internship offers.
+    \item Allow companies to update the terms of their internship offers after posting them.
+\end{enumerate}
+
+\vspace{1cm} 
+
+\noindent\textbf{2. Matching Process}
+
+\begin{enumerate}[label={[R\arabic*]}, resume, align=left, left=0pt, itemsep=0.2em, labelsep=1em, labelwidth=2.5cm]
+    \item Match student CVs with relevant internship offers using an automated recommendation system.
+    \item Notify students when an internship that matches their profiles becomes available.
+    \item Notify companies when suitable student CVs corresponding to their internship requirements are available.
+    \item The matching algorithms must be capable of making accurate and relevant matches between students and internships based on the data provided.
+    \item Enable students to submit applications for internships directly through the platform.
+    \item Allow companies to review student profiles and download CVs through the system.
+    \item Enable students to withdraw their application for an internship.
+    \item Notify students about relevant upcoming internships and changes in the status of their applications.
+    \item Ensure companies are notified when students submit or withdraw internship applications.
+\end{enumerate}
+
+\vspace{1cm}
+
+\noindent\textbf{3. Interviews and Selection}
+
+\begin{enumerate}[label={[R\arabic*]}, resume, align=left, left=0pt, itemsep=0.2em, labelsep=1em, labelwidth=2.5cm]
+    \item Allow companies to send timed psycho-attitudinal tests to students.
+    \item Allow students to take psycho-attitudinal tests provided by the company within a specified deadline.
+    \item Enable companies to request and schedule interviews with students through the system.
+    \item Allow students to accept or request to reschedule interview dates proposed by companies.
+\end{enumerate}
+
+\vspace{1cm}
+
+\noindent\textbf{4. Internship Management}
+
+\begin{enumerate}[label={[R\arabic*]}, resume, align=left, left=0pt, itemsep=0.2em, labelsep=1em, labelwidth=2.5cm]
+    \item Enable companies to provide feedback on the students' performance during the internship.
+    \item Enable students to provide feedback on their internship experience.
+    \item Allow universities to monitor the internship process and handle complaints from both students and companies.
+    \item Provide mechanisms for both students and companies to offer suggestions for improving the platform.
+    \item Support termination of internships by either the student, company, or university, and notify all relevant parties.
+    \item Maintain records of student internship histories for feedback and statistical analysis.
+    \item Provide a dashboard for universities to monitor ongoing internships and intervene when necessary.
+\end{enumerate}
+
+
+
+
+
+
+\newpage
+\subsubsection{Mapping on requirements }\label{subsubsec:mapping_on_requirements}
+\vspace{1cm}
+
+%%%%%%%%%%%%%%%%%%% G1 DONE %%%%%%%%%%%%%%%%%%%%%%%%%
+\noindent
+\begin{tabularx}{\textwidth}{|c X|c X|}
+    \hline
+    \multicolumn{4}{|p{\dimexpr\textwidth-4\tabcolsep-2\arrayrulewidth}|}{\centering \textbf{[G1] Offer tailored recommendations to enhance student CVs and company internship descriptions, making them more attractive to potential matches.}} \\ \hline
+    \textbf{R1} & Allow students to create profile and upload their CVs into the system. & 
+    \textbf{D2} & The students provide accurate and truthful information and CVs. \\
+    \textbf{R2} & Allow companies to create their profile and manage their internship offers, including position descriptions and terms. & 
+    \textbf{D3} & The students consent to the analysis of their CVs according to GDPR parameters and are open to participate in interviews and selection processes.\\ 
+    \textbf{R3} & Allow students to update their CV and profile in the system.& 
+    \textbf{D4} & Companies must be trustworthy and not ill-willed, and their personnel should reflect the company's intentions.\\ 
+    \textbf{R4} & Provide an analyzer tool to help companies improve the descriptions of their
+internship offers. & 
+    \textbf{D5} & Companies post complete, clear, detailed, and accurate descriptions of internship offers. They commit to reflect reality with the internship terms. \\ 
+    \textbf{R5} & Allow companies to update the terms of their internship offers after posting them. & 
+    \textbf{D9} & External services (notification and authentication services, including third-party
+APIs) are available and functional. \\ 
+    \hline
+\end{tabularx}
+
+\vspace{1 cm}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% G2 DONE %%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\noindent
+\begin{tabularx}{\textwidth}{|c X|c X|}
+    \hline
+    \multicolumn{4}{|p{\dimexpr\textwidth-4\tabcolsep-2\arrayrulewidth}|}{\centering \textbf{[G2] Support effective matching between university students and companies, connecting students with internships that align with their skills and interests.}} \\ \hline
+    \textbf{R1} & Allow students to create profiles and upload their CVs into the system. & 
+    \textbf{D2} & The students provide accurate and truthful information and CVs. \\ 
+    \textbf{R6} & Match student CVs with relevant internships using automated recommendation systems. & 
+    \textbf{D3} & Students consent to CV analysis under GDPR rules. \\
+    \textbf{R7} & Notify students when relevant internship offers become available. & 
+    \textbf{D5} & Companies post accurate and detailed internship descriptions. \\
+    \textbf{R8} & Notify companies when suitable student profiles match their internship requirements. & 
+    \textbf{D9} & External services (notification and authentication services, including third-party APIs) are available and functional. \\ 
+    \textbf{R9} & The system makes accurate and relevant matches based on data provided. & & \\
+    \textbf{R10} & Enable students to submit applications for internships directly through the platform. & & \\ 
+    \textbf{R11} & Allow companies to review student profiles and download CVs through the system. & & \\ 
+    \textbf{R12} & Enable students to withdraw their application for an internship. & & \\ 
+    \textbf{R13} & Notify students about relevant upcoming internships and changes in the status of their applications. & & \\ 
+    \textbf{R14} & Ensure companies are notified when students submit or withdraw internship applications. & & \\ 
+    \hline
+\end{tabularx}
+
+
+\vspace{1 cm}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% G3 DONE %%%%%%%%%%%%%%%%%%%%%%%
+\noindent
+\begin{tabularx}{\textwidth}{|c X|c X|}
+    \hline
+    \multicolumn{4}{|p{\dimexpr\textwidth-4\tabcolsep-2\arrayrulewidth}|}{\centering \textbf{[G3] Streamline the interview process for companies, facilitating efficient candidate evaluation.}} \\ \hline
+    \textbf{R15} & Allow companies to send timed psycho-attitudinal tests to students. & 
+     \textbf{D3} & Students consent to CV analysis under GDPR rules. \\
+    \textbf{R16} & Allow students to complete psycho-attitudinal tests before deadlines. & 
+    \textbf{D4} & Companies must be trustworthy and not ill-willed, and their personnel should reflect the company’s intentions. \\
+    \textbf{R17} & Enable companies to request and schedule interviews with students. & 
+    \textbf{D7} & Companies act impartially and avoid favoritism. \\
+    \textbf{R18} &  Allow students to accept or request to reschedule interview dates proposed by companies. & 
+    \textbf{D9} & External services (notification and authentication services, including third-party APIs) are available and functional. \\ 
+    \hline
+\end{tabularx}
+
+\vspace{1 cm}
+%%%%%%%%%%%%%%%%%%%%%%%%%%% G4 DONE %%%%%%%%%%%%%%%%%%%%%%%%%%%
+\noindent
+\begin{tabularx}{\textwidth}{|c X|c X|}
+    \hline
+    \multicolumn{4}{|p{\dimexpr\textwidth-4\tabcolsep-2\arrayrulewidth}|}{\centering \textbf{[G4] Provide dedicated areas for relevant parties to access information and share feedback regarding active internships.}} \\ \hline
+    \textbf{R19} & Enable companies to provide feedback on the students’ performance during the internship & 
+    \textbf{D4} & Companies must be trustworthy and not ill-willed, and their personnel should reflect the company’s intentions. \\
+    \textbf{R20} & Enable students to provide feedback on their internship experience. & 
+    \textbf{D6} & Companies and students gives feedback in a clear and professional manner that reflects reality.\\
+    \textbf{R21} & Allow universities to monitor the internship process and handle complaints from both students and companies. &
+    \textbf{D7} & The company acts impartially and does not engage in favoritism. \\
+    \textbf{R24} &  Maintain records of student internship histories for feedback and statistical analysis. &
+    \textbf{D9} & External services (notification and authentication services, including third-party APIs) are available and functional. \\
+    \hline
+\end{tabularx}
+
+\vspace{1 cm}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% G5 DONE %%%%%%%%%%%%%%%%%%%%%%%%%%
+\noindent
+\begin{tabularx}{\textwidth}{|c X|c X|}
+    \hline
+    \multicolumn{4}{|p{\dimexpr\textwidth-4\tabcolsep-2\arrayrulewidth}|}{\centering \textbf{[G5] Enable effective management of ongoing internships, allowing universities and companies to conclude them if necessary.}} \\ \hline
+    \textbf{R21} & Allow universities to monitor the internship process and handle complaints from both students and companies & 
+    \textbf{D4} & Companies must be trustworthy and not ill-willed, and their personnel should reflect the company’s intentions. \\
+    \textbf{R23} & Support termination of internships by either the student, company, or university, and notify all relevant parties.. & 
+    \textbf{D8} & Universities will actively monitor the status of internships, provide guidance where necessary, and intervene when problems arise. In particular when a particularly negative feedback is published they should organize a meeting involving both parts.\\
+    \textbf{R25} & Provide a dashboard for universities to monitor ongoing internships and intervene when necessary & 
+    \textbf{D9} & External services (notification and authentication services, including third-party APIs) are available and functional. \\ 
+    \hline
+\end{tabularx}
+\newpage
+
+
+\begin{landscape}
+\subsubsection{Use case Diagram}\label{subsubsec:use_cases}
+\pagestyle{empty}
+
+\includegraphics[width=1.5\textwidth]{Blank diagram 2.png}
+
+\end{landscape}
+\pagestyle{plain}%    
+
+
+
+\newpage
+\subsubsection{Use cases}\label{subsubsec:use_cases}
+\begin{enumerate}
+ \item User Login
 \begin{table}[H]
-    \centering
-    \begin{tabular}{|m{5cm}|m{10cm}|}
-        \hline
-        \textbf{Requirements} & \textbf{Description} \\
-        \hline
-        R1 &  Allow students to upload their CV\\
-        \hline
-        R2 &  Allow companies to advertise their internship\\
-        \hline
-        R3 &  Match student's CV and internship with a recommendation system\\
-        \hline
-        R4 &  Inform students when an internship that might interest them becomes available\\
-        \hline
-        R5 & Inform companies about the availability of student CVs corresponding to their needs\\
-        \hline
-        R6 &  Allow students to upload their CV\\
-        \hline
-        R & The matching algorithms must be capable of making accurate and relevant matches between students and internships based on the data provided. \\
-        \hline
-    \end{tabular}
-    \label{tab:effort}
+\centering
+\begin{longtable}{|m{2cm}|m{14cm}|}
+\hline
+\textbf{UC1} & \textbf{User login} \\ \hline
+\textbf{Name} & User login to S\&C \\ \hline
+\textbf{Actors} & User \\ \hline
+\textbf{Entry Condition} & The user has opened the S\&C application and clicked on "login" \\ \hline
+\textbf{Event Flow} & 
+  \begin{enumerate}
+  \item The user enters his email and password.
+  \item The user click on the "login" button
+  \item The system shows the proper dashboard
+ \end{enumerate}\\ \hline
+\textbf{Exit Condition} & The user has access to the services for the right interface
+provided by S\&C
+ \\ \hline
+\textbf{Exception} & 
+ \begin{enumerate}
+ \item The password is not correct. The system reports the error and empty password slot.
+ \item The entered email do not corresponds to an existing account. The system reports the error and suggest to register.  
+ \end{enumerate}\\ \hline
+\end{longtable}
+\caption{Use Case: User login}
 \end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{SD IMAGE/SD1 NEW4.png}
+   
+\end{figure}
+  \item Student registration
+\begin{table}[H]
+\centering
+\begin{longtable}{|m{2cm}|m{14cm}|}
+\hline
+\textbf{UC2} & \textbf{Student registers } \\ \hline
+\textbf{Name} & Student registers to S\&C \\ \hline
+\textbf{Actors} & User \\ \hline
+\textbf{Entry Condition} & The user has opened the S\&C application. \\ \hline
+\textbf{Event Flow} & 
+  \begin{enumerate}
+  \item The User clicks on "Register" button.
+  \item The User select "Student" option in the form
+  \item The user enters his name, email, university and field of study in the form and clicks on the "Continue" button.
+  \item The user enters a password.
+  \item The user click on the "Submit" button
+ \end{enumerate}\\ \hline
+\textbf{Exit Condition} & The user has access to the services for the right interface
+provided by S\&C
+ \\ \hline
+\textbf{Exception} & 
+ \begin{enumerate}
+ \item The password does not meet the security criteria. The system reports the error and deletes the password attempt.
+ \item The entered email corresponds to an existing account. The system return to the Entry Condition.  
+ \end{enumerate}\\ \hline
+\end{longtable}
+\caption{Use Case: User registers to find job offers}
+\end{table}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{SD IMAGE/SD2 NEW2.png}
+   
+\end{figure}
+
+\item Company publishes a new job posting
+\begin{table}[H]
+\centering
+\begin{longtable}{|m{2cm}|m{14cm}|}
+\hline
+\textbf{UC3} & \textbf{Company publishes a new job posting} \\ \hline
+\textbf{Name} & Company publishes a new job posting \\ \hline
+\textbf{Actors} & Company\\ \hline
+\textbf{Entry Condition} & The Company has logged into the S\&C system \\ \hline
+\textbf{Event Flow} & 
+\begin{enumerate}
+    \item The company click on "add a new internship offer" on his profile
+    \item The Company fills in details about the job, including title, description, required skills, and duration.
+    \item The Company clicks on the "Publish job offer" button
+    \item The system publishes the job offer.
+    \item The job posting becomes visible to all registered students.
+\end{enumerate}\\ \hline
+
+\textbf{Exit Condition} & The job posting is available to all users\\ \hline
+\textbf{Exception} & 
+\begin{enumerate}
+\item Required fields are missing or incomplete.The system shows an error and let the company complete the form. 
+
+\end{enumerate}\\ \hline
+\end{longtable}
+\caption{Use Case: Company publishes a new job posting}
+\end{table}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{SD IMAGE/SD3 NEW2.png}
+    
+\end{figure}
+\newpage
+\item User applies to a job offer
+\begin{table}[H]
+\centering
+\begin{longtable}{|m{2cm}|m{14cm}|}
+\hline
+\textbf{UC4} & \textbf{Student applies to a job offer} \\ \hline
+\textbf{Name} & Student applies to a job offer \\ \hline
+\textbf{Actors} & Student\\ \hline
+\textbf{Entry Condition} & The Student has logged on the S\&C platform.\\ \hline
+\textbf{Event Flow} & 
+ \begin{enumerate}
+    \item The Student browses job offers.
+    \item The Student selects a job offer.
+    \item The Student uploads his cover letter.
+    \item The Student click on the "Submit" button.
+    \item The system notifies the Student of the successfully submission.
+\end{enumerate}\\ \hline
+\textbf{Exit Condition} & The Student has successfully applied to the job \\ \hline
+\textbf{Exception} & (a) The system notifies that the cover letter is in a format other than the pdf one.The system notifies the error and returns to step (c) \\ \hline
+\end{longtable}
+\caption{Use Case: User applies to a job offer}
+\end{table}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{SD IMAGE/SD4 NEW2.png}
+\end{figure}
+
+\item Company selects a candidate for an interview
+\begin{table}[H]
+\centering
+\begin{longtable}{|m{2cm}|m{14cm}|}
+\hline
+\textbf{UC5} & \textbf{Company selects a candidate for an interview} \\ \hline
+\textbf{Name} & Company selects a candidate for an interview \\ \hline
+\textbf{Actors} & Company, Student \\ \hline
+\textbf{Entry Condition} & The company has received applications for the job posting \\ \hline
+\textbf{Event Flow} & 
+\begin{enumerate}
+    \item The company selects students who have applied and chooses some for interviews.
+    \item The system sends interview invitations to the selected candidates.
+    \item The selected Student choose interview slots based on availability.
+    \item The system schedules the interviews and sends notifications to both the company and the Students
+\end{enumerate}\\ \hline
+\textbf{Exit Condition} & Interview slots are scheduled for the selected Students \\ \hline
+
+\end{longtable}
+\caption{Use Case: Company selects a candidate for an interview}
+\end{table}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{SD IMAGE/SD5 NEW3.png}
+\end{figure}
+\item User attends the interview
+\begin{table}[H]
+\centering
+\begin{longtable}{|m{2cm}|m{14cm}|}
+\hline
+\textbf{UC6} & \textbf{Student attends the interview} \\ \hline
+\textbf{Name} & Student attends the interview \\ \hline
+\textbf{Actors} & Student, Company \\ \hline
+\textbf{Entry Condition} & The Student has confirmed the interview slot \\ \hline
+\textbf{Event Flow} & 
+\begin{enumerate}
+    \item The system sends a notification reminding the user of the interview date.
+    \item The user attends the interview, either virtually or in person.
+    \item The company clicks on the "Notes" button.
+    \item The company take notes about the interview.
+\end{enumerate}\\ \hline
+\textbf{Exit Condition} & The user has completed the interview \\ \hline
+\textbf{Exception} & 
+\begin{enumerate}
+    \item The company cancels or reschedules the interview. The system sends a notification.
+    \item The student cancels or reschedules the interview. The system sends a notification.
+\end{enumerate}\\ \hline
+\end{longtable}
+\caption{Use Case: User attends the interview}
+\end{table}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{SD IMAGE/SD6 NEW4.png}
+\end{figure}
+\item Company hires a candidate
+\begin{table}[H]
+\centering
+\begin{longtable}{|m{2cm}|m{14cm}|}
+\hline
+\textbf{UC7} & \textbf{Company hires a candidate} \\ \hline
+\textbf{Name} & Company hires a candidate \\ \hline
+\textbf{Actors} & Company, Student\\ \hline
+\textbf{Entry Condition} & The interview process is complete \\ \hline
+\textbf{Event Flow} & 
+\begin{enumerate}
+    \item The Company select the student from the list of interviewed.
+    \item The Company clicks on "Message" button
+    \item The Company upload an official job offer as message.
+    \item The Student accepts it through the platform.
+    \item The system updates the candidate’s status as "hired" and sends notifications about the next steps.
+\end{enumerate}\\ \hline
+\textbf{Exit Condition} & The student is hired by the company \\ \hline
+\textbf{Exception} &
+\begin{enumerate}
+    \item The student does not respond to the job offer within a specified time, resulting in the offer expiring. The system notifies both the student and the company
+    \item The Student declines the offer
+    
+\end{enumerate}\\ \hline
+\end{longtable}
+\caption{Use Case: Company hires a candidate}
+\end{table}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{SD IMAGE/SD7 NEW4.png}
+\end{figure}
+\item Student updates their profile
+\begin{table}[H]
+\centering
+\begin{longtable}{|m{2cm}|m{14cm}|}
+\hline
+\textbf{UC8} & \textbf{Student updates their profile} \\ \hline
+\textbf{Name} & Student updates their profile \\ \hline
+\textbf{Actors} & Student \\ \hline
+\textbf{Entry Condition} & The student logs into their profile \\ \hline
+\textbf{Event Flow} & 
+\begin{enumerate}
+    \item the Student clicks on "Edit profile" button
+    \item The Student adds work experiences.
+    \item The user updates their profile with new skills acquired 
+    \item The student upload a new version of his CV. 
+    \item The system confirms the profile updates.
+\end{enumerate}\\ \hline
+\textbf{Exit Condition} & The student’s profile is updated and visible to companies \\ \hline
+\textbf{Exception} & The system rejects the changes due to missing fields or invalid data, then asks the student to fix the problems\\ \hline
+\end{longtable}
+\caption{Use Case: Student updates their profile}
+\end{table}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{SD IMAGE/SD8 NEW3.png}
+\end{figure}
+\item Company evaluates an intern’s performance
+\begin{table}[H]
+\centering
+\begin{longtable}{|m{2cm}|m{14cm}|}
+\hline
+\textbf{UC9} & \textbf{Company evaluates an intern’s performance} \\ \hline
+\textbf{Name} & Company evaluates an intern’s performance \\ \hline
+\textbf{Actors} & Company, Student,University\\ \hline
+\textbf{Entry Condition} & The company logs into the system..\\ \hline
+\textbf{Event Flow} & 
+\begin{enumerate}
+    \item The Company selects the "Evaluate Intern" option on the student profile.
+    \item The company fills out the performance form.
+    \item The system generates a performance report for the intern.
+\end{enumerate}\\ \hline
+\textbf{Exit Condition} & The Student and their university can view the evaluation report on the profile. \\ \hline
+\textbf{Exception} & The system fails to generate the report due to missing data.The system returns to step (b). \\ \hline
+\end{longtable}
+\caption{Use Case: Company evaluates an intern’s performance}
+\end{table}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{SD IMAGE/SD9 NEW3.png}
+\end{figure}
+
+\item S\&C recommends students to a company (via notification)
+\begin{table}[H]
+\centering
+\begin{longtable}{|m{2cm}|m{14cm}|}
+\hline
+\textbf{UC10} & \textbf{S\&C recommends students to a company (via notification)} \\ \hline
+\textbf{Name} & S\&C recommends students to a company \\ \hline
+\textbf{Actors} & Company\\ \hline
+\textbf{Entry Condition} & The company has an open job posting  \\ \hline
+\textbf{Event Flow} & 
+\begin{enumerate}
+    \item The system sends the daily  notifications to the company saying that new students have applied.
+    \item The company open the notification and find the list of the students who have applied ranked by matching order
+\end{enumerate}\\ \hline
+\textbf{Exit Condition} & The company have the recommended students list \\ \hline
+\textbf{Exception} & There are not students who applied today, in this case the daily notification is delayed\\ \hline
+\end{longtable}
+\caption{Use Case: S\&C recommends students to a company (via notification)}
+\end{table}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{SD IMAGE/SD10 NEW2.png}
+\end{figure}
+
+\item Early termination occurs (from one or both sides)
+\begin{table}[H]
+\centering
+\begin{longtable}{|m{2cm}|m{14cm}|}
+\hline
+
+\textbf{UC11} & \textbf{Early termination occurs } \\ \hline
+\textbf{Name} & Early termination occurs \\ \hline
+\textbf{Actors} & Student, Company\\ \hline
+\textbf{Entry Condition} & The internship is ongoing \\ \hline
+\textbf{Event Flow} & 
+\begin{enumerate}
+    \item The Student or company initiates a termination request.
+    \item The reason for termination is submitted through the system.
+    \item The system updates the status of the internship as terminated.
+    \item Notifications are sent to the intern, company and the university.
+\end{enumerate}\\ \hline
+\textbf{Exit Condition} & The internship is officially terminated, and the system is updated \\ \hline
+\textbf{Exception} & The request is rejected if required details are missing or invalid. The system return to Entry condition. \\ \hline
+\end{longtable}
+\caption{Use Case: Early termination occurs (from one or both sides)}
+\end{table}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{SD IMAGE/SD11 NEW3.png}
+\end{figure}
+
+\item  Student leaves feedback on the app and the internship experience
+\begin{table}[H]
+\centering
+\begin{longtable}{|m{2cm}|m{14cm}|}
+\hline
+\textbf{UC12} & \textbf{Student leaves feedback on the internship} \\ \hline
+\textbf{Name} & Student leaves feedback on the internship \\ \hline
+\textbf{Actors} & Student\\ \hline
+\textbf{Entry Condition} & The internship has been completed \\ \hline
+\textbf{Event Flow} & 
+\begin{enumerate}
+    \item The Student accesses the feedback section of the system by clicking on the “review internship” button.
+    \item The Student provides written feedback ,trough a standard form, on the internship.
+    \item The Student clicks on "Submit feedback" button.
+\end{enumerate}
+\\ \hline
+\textbf{Exit Condition} & The feedback is stored and accessible on the platform \\ \hline
+\textbf{Exception} & The feedback submission fails due to incomplete or invalid data, S\&C notifies the student and let him change the feedback module\\ \hline
+\end{longtable}
+\caption{Use Case: Student leaves feedback on the app and the internship experience}
+\end{table} 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{SD IMAGE/SD12 NEW.png}
+   
+\end{figure}
+\end{enumerate}
+
 \subsection{Performance Requirements}\label{subsec:performance_requirements}
+The Students\&Companies (S\&C) platform must deliver a fast, scalable, and reliable user experience. Key performance metrics include:
+
+\begin{enumerate}[label=\arabic*.]
+    \item \textbf{Response Times:} 
+    User authentication and dashboard loading within 2 seconds, page navigation under 1 second, search results in 2 seconds, and matchmaking suggestions within 3 seconds.
+    
+    \item \textbf{Scalability:} 
+    Support up to 10,000 concurrent users ( 6000 students,3500 company and 500 universities).
+    
+    \item \textbf{Communication:} 
+    Deliver messages within 1 second and notifications within 2 seconds.
+    
+    \item \textbf{Security:} 
+    Maintain authentication and encryption processes with minimal impact on performance.
+    
+    \item \textbf{Database Efficiency:} 
+    Standard queries within 200 milliseconds and transactions under 0.5 seconds.
+    
+    \item \textbf{User Interface:} 
+    Responsive across all devices, with visual content loading within 2 seconds on standard connections.
+\end{enumerate}
+
+
 \subsection{Design Constraints}\label{subsec:design_constraints}
+
+
+
 \subsubsection{Standards Compliance}\label{subsubsec:standards_compliance}
+\textbf The Students\&Companies (S\&C) platform must adhere to strict regulations to protect user privacy and data security. All personal data should be managed in compliance with GDPR requirements, ensuring information is processed safely and transparently. Additionally, the platform will utilize internationally recognized standards for displaying dates and times to maintain consistency and global understanding. Implementing security protocols like SSL/TLS is essential to protect communications between students and companies.
+
+
 \subsubsection{Hardware Limitations}\label{subsubsec:hardware_limitations}
+
+\textbf To ensure a smooth user experience, users should access the platform through devices with a reliable internet connection (3G/4G/5G/Wi-Fi). The application will support both desktop and mobile environments and be compatible with major operating systems, including Windows, macOS, iOS, and Android. For optimal performance, it is recommended to use modern web browsers that support the latest web technologies and standards.
+
+
+
 \subsubsection{Any Other Constraint}\label{subsubsec:any_other_constraint}
+\textbf The platform's user interface must be simple and intuitive to cater to a diverse audience, including students and companies. The design should prioritize ease of use, allowing users to interact effectively with the platform even without advanced technical skills. Furthermore, multi-language support is essential to meet the needs of an international user base, facilitating participation and communication among users from different regions and linguistic backgrounds.
+
+
 
 \subsection{Software System Attributes}\label{subsec:software_system_attributes}
-\subsubsection{Reliability}\label{subsubsec:reliability}
-\subsubsection{Availability}\label{subsubsec:availability}
-\subsubsection{Security}\label{subsubsec:security}
-\subsubsection{Maintainability}\label{subsubsec:maintainability}
-\subsubsection{Portability}\label{subsubsec:portability}
 
+\vspace{1em} 
+% Legend for coloring
+\noindent\textbf{Legend:}
+\begin{itemize}[align=left, left=0pt]
+    \item[\textcolor{purple}{\textbullet}] \textbf{Purple} : General requirements
+    \item[\textcolor{darkred}{\textbullet}] \textbf{Dark red}: Associated sfotware metrics that we aim to reach thanks to the requirements we have listed right above. 
+\end{itemize}
+\vspace{1em}
+
+\subsubsection{Reliability}\label{subsubsec:reliability}
+
+\begin{itemize}
+    \item \textcolor{purple}{\textbf{Fault Tolerance}}: The system should gracefully handle unexpected errors or exceptions without crashing.
+    \item \textcolor{purple}{\textbf{Data Integrity}}: All transactions, such as internship applications and company postings, must be accurately processed and stored. Implement mechanisms like appropriate transactional mechanisms to handle concurrent updates.
+    \item \textcolor{purple}{\textbf{Backup and Recovery}}: Regular backups of the database should be scheduled. Recovery procedures must be established using automated scripts to restore data in case of failures.
+    \item \textcolor{purple}{\textbf{Testing}}: Implement comprehensive testing strategies, including unit tests, integration tests, and system tests.
+    \item \textcolor{darkred}{\textbf{Error Rate}} : The rate of system errors should not exceed 0.1\% of all transactions, tracked using centralized logging and error monitoring tools.
+\end{itemize}
+
+
+\subsubsection{Availability}\label{subsubsec:availability}
+
+\begin{itemize}
+    \item \textcolor{purple}{\textbf{High Availability Architecture}}: Utilize load balancing techniques to ensure the system remains operational even if one or more components fail.
+    \item \textcolor{darkred}{\textbf{Response Time}}: The system should respond to user requests within 2 seconds under normal load conditions, using performance monitoring tools to track and optimize performance.
+    \item \textcolor{darkred}{\textbf{Concurrent Users}}: Support at least 10,000 concurrent users without performance issues, utilizing efficient data distribution techniques.
+    \item \textcolor{darkred}{\textbf{Uptime}}: The system should have an uptime of at least 99.5\% per month, measured using monitoring dashboards.
+\end{itemize}
+\subsubsection{Security}\label{subsubsec:security}
+\begin{itemize}
+    \item \textcolor{purple}{\textbf{Authentication and Authorization}}: Implement robust user authentication. Role-based access control should restrict functionalities based on user roles (students, companies, universities, administrators).
+    \item \textcolor{purple}{\textbf{Data Encryption}}: All sensitive data, both in transit and at rest, should be encrypted using industry-standard encryption techniques for data at rest and in transit.
+    \item \textcolor{purple}{\textbf{Input Validation}}: Implement input validation to protect against common vulnerabilities.
+    \item \textcolor{purple}{\textbf{Vulnerability Scanning}}: Perform regular security assessments using  security assessments and addressing identified vulnerabilities promptly.
+    \item \textcolor{darkred}{\textbf{Security Incident Response Time}}: Any security incidents should be addressed within 2 hours of detection.
+    \item \textcolor{darkred}{\textbf{TEF}}: The Threat Exposure Factor (TEF) for the Students\&Companies (S\&C) platform should not exceed 20\%. This target aims to limit the number of components accessible to unauthorized users, such as login interfaces and public endpoints, while securing sensitive features and data. By maintaining a TEF below 20\%, we reduce the risk of unauthorized access and potential attacks.
+    
+\end{itemize}
+\subsubsection{Maintainability}\label{subsubsec:maintainability}
+
+\begin{itemize}
+    \item \textcolor{purple}{\textbf{Scalability}}: The system should be able to handle a growing number of users and data without performance degradation. Leveraging a cloud-based solution allows us to meet growing demand effectively.
+    \item \textcolor{purple}{\textbf{Modular Design}}: Use a modular architecture to isolate different system components, making it easier to update or replace parts of the system.
+    \item \textcolor{purple}{\textbf{Code Documentation}}: Provide comprehensive documentation for the codebase, including comments and design documents, using appropriate documentation tools, to facilitate understanding and maintenance by new developers.
+    \item \textcolor{purple}{\textbf{Version Control}}: Utilize a version control system to track changes and manage code effectively.
+    \item \textcolor{purple}{\textbf{Automated Testing}}: Implement automated testing to quickly identify issues after changes are made.
+     \item \textcolor{purple}{\textbf{Update Frequency}}: Ability to deploy minor updates without system downtime, using zero-downtime deployment features.
+    \item \textcolor{darkred}{\textbf{Mean Time to Repair (MTTR)}}: Set a target Mean Time to Resolution (MTTR) of under 4 hours for critical issues, monitored via incident management tools. Achieving this goal indicates that the system is highly maintainable and easy to understand. 
+   
+\end{itemize}
+
+\subsubsection{Portability}\label{subsubsec:portability}
+\begin{itemize}
+    \item \textcolor{purple}{\textbf{Platform Independence}}: Develop the application ensuring compatibility with both Android and Web platforms.
+    \item \textcolor{purple}{\textbf{Configuration Management}}: Externalize configuration settings for easy adaptation to different environments.
+    \item \textcolor{darkred}{\textbf{Deployment Time}}: The system should be deployable in a new environment within 1 hour in the compatible OS.
+\end{itemize}
 \newpage
 
 \section{Formal Analysis Using Alloy}
+\subsection{Alloy code}\label{subsubsec:alloy_code}
+We utilize Alloy modelization to identify and validate constraints that go beyond the static relationships presented in the Class Diagram. This approach helps us ensure that our model adheres closely to the goals and requirements.\\
+We also highlight additional constraints derived from interactions and edge cases within the S\&C platform by running various scenarios.\\
+Assumptions have been used to check the functionality of the code: when stated as positive, the ones that treated only single facts have been eliminated to avoid repetition of facts check. The more composite ones have been maintained and checked accordingly. When executed the result gives back no instances against our assertions.\\
+
+%lone: either one or zero -> optional
+%set: can be various
+%one: only one 
+%some: at least one
+
+\begin{lstlisting}[language=Alloy]
+sig DateTime {}
+sig Integer {}
+sig CV {}
+sig Id {}
+sig Mail {}
+sig Text {}
+
+enum Status { Open, Applied, Interviewing, Accepted, Ongoing, Completed, Terminated, Archived }
+
+// Basic Entities and Relationships signatures
+sig Student {
+    id: one Id,
+    email: one Mail,
+    cv: lone CV,
+    applications: set Internship,
+    university: one University
+}
+sig Company {
+    internships: set Internship
+}
+sig University {
+    monitoredInternships: set Internship
+}
+sig Internship {
+    company: one Company,
+    student: lone Student,
+    status: one Status,
+    feedback: set Feedback,
+    timestamp: one DateTime
+}
+
+sig Feedback {
+    content: one Text,
+    givenByStudent: lone Student,
+    givenByUniversity: lone University,
+    givenByCompany: lone Company,
+    date: one DateTime
+}
+
+
+// Facts
+// Student must be enrolled in a university
+fact studentEnrolledInUni {
+    all s: Student | some s.university
+}
+
+// IDs must be unique for each student
+fact uniqueId {
+    all s1, s2: Student |
+        s1 != s2 implies s1.id != s2.id
+}
+
+// CVs must be unique for each student
+fact uniqueCv {
+    all s1, s2: Student |
+        s1 != s2 implies s1.cv != s2.cv
+}
+
+//mutual link internship <=> company
+fact internshipCompanyMutualLink{
+    all i: Internship | 
+        i.company != none implies i in i.company.internships
+}
+
+//mutual link student <=> application
+fact studentApplicationMutualLink {
+    all s: Student | 
+        all i: Internship | 
+		(i in s.applications) <=> (i.student = s)
+}
+
+//an internship can't belong to two different companies
+fact uniqueInternshipsPerCompany {
+    all c1, c2: Company, i1, i2: Internship |
+        c1 != c2 implies i1 in c1.internships and i2 in c2.internships implies i1 != i2
+}
+
+// Students must have a CV to apply to internships
+fact cvToApply {
+    all s: Student | 
+        s.applications!=none implies s.cv!=none
+}
+
+// A university cannot give feedback to internships not monitored by it
+fact universityFeedbackConstraint {
+    all f: Feedback | 
+        f.givenByUniversity != none implies (
+            some i: Internship | 
+                i.student.university = f.givenByUniversity and
+                i in f.givenByUniversity.monitoredInternships
+        )
+}
+
+// A student can have only one ongoing internship at a time
+fact singleOngoingInternship {
+    all s: Student | 
+        #{i: Internship | i.student = s and i.status = Ongoing} <= 1
+}
+
+// feedback must be given by exactly one entity (Student, University, or Company)
+fact feedbackExclusivity {
+    all f: Feedback |
+        one f.givenByUniversity + f.givenByStudent + f.givenByCompany
+}
+
+//feedback must not be on an open, inteviewing, applied or accepted internship
+fact feedbackAssignedToValidStatus {
+    all i: Internship, f: Feedback |
+        f in i.feedback implies i.status not in Open + Interviewing + Applied + Accepted
+}
+
+//internships archieved are linked to at least one student, one uni, one company
+fact archivedInternshipsLinked {
+    all i: Internship | 
+        i.status = Archived implies (
+            some i.student and
+            some i.company and
+            some u: University | i in u.monitoredInternships
+        )
+}
+
+//internship accepted must have student linked
+fact acceptedInternshipsMustHaveStudents {
+    all i: Internship | 
+        i.status = Accepted implies i.student!=none
+}
+
+//internship open can't have a linked student
+fact openInternshipsMustHaveStudents {
+    all i: Internship | 
+        i.status = Open implies i.student=none
+		
+}
+
+// Assertions
+// internships in the Accepted state must have a student linked and students must have a CV to apply to the internships.
+assert acceptedWithCV {
+    all s: Student, i: Internship |
+        (i.status = Accepted implies i.student != none)
+        and
+        (s.applications != none implies s.cv != none)
+}
+
+// mutual link between internships and companies and internships cannot belong to multiple companies.
+assert uniqueAndLinkedInternship{
+    all i: Internship |
+        (i.company != none implies i in i.company.internships)
+        and
+        (all c1, c2: Company | c1 != c2 implies i !in c1.internships or i !in c2.internships)
+}
+
+// feedback must be given by exactly one entity and universities can only give feedback to monitored internships.
+assert uniqueAndMonitoredFeedback {
+    all f: Feedback |
+        (one f.givenByUniversity + f.givenByStudent + f.givenByCompany)
+        and
+        (f.givenByUniversity != none implies (
+            some i: Internship | 
+                i.student.university = f.givenByUniversity and
+                i in f.givenByUniversity.monitoredInternships
+        ))
+}
+
+check acceptedWithCV
+check uniqueAndLinkedInternship 
+check uniqueAndMonitoredFeedback 
+
+// Relationships
+// Post an internship
+pred postInternship[c: Company, i: Internship] {
+    i.company = c
+    i in c.internships
+    i.status = Open
+}
+
+// Student applies to internship
+pred applyToInternship[s: Student, i: Internship] {
+    some s.cv
+    i in s.applications
+    i.status = Applied
+}
+
+// Schedule an interview
+pred interviewScheduled[i: Internship] {
+    i.status = Interviewing
+}
+
+// Accept a student for an internship
+pred acceptedStudent[i: Internship, s: Student] {
+	s in i.student 
+	i.status = Accepted
+}
+
+// Reject a student for an internship
+pred notSuccessfulInterview[i: Internship, s: Student] {
+    i.student = s
+    i.status = Terminated
+}
+
+// Complete an internship and archive it
+pred internshipFinished[i: Internship, s: Student] {
+    i.student = s
+    i.status = Archived
+}
+
+// Assign feedback
+pred giveFeedback[i: Internship, f: Feedback] {
+    f in i.feedback
+    i.status in Ongoing + Completed + Terminated + Archived
+    one f.givenByUniversity + f.givenByStudent + f.givenByCompany
+}
+
+// Terminate an internship
+pred terminateInternship[i: Internship] {
+    i.status = Terminated
+    i.student = none
+}
+
+// Scenarios
+//static simulation
+pred simulation [] {
+    #Student = 5
+    #Company = 4
+    #University = 4
+    #Internship = 7
+    #Feedback = 6
+
+    // Must be coherent with # of internships (Open, Applied, Interviewing, Accepted, Ongoing, Completed, Terminated, Archived )	
+    some i: Internship | i.status = Open
+    some i: Internship | i.status = Applied
+    some i: Internship | i.status = Interviewing
+    some i: Internship | i.status = Accepted
+    some i: Internship | i.status = Ongoing
+    //some i: Internship | i.status = Completed
+    some i: Internship | i.status = Terminated
+    some i: Internship | i.status = Archived
+
+   // Must be coherent with # of feedback
+    some f: Feedback | f.givenByUniversity != none
+    some f: Feedback | f.givenByCompany != none
+    some f: Feedback | f.givenByStudent != none
+}
+
+run simulation for 15
+\end{lstlisting}
+
+\subsection{Alloy model}\label{subsubsec:alloy_model}
+\vspace{1cm}
+    \includegraphics[width=1\textwidth]{images/alloy static model execution.jpg} \\
+\newline
+\newline
+
+
+\begin{landscape}
+\pagestyle{empty}
+\includegraphics[width=1.5\textwidth]{images/alloy static model.jpg}
+\end{landscape}
+\pagestyle{plain}%  
+
+\subsection{Dynamic model}\label{subsubsec:dynamic_model}
+
 
 \newpage
-
 \section{Effort Spent}
-The following timetables are rough estimates of the time spent on writing and discussions for each chapter. These times were not measured during the document's creation and are based solely on the team members' perceptions. 
-
-Note: we have decided to include a row specifically for the time spent setting up Overleaf and TikZ-UML. While these tools proved to be highly useful, their initial setup was quite time-consuming.
+As engineers deeply committed to the success of this project, our involvement goes far beyond the hours formally recorded. We constantly contemplate enhancements, troubleshoot potential issues, and refine our ideas—even outside scheduled meetings and work sessions. The time estimates provided in this section are rough approximations meant to guide project planning. They may not fully capture the continuous mental engagement and iterative thinking integral to our development process. This ongoing dedication reflects our passion for delivering a high-quality solution that meets and exceeds project expectations.\\ \\
+Note: We decided to add a row specifically for the time spent setting up Overleaf, integrating it with GitHub, and evaluating different text-based UML generators. Initially, we tried compiling the UML diagrams in LaTeX using packages like TiKZ and pgf-umlcd/pgf-umlsd, but most of the time was consumed in setting up the graphics. We then switched to PlantUML, which unfortunately cannot be directly integrated into Overleaf. However, we included the commented code at the end of each diagram in the .TEX version of this file. Overall, we found this to be a good compromise for enhancing modifiability (one of the goals of a RASD), as the diagrams can be easily modified through the code and pasted to Plant UML to generate a new diagram with some adjustments. While these tools were highly beneficial, the initial setup process was quite time-consuming.
 
 \vspace{1cm}
 
@@ -420,11 +1706,11 @@ Note: we have decided to include a row specifically for the time spent setting u
         \hline
         1 &  10\\
         \hline
-        2 &  \\
+        2 &  3\\
         \hline
-        3 &  \\
+        3 &  7\\
         \hline
-        4 &  \\
+        4 & 2\\
         \hline
     \end{tabular}
     \label{tab:effort}
@@ -441,13 +1727,13 @@ Note: we have decided to include a row specifically for the time spent setting u
         \hline
         Setup &  5 \\ 
         \hline
-        1 &  3\\
+        Requirements and Goals &  10\\
         \hline
-        2 &  \\
+        Alloy &  15\\
         \hline
-        3 &  \\
+        Constraints &  \\
         \hline
-        4 &  \\
+        Revision &  \\
         \hline
     \end{tabular}
     \label{tab:effort}
@@ -478,177 +1764,5 @@ Note: we have decided to include a row specifically for the time spent setting u
 
 \end{center}
 
-
-\newpage
-
-\section{UML Diagrams example for us to look at}
-
-\section{Class Diagram}
-
-\begin{center}
-\begin{tikzpicture}
-\begin{umlpackage}{p}
-\begin{umlpackage}{sp1}
-\umlclass[template=T]{A}{
-  n : uint \\ t : float
-}{}
-\umlclass[y=-3]{B}{
-  d : double
-}{
-  \umlvirt{setB(b : B) : void} \\ getB() : B}
-\end{umlpackage}
-\begin{umlpackage}[x=10,y=-6]{sp2}
-\umlinterface{C}{
-  n : uint \\ s : string
-}{}
-\end{umlpackage}
-\umlclass[x=2,y=-10]{D}{
-  n : uint
-  }{}
-\end{umlpackage}
-
-\umlassoc[geometry=-|-, arg1=tata, mult1=*, pos1=0.3, arg2=toto, mult2=1, pos2=2.9, align2=left]{C}{B}
-\umlunicompo[geometry=-|, arg=titi, mult=*, pos=1.7, stereo=vector]{D}{C}
-\umlimport[geometry=|-, anchors=90 and 50, name=import]{sp2}{sp1}
-\umlaggreg[arg=tutu, mult=1, pos=0.8, angle1=30, angle2=60, loopsize=2cm]{D}{D}
-\umlinherit[geometry=-|]{D}{B}
-\umlnote[x=2.5,y=-6, width=3cm]{B}{Je suis une note qui concerne la classe B}
-\umlnote[x=7.5,y=-2]{import-2}{Je suis une note qui concerne la relation d'import}
-\end{tikzpicture}
-\end{center}
-
-\section{Sequence Diagram}
-
-\begin{center}
-\begin{tikzpicture}
-\begin{umlseqdiag}
-\umlactor[class=A]{a}
-\umldatabase[class=B, fill=blue!20]{b}
-\umlmulti[class=C]{c}
-\umlobject[class=D]{d}
-\begin{umlcall}[op=opa(), type=synchron, return=0]{a}{b}
-\begin{umlfragment}
-\begin{umlcall}[op=opb(), type=synchron, return=1]{b}{c}
-\begin{umlfragment}[type=alt, label=condition, inner xsep=8, fill=green!10]
-\begin{umlcall}[op=opc(), type=asynchron, fill=red!10]{c}{d}
-\end{umlcall}
-\begin{umlcall}[type=return]{c}{b}
-\end{umlcall}
-\umlfpart[default]
-\begin{umlcall}[op=opd(), type=synchron, return=3]{c}{d}
-\end{umlcall}
-\end{umlfragment}
-\end{umlcall}
-\end{umlfragment}
-\begin{umlfragment}
-\begin{umlcallself}[op=ope(), type=synchron, return=4]{b}
-\begin{umlfragment}[type=assert]
-\begin{umlcall}[op=opf(), type=synchron, return=5]{b}{c}
-\end{umlcall}
-\end{umlfragment}
-\end{umlcallself}
-\end{umlfragment}
-\end{umlcall}
-\umlcreatecall[class=E, x=8]{a}{e}
-\begin{umlfragment}
-\begin{umlcall}[op=opg(), name=test, type=synchron, return=6, dt=7, fill=red!10]{a}{e}
-\umlcreatecall[class=F, stereo=boundary, x=12]{e}{f}
-\end{umlcall}
-\begin{umlcall}[op=oph(), type=synchron, return=7]{a}{e}
-\end{umlcall}
-\end{umlfragment}
-\end{umlseqdiag}
-\end{tikzpicture}
-\end{center}
-
-\section{State Diagram}
-
-\begin{center}
-\begin{tikzpicture}
-\begin{umlstate}[name=Amain]{Etat global de l'objet A}
-\begin{umlstate}[name=Bgraph, fill=red!20]{graphe B}
-\umlstateinitial[name=Binit]
-\umlbasicstate[y=-4, name=test1, fill=white]{test1}
-\umltrans{Binit}{test1}
-\umltrans[recursive=20|60|2.5cm, recursive direction=right to top, arg={op1}, pos=1.5]{test1}{test1}
-\umltrans[recursive=160|120|2.5cm, recursive direction=left to top, arg={op2}, pos=1.5]{test1}{test1}
-\umltrans[recursive=-160|-120|2.5cm, recursive direction=left to bottom, arg={op3}, pos=1.5]{test1}{test1}
-\umltrans[recursive=-20|-60|2.5cm, recursive direction=right to bottom, arg={op4}, pos=1.5]{test1}{test1}
-\umlbasicstate[y=-8, name=test2, fill=white]{test2}
-\umltrans[recursive=-160|-120|2.5cm, recursive direction=left to bottom, arg={op5}, pos=1.5]{test2}{test2}
-\umltrans{test1}{test2}
-\umlstatefinal[x=3, y=-7.75, name=Bfinal]
-\umltrans{test2}{Bfinal}
-\end{umlstate}
-\umlstateinitial[x=6, y=1, name=Ainit]
-\umlVHtrans[anchor2=40]{Ainit}{Bgraph}
-\umlstatefinal[x=6, y=-3.5, name=Afinal]
-\umlHVtrans[anchor1=30]{Bgraph}{Afinal}
-\umlbasicstate[x=6, y=-6, name=visu, fill=green!20]{Visualisation}
-\umlHVtrans{Bfinal}{visu}
-\umltrans{visu}{Afinal}
-\umltrans[recursive=-20|-60|2.5cm, recursive direction=right to bottom, arg=a, pos=1.5]{visu}{visu}
-\end{umlstate}
-\end{tikzpicture}
-\end{center}
-
-\section{Component Diagram}
-
-\begin{center}
-\begin{tikzpicture}
-\begin{umlcomponent}{A}
-\umlbasiccomponent{B}
-\umlbasiccomponent[y=-2]{C}
-
-\umlrequiredinterface[interface=C-interface]{C}
-\umlprovidedinterface[interface=B-interface, with port, distance=3cm, padding=2.5cm]{B}
-\end{umlcomponent}
-\umlbasiccomponent[x=-10,y=1]{D}
-\umlbasiccomponent[x=3,y=-7.5]{E}
-\umlbasiccomponent[x=-2, y=-9]{F}
-\umlbasiccomponent[x=-7,y=-8]{G}
-\umlbasiccomponent[x=-7,y=-11]{H}
-
-\umlassemblyconnector[interface=DA, with port, name=toto]{D}{A}
-\umldelegateconnector{A-west-port}{B-west-interface}
-\umlVHVassemblyconnector[interface=AE, with port]{A}{E}
-\umlHVHassemblyconnector[interface=EF, with port, first arm]{E}{F}
-\umlHVHassemblyconnector[interface=GHF, with port, arm2=-2cm, last arm]{G}{F}
-\umlHVHassemblyconnector[with port, arm2=-2cm, last arm]{H}{F}
-
-\umlnote[x=-4, y=4, width=3.4cm]{B-west-interface}{I am the node named B-west-interface}
-\umlnote[x=2, y=4, width=3.4cm]{C-east-interface}{I am the node named C-east-interface}
-\umlnote[x=-8.5, y=-2, width=3.4cm]{toto-interface}{I am the node named toto-interface}
-\umlnote[x=-5.5, y=-4.5, width=3.4cm]{A-south-port}{I am the node named A-south-port}
-\umlnote[x=-1, y=-6, width=3.4cm]{AE-interface}{I am the node named AE-interface}
-\umlnote[x=2, y=-11, width=3.4cm]{F-east-port}{I am the node named F-east-port}
-\end{tikzpicture}
-\end{center}
-
-
-
-\tikzumlset{fill usecase=white}
-
-
-    \begin{tikzpicture}
-        \begin{umlsystem}[x=6] {Name of the system}
-            \umlusecase[name=a,width=2.5cm] {Use case a}
-            \umlusecase[name=b,x=6,width=2.5cm] {Use case b}
-            \umlusecase[name=c,x=6,y=-3,width=2.5cm] {Use case c}
-            \umlusecase[name=d,y=-3,width=2.5cm] {Use case d}
-        \end{umlsystem}
-
-        \umlactor[y=-1] {Actor 1}
-        \umlactor[y=-3] {Actor 2}
-        \umlactor[x=18] {Actor 3}
-
-        \umlassoc{Actor 1}{a}
-        \umlassoc{Actor 2}{a}
-
-        \umlextend{a}{b}
-        \umlinclude{c}{d}
-    \end{tikzpicture}
-
-
-
 \end{document}
+

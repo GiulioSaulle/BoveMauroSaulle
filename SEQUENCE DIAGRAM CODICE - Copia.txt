@@ -1,0 +1,521 @@
+UC1 :
+@startuml
+actor User
+participant "S&C System" as System
+
+User -> System : OpenApplication()
+activate System
+System --> User : ShowLoginView
+deactivate System
+
+User -> System : ClickLoginButton()
+activate System
+System --> User : DisplayLoginFields
+deactivate System
+
+User -> System : EnterCredentials(email, password)
+activate System
+System --> User : CredentialsReceived
+deactivate System
+
+User -> System : ClickLoginButton()
+activate System
+System --> User : ProcessingLogin
+System -> System : ValidateCredentials()
+
+alt [Login riuscito]
+    System --> User : ShowDashboard
+else [Password errata]
+    System --> User : DisplayError("Password errata")
+    System -> System : ClearPasswordField()
+    System --> User : PromptRetry()
+    ' Il sistema rimane attivo durante queste operazioni
+    deactivate System
+    User -> System : RetryLogin()
+    ' Torna all'inserimento delle credenziali
+else [Account non esistente]
+    System --> User : DisplayError("Account not found")
+    activate System
+    System --> User : SuggestRegistration()
+    deactivate System
+    alt [L'Utente sceglie di RiprovaLogin]
+        User -> System : RetryLogin()
+        ' Torna all'inserimento delle credenziali
+    else [L'Utente sceglie di Registrarsi]
+        User -> System : Register()
+        ' Procedi al processo di registrazione
+    end
+end
+@enduml
+
+
+UC2 :
+@startuml
+actor User
+participant "S&C System" as System
+
+User -> System : OpenApplication()
+activate System
+System --> User : ShowLoginView
+deactivate System
+
+User -> System : ClickRegisterButton()
+activate System
+System --> User : DisplayRegistrationForm
+deactivate System
+
+User -> System : SelectOption("Student")
+activate System
+System --> User : OptionSelected
+deactivate System
+
+User -> System : EnterDetails(name, email, university, fieldOfStudy)
+activate System
+System --> User : DetailsReceived
+deactivate System
+
+User -> System : ClickContinueButton()
+activate System
+System --> User : PromptForPassword
+deactivate System
+
+User -> System : EnterPassword(password)
+activate System
+System --> User : PasswordReceived
+deactivate System
+
+User -> System : ClickSubmitButton()
+activate System
+System --> User : ProcessingRegistration
+System -> System : ValidatePasswordCriteria()
+
+alt [Password criteria not met]
+    System --> User : DisplayError("Password does not meet criteria")
+    System -> System : ClearPasswordField()
+    System --> User : PromptRetry()
+    ' System remains active during these operations
+    
+    User -> System : RetryEnterPassword()
+    ' User retries entering the password
+else [Email already exists]
+    System --> User : DisplayError("Email already registered")
+   
+    System --> User : PromptLogin()
+    User -> System : ProceedToLogin()
+    ' User proceeds to login
+else [Successful registration]
+    System --> User : ShowDashboard
+    deactivate System
+end
+@enduml
+
+UC3 :
+
+@startuml
+actor "Company User" as Company
+participant "S&C System" as System
+
+Company -> System : Log in
+activate System
+System --> Company : Display Company Profile
+deactivate System
+
+Company -> System : Click "Add New Internship" Button()
+activate System
+System --> Company : Display Job Form
+deactivate System
+
+Company -> System : Enter Job Details (Title, Description, Skills, Duration)
+activate System
+System --> Company : Confirm Details Received
+deactivate System
+
+Company -> System : Click "Publish Job Offer" Button()
+activate System
+System --> Company : Process Job Posting
+System -> System : Validate Job Details
+activate System
+alt Missing or Incomplete Fields
+    System --> Company : Display Error ("Please complete all required fields")
+deactivate System
+else Successful Publish
+    System --> Company : Job Offer Published
+end
+deactivate System
+@enduml
+
+
+
+UC4 :
+@startuml
+actor "Student User" as Student
+participant "S&C System" as System
+
+Student -> System : Log in
+activate System
+System --> Student : Display Dashboard
+deactivate System
+
+Student -> System : Browse Job Offers
+activate System
+System --> Student : Display Job Offers
+deactivate System
+
+Student -> System : Select Job Offer
+activate System
+System --> Student : Display Job Offer Details
+deactivate System
+
+Student -> System : Upload Cover Letter (file)
+activate System
+System --> Student : Confirm Cover Letter Received
+deactivate System
+
+Student -> System : Click "Submit" Button
+activate System
+System --> Student : Processing Application
+System -> System : Validate Cover Letter Format
+activate System
+
+alt Invalid Format
+    System --> Student : Display Error ("Cover letter must be in PDF format")
+deactivate System
+    System -> System : Clear Cover Letter
+activate System
+    System --> Student : Prompt to Re-upload
+    ' System remains active during these operations
+    deactivate System
+    
+else Successful Submission
+    System --> Student : Submission Confirmed
+    deactivate System
+end
+@enduml
+
+
+UC5 :
+
+@startuml
+actor "Company User" as Company
+actor "Student User" as Student
+participant "S&C System" as System
+
+Company -> System : Click "View Applicants" Button
+activate System
+System --> Company : Display Applicant List
+deactivate System
+
+Company -> System : Select Candidates for Interview
+activate System
+System --> Company : Confirm Selection
+System -> System : Send Interview Invitation
+activate System
+System --> Student : Interview Invitation Received
+deactivate System
+
+
+
+Student -> System : Select Interview Slot
+
+System --> Student : Slot Confirmed
+
+System -> System : Schedule Interview
+activate System
+
+    System --> Company : Interview Scheduled
+deactivate System
+    System --> Student : Interview Scheduled
+
+
+
+deactivate System
+@enduml
+
+
+UC6 :
+@startuml
+actor "Student User" as Student
+actor "Company User" as Company
+participant "S&C System" as System
+
+System -> Student : Send Interview Reminder (Date)
+activate System
+
+
+alt Interview Cancelled or Rescheduled
+    Company -> System : Cancel or Reschedule Interview
+
+    System --> Student : Display Notification: Interview Cancelled or Rescheduled
+    deactivate System
+else Interview Proceeds as Scheduled
+    
+   
+
+    Company -> System : Click "Review Interview" Button
+    activate System
+    System --> Company : Display interview review Form
+    deactivate System
+
+    Company -> System : Fill interview review(star ratings for each skill, notes) 
+    activate System
+    System --> Company : Form Saved
+    deactivate System
+end
+@enduml
+
+
+
+UC7 :
+@startuml
+actor "Company User" as Company
+actor "Student User" as Student
+participant "S&C System" as System
+
+Company -> System : Click "View Interviewed Candidates" Button
+activate System
+System --> Company : Display Candidate List
+deactivate System
+
+Company -> System : Select Candidate
+activate System
+System --> Company : Candidate Selected
+deactivate System
+
+Company -> System : Click "Message" Button
+activate System
+System --> Company : Display Message Section
+deactivate System
+
+' Company uploads job offer
+Company -> System : Upload Job Offer Document
+activate System
+System --> Company : Job Offer Sent
+System --> Student : Job Offer Received
+deactivate System
+
+alt Offer Accepted
+    Student -> System : Accept Job Offer
+    activate System
+    System --> Student : Offer Accepted Confirmation
+    System -> System : Update Candidate Status to "Hired"
+    System --> Company : Notify Hiring Process Complete
+    System --> Student : Notify Hiring Process Complete
+    deactivate System
+else Offer Expired
+    ' System detects offer expiration
+    System -> System : Detect Offer Expiry
+    activate System
+    System -> System : Update Candidate Status to "Offer Expired"
+  
+    System --> Company : Offer Expired Notification
+activate System
+    System --> Student : Offer Expired Notification
+    deactivate System
+deactivate System
+end
+alt Offer Declined
+    Student -> System : Decline Job Offer
+    activate System
+    System --> Student : Offer Declined Confirmation
+    System --> Company : Notify Student Decline
+    System --> Student : Notify Student Decline
+    deactivate System
+end
+@enduml
+
+
+
+UC8 :
+@startuml
+actor "Student User" as Student
+participant "S&C System" as System
+
+Student -> System : Log in
+activate System
+System --> Student : Display Dashboard
+deactivate System
+
+Student -> System : Click "Edit Profile" Button
+activate System
+System --> Student : Display Profile Edit Form
+deactivate System
+
+opt Optional Work Experience Updates
+    Student -> System : Add Work Experience (Details)
+    activate System
+    System --> Student : Work Experience Added
+    deactivate System
+end
+opt Optional Skills Updates
+    Student -> System : Update Skills (New Skills)
+    activate System
+    System --> Student : Skills Updated
+    deactivate System
+end
+opt Optional CV Update
+    Student -> System : Upload New CV (File)
+    activate System
+    System --> Student : CV Uploaded
+    deactivate System
+end
+
+Student -> System : Click "Save Profile Updates" Button
+activate System
+System -> System : Confirm Profile Updates
+
+alt Valid Data
+    System --> Student : Profile Update Confirmed
+else Invalid Data or Missing Fields
+    System --> Student : Display Error ("Please complete all required fields or correct invalid data")
+end
+deactivate System
+@enduml
+
+
+
+UC9 :
+@startuml
+actor Company
+participant "S&C System" as System
+actor Student
+participant University
+
+Company -> System : Login()
+activate System
+System --> Company : ShowDashboard
+deactivate System
+
+Company -> System : SelectEvaluateInternOption()
+activate System
+System --> Company : DisplayPerformanceForm
+deactivate System
+
+Company -> System : FillOutPerformanceForm(evaluationDetails)
+activate System
+System --> Company : PerformanceFormSubmitted
+deactivate System
+
+' Company submits the performance form
+Company -> System : SubmitPerformanceForm()
+activate System
+
+alt [Missing Data]
+    System -> System : GeneratePerformanceReport()
+activate System
+deactivate System
+    System --> Company : DisplayError("Incomplete data, please fill all required fields")
+    deactivate System
+
+    
+else [Report Generated]
+    System -> System : GeneratePerformanceReport()
+activate System
+    System --> Student : PerformanceReportAvailable
+activate System
+    System --> University : PerformanceReportAvailable
+    deactivate System
+deactivate System
+end
+@enduml
+
+
+UC10 (o1):
+@startuml
+actor Company
+participant "S&C System" as System
+
+alt [New Applications Available]
+    System -> Company : SendDailyNotification("New students have applied")
+    activate System
+    Company -> System : OpenNotification()
+    System --> Company : DisplayStudentListRankedByMatching
+    deactivate System
+else [ q No Applications]
+    System -> Company : SendDailyNotification("No applications today")
+    activate System
+    System --> Company : NotificationSent
+    deactivate System
+end
+@enduml
+
+
+UC11 :
+@startuml
+actor Student
+actor Company
+participant "S&C System" as System
+participant University
+
+alt "Termination Initiated By Student"
+    Student -> System : InitiateTerminationRequest()
+    activate System
+    System --> Student : RequestFormDisplayed
+    deactivate System
+
+    Student -> System : SubmitTerminationReason(reason)
+    activate System
+        System --> Student : ReasonSubmitted
+        System -> System : UpdateInternshipStatus("terminated")
+        System --> Student : NotificationTerminationConfirmed
+        System --> Company : NotificationTerminationConfirmed
+        System --> University : NotificationTerminationConfirmed
+        deactivate System
+    
+else "Termination Initiated By Company"
+    Company -> System : InitiateTerminationRequest()
+    activate System
+    System --> Company : RequestFormDisplayed
+    
+
+    Company -> System : SubmitTerminationReason(reason)
+    
+
+        deactivate System
+        System --> Company : ReasonSubmitted
+        activate System
+        System -> System : UpdateInternshipStatus("terminated")
+        System --> Company : NotificationTerminationConfirmed
+        System --> Student : NotificationTerminationConfirmed
+        
+        System --> University : NotificationTerminationConfirmed
+        deactivate System
+    end
+
+@enduml
+
+
+UC12 :
+
+@startuml
+actor Student
+participant "S&C System" as System
+
+Student -> System : ClickReviewInternshipButton()
+activate System
+System --> Student : DisplayFeedbackForm
+deactivate System
+
+Student -> System : ProvideInternshipFeedback(feedbackText)
+activate System
+System --> Student : InternshipFeedbackReceived
+deactivate System
+
+Student -> System : ClickSubmitFeedbackButton()
+activate System
+System --> Student : ProcessingFeedback
+System -> System : ValidateFeedbackData()
+activate System
+deactivate System
+alt "Incomplete or Invalid Data"
+    System --> Student : DisplayError("Please complete all required fields or correct invalid data")
+    
+else "Feedback Submission Success"
+    System --> Student : FeedbackSubmissionConfirmed
+    deactivate System
+end
+@enduml
+
+
+
+
+

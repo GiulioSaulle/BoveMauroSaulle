@@ -1,0 +1,451 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage{graphicx} % Required for inserting images
+\usepackage{comment}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{geometry} % To set page margins
+\usepackage{setspace} % For adjusting line spacing
+\usepackage{fancyhdr} % For headers and footers
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{pdflscape}
+\usepackage[utf8x]{inputenc}
+\usepackage{fullpage}
+\usepackage{plantuml}
+\usepackage{float}
+\usepackage{fancyhdr}
+\geometry{top=3cm, bottom=3cm, left=2.5cm, right=2.5cm} % Set page margins
+\usepackage{comment}
+\usepackage{sectsty}      % For section title styling
+\usepackage{titlesec}     % For section formatting control
+\usepackage{listings}     % For Alloy syntax format
+\usepackage{everypage}
+\usepackage{lipsum}
+ 
+%Color for component diagram description
+\definecolor{darkblue}{RGB}{0, 51, 102} % Dark blue for the front-end
+\definecolor{darkgreen}{RGB}{0, 102, 51} % Dark green for the business logic
+\definecolor{goldenrod}{RGB}{184, 134, 11} % Goldenrod for external services
+
+\definecolor{customblue}{RGB}{92, 125, 151} % Adjust RGB values as needed
+
+\definecolor{darkblue}{RGB}{0, 51, 102}
+\definecolor{forestgreen}{RGB}{34, 139, 34}
+
+\newcounter{spcounter}
+
+\newcommand{\itemSP}[1]{%
+  \refstepcounter{spcounter}%
+  \item[\textcolor{#1}{[SP\thespcounter]}]%
+}
+
+%command to use custom bullet in feature identification in part 5. 
+\newcommand{\custombullet}{\textbf{[F\arabic*]}}
+
+
+% Customize section titles with specific font sizes
+\titleformat{\section}
+  {\color{customblue}\bfseries\fontsize{40}{48}\selectfont} 
+  {\thesection\hspace{1pt}\textbar} % Section number with separator
+  {0.5cm} % Spacing between number and title
+  {\color{customblue}\fontsize{20}{24}\selectfont\selectfont} % Slightly smaller but large title text
+
+\sloppy
+\hyphenpenalty 10000000
+
+\newcommand{\Lpagenumber}{\ifdim\textwidth=\linewidth\else\bgroup
+  \dimendef\margin=0 %use \margin instead of \dimen0
+  \ifodd\value{page}\margin=\oddsidemargin
+  \else\margin=\evensidemargin
+  \fi
+  \raisebox{\dimexpr -\topmargin-\headheight-\headsep-0.5\linewidth}[0pt][0pt]{%
+    \rlap{\hspace{\dimexpr \margin+\textheight+\footskip}%
+    \llap{\rotatebox{90}{\thepage}}}}%
+\egroup\fi}
+\AddEverypageHook{\Lpagenumber}%
+%DOCUMENT 
+\begin{document}
+
+
+\begin{center}
+
+
+    \vspace{2cm}
+    \includegraphics[width=0.4\textwidth]{images/Logo_Politecnico_Milano.png} 
+
+    \vspace{1cm}
+
+
+    {\Huge \textbf{POLITECNICO DI MILANO}}
+
+    \vspace{1 cm}
+
+
+    {  \textbf{SOFTWARE ENGINEERING II}}
+
+    \vspace{2.5cm}
+
+     \noindent\makebox[\textwidth][c]{\textcolor{gray}{\rule{12cm}{0.5mm}}}
+    % Thick horizontal line
+
+    \vspace{0.5cm}
+    
+    % Document title
+    {\Huge \textbf{Students \& Companies}}
+    \vspace{1cm}
+    {\Huge \textbf{\\Design Document}}
+    
+    \vspace{0.3cm}
+
+    % Authors section
+    {  \textbf{Authors:}}
+
+    \vspace{0.5cm} % Space before the authors' names
+    {  \textit{Thomas Bove, Simone Mauro, Giulio Saulle}}
+
+    \vspace{0.5 cm}
+
+    % Version number
+    \textbf{Version 1.0}
+
+    \vspace{0.5 cm}
+      \noindent\makebox[\textwidth][c]{\textcolor{gray}{\rule{7cm}{0.35mm}}}
+    % Thick horizontal line
+
+    \vfill % Pushes the date to the bottom
+
+    % Date
+    {  November 2024}
+
+\end{center}
+
+\newpage
+\tableofcontents
+
+\newpage
+
+\section{Introduction}
+\subsection{Purpose}
+In a world where professional roles are becoming increasingly specialize, where there seems to be an expert for everything, and where companies are sometimes uncertain about which specialized figure best fits their needs, is it possible to not only facilitate the meeting of these two distinct realities but also ensure it becomes a mutually beneficial experience?\\ \\
+The "Students \& Companies" (S\&C) platform aims to connect university students seeking internships with companies offering them, aligning student skills and qualifications with company requirements. \\ \\
+This document aims to guide the development team in building the S\&C platform by providing a detailed overview of the system’s architecture and breaking down the key components along with their interactions. It also outlines comprehensive plans for implementation, integration, and testing, each carefully prioritized and evaluated for their significance to stakeholders. This Design Document (DD) serves as a blueprint for delivering a structured and impactful S\&C platform.
+
+\subsection{Scope}
+
+The Students\&Companies (S\&C) platform is designed to simplify and enhance the process of matching university students seeking internships with companies offering them. The system is tailored to meet the needs of three primary stakeholders: \textbf{students}, \textbf{companies}, and \textbf{universities}. 
+
+\vspace{0.5cm}
+ {\textbf{In-Scope}} \\\\
+\normalsize
+1. \textbf{Core Platform Features}: 
+   \begin{itemize}
+       \item Support for creating and managing user profiles for students, companies, and universities.
+       \item Basic mechanisms for students to browse and apply for internships, and for companies to post opportunities.
+   \end{itemize}
+2. \textbf{Recommendation System}:
+   \begin{itemize}
+       \item A recommendation system that matches students and internships using keyword tags from CVs and internship postings.
+   \end{itemize}
+3. \textbf{Internship Process Support}:
+   \begin{itemize}
+       \item Tools to manage and track the application process, from initial contact to final selection.
+       \item Feedback mechanisms for students and companies to provide insights about the internship experience.
+   \end{itemize}
+4. \textbf{Basic Insights and Statistics}:
+   \begin{itemize}
+       \item High-level analytics and reporting features to assist stakeholders in evaluating platform usage and outcomes.
+   \end{itemize}
+\vspace{0.5cm}
+ {\textbf{Out-of-Scope}}\\\\
+\normalsize
+1. \textbf{Advanced CV/Internship Analysis}:
+\begin{itemize}
+    \item The platform will not perform detailed analyses of CVs or internship submissions. Instead, it will rely on tags and keywords for generating recommendations and suggesting improvements.
+\end{itemize}
+2. \textbf{Video Conferencing for Interviews}:
+\begin{itemize}
+    \item The platform will not include functionalities for conducting online interviews (e.g., features similar to Zoom or Google Meet). It assumes that users will rely on external tools for such interactions.
+\end{itemize}
+3. \textbf{Payroll and Financial Management}:
+\begin{itemize}
+    \item The platform will not manage payments, tax compliance, or any financial transactions between students and companies.
+\end{itemize}
+4. \textbf{General Job Postings}:
+\begin{itemize}
+    \item The platform will focus exclusively on internships and will not support postings for regular job positions.
+\end{itemize}
+
+\subsection{Definitions, Acronyms, Abbreviations}
+\subsection{Revision History}
+\subsection{Reference Documents}
+\subsection{Document Structure}
+\textbf{1. Overview} \\
+This part introduces the purpose of the \textbf{Design Document}, providing clear explanations of the terms, acronyms, and abbreviations utilized. Additionally, it reiterates the objectives and scope of the \textit{Students\&Companies (S\&C)} platform.\\ \\
+\textbf{2. System Design} \\
+This section describes the core components of the system, outlining their interactions and connections. It also includes an explanation of the design decisions, along with the architectural principles, patterns, and methods implemented.\\ \\
+\textbf{3. Interface Design} \\
+This portion details the user interface, presenting conceptual wireframes and descriptions of the primary pages and their functionalities.\\ \\
+\textbf{4. Requirement Mapping} \\
+This part demonstrates how the design aligns with the system's requirements, showing how each design decision contributes to meeting the specified needs.\\ \\
+\textbf{5. Development, Integration, and Testing Strategy} \\
+This section provides an outline of the process for developing individual system components, explains the integration process, and proposes a testing approach to validate functionality and performance.\\ \\
+\textbf{6. Team Contribution} \\
+This portion includes details about the effort contributed by each team member, specifying the number of hours devoted to the preparation of this document.\\ \\
+\textbf{7. Bibliography} \\
+This section lists all the references and resources used to draft this \textbf{Design Document}.
+
+
+
+\newpage
+
+\section{Architectural Design}
+\subsection{Overview}
+% High-level components and their interaction
+The Students\&Companies (S\&C) platform is designed using a three-layer architecture, encompassing the presentation layer, business logic, and data layer. This choice was made to prioritize modularity, maintainability, and scalability. Given the relatively small scale of the project and the team of just three programmers, adding more layers seemed excessive, as it would introduce unnecessary complexity. Conversely, reducing the number of layers would have required condensing the complex business logic into the data layer, which felt inappropriate and would have compromised the separation of concerns. The three-layer approach strikes the right balance by distributing responsibilities effectively without overcomplicating the architecture. The three-layer architecture ensures that each layer can evolve independently, making it easier to implement updates, enhance features, or fix bugs without affecting the entire system. Additionally, this separation of concerns allows for better distribution of tasks within development teams, improves code reusability, and enhances testing capabilities by isolating components and minimizing dependencies.
+  \vspace{1cm}
+    \includegraphics[width=1\textwidth]{images/3Layer.png} 
+The presentation layer is responsible for the user interface and interaction, providing a seamless experience for students, companies, and universities. This layer is implemented using Flutter/Dart to ensure a responsive and consistent cross-platform experience.\\\\
+The business logic layer handles the core operations of the platform, including managing user roles, recommendation processes, and the internship selection workflow.\\\\
+The data layer is built on a cloud solution, specifically using Firebase, which also integrates part of the business logic. Firebase serves as both a database and a backend-as-a-service, allowing for real-time data management and secure user authentication. Certain business logic functionalities, such as scripts for data validation and other server-side operations, are implemented directly within Firebase, enhancing system efficiency and ensuring responsive interactions.\\\\
+Together, these layers interact cohesively to provide a reliable and scalable platform that meets the needs of all stakeholders involved in the internship matching process.
+\subsection{Component view}
+
+\subsubsection{High level}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/HighLevelComponent.png}
+\end{figure}
+
+The diagram  above outlines the system's architecture from an high level perspective detailing all the external service we will use and the kind of frontend we want to use:\\
+
+{\color{darkblue} \textbf{ Front-End Components (Blue)}} \\
+The front end includes the \textbf{App} and \textbf{Webapp}, providing user interfaces for mobile and browser-based access:
+\begin{itemize}
+    \item \textbf{App}: The mobile application connects to the \textbf{S\&C System} via:
+    \begin{itemize}
+        \item The \textit{Notification Interface} for receiving real-time alerts, a feature exclusive to the \textbf{App}.
+        \item The \textit{Dashboard Interface} for accessing features like internship browsing and account management.
+    \end{itemize}
+    \item \textbf{Webapp}: The web-based platform shares the \textit{Dashboard Interface} with the \textbf{App} for similar functionalities. It will not use pop up notifications as for this extra functionality is reserved to the one having the app.
+\end{itemize}
+
+{\color{darkgreen} \textbf{ Business Logic Component (Green)}} \\
+The \textbf{S\&C System} serves as the core of the platform, managing all internal operations and interactions that will be detailed in the low level component diagram. This component acts as a brdge between the frontend and the data layer. \\
+\vspace{0.5cm} \\
+{\color{goldenrod} \textbf{ External Services and Data Layer (Yellow)}} \\
+\begin{itemize}
+    \item \textbf{Firebase Cloud}: Provides backend services such as database management, authentication, and real-time communication. The \textbf{S\&C System} accesses these services via the \textit{Firebase API}.
+    \item \textbf{Mail Server}: Facilitates email notifications and \textit{Two-Factor Authentication (2FA)} by sending verification codes to users through the \textit{Email API}.
+\end{itemize}
+
+
+\begin{landscape}
+\subsubsection{Low level}
+\pagestyle{empty}
+
+\includegraphics[width=1.6\textwidth]{images/LowLevelComponent.png}
+
+
+\end{landscape}
+\pagestyle{plain}%  
+
+The low-level component diagram provides a detailed view of the system's architecture, focusing on the internal components and their interactions.\\ \\ 
+{\color{darkblue} \textbf{ Front-End Components (Blue)}} \\
+The \textbf{App} and \textbf{Webapp} maintain their roles as the primary user interfaces as already said in the high level component diagram. \\ \\
+{\color{darkgreen} \textbf{Business Logic Components (Green)}} \\
+The \textbf{S\&C System} is broken into modular subcomponents, each handling a specific function:
+\begin{itemize}
+    \item \textbf{Notification Manager}: Delivers real-time alerts to the App for example reminding an imminent interview. 
+    \item \textbf{Dashboard Manager}: Manages dashboard functionalities for both the App and Webapp.
+    \item \textbf{Recommendation Manager}: Implements recommendation logic based on user profile and internship data.
+    \item \textbf{Auth Service}: Handles authentication tasks in coordination with Firebase auth.
+    \item \textbf{Profile Manager}: Manages user profiles and integrates with the \textbf{CV Improver}.
+    \item \textbf{Submission Improver}: Provides suggestions for enhancing company internship description.
+    \item \textbf{CV improver}: Provides suggestions for enhancing student CV, in particular suggesting to add specific related skills needed for the targetted job.
+    \item \textbf{Internship Manager}: Oversees all internship-related operations, including tracking and modifications.
+    \item \textbf{Feedback Manager}: Collects and organizes feedback from students and companies.
+    \item \textbf{Selection Process Manager}: provide a dedicated interface to the company that could have the need to write some consideration in the interview process. It will retrieve then this consideration and rating ranked from best to worst interviewer helping the selection of the best candidate
+    \item \textbf{Internship Search Engine}: Enables users to search for internships based on various criteria.
+    \item \textbf{Model}: Encapsulates the system's data structures and manages communication with the external data layer.
+\end{itemize} 
+\vspace{0.5cm}
+{\color{goldenrod} \textbf{  External Services and Data Layer (Yellow)}} \\
+\begin{itemize}
+    \item \textbf{Firestore Cloud}: Provides backend services such as:
+    \begin{itemize}
+        \item \textbf{Firebase Auth}: Facilitates secure authentication.
+        \item \textbf{Firebase Realtime Database}: Ensures real-time data synchronization.
+    \end{itemize}
+    \item \textbf{Mail Server}: Manages email notifications and \textit{Two-Factor Authentication (2FA)} via the \textit{Email API}.
+    \item \textbf{Email Script}: Automates the sending of emails, ensuring seamless integration with the mail server.
+\end{itemize}
+
+
+
+\subsection{Deployment View}
+\subsection{Runtime View}
+% Use sequence diagrams to describe how components interact for specific tasks related to use cases
+
+\subsection{Component Interfaces}
+\subsection{Selected Architectural Styles and Patterns}
+% Explain styles/patterns used, why, and how
+
+\subsection{Other Design Decisions}
+\newpage
+
+\section{User Interface Design}
+% Overview of the system's UI; refer to RASD if already included
+\newpage
+
+\section{Requirements Traceability}
+% Explain mapping of RASD requirements to design elements
+\newpage
+
+\section{Implementation, Integration and Test Plan}
+% Order for implementing and integrating subcomponents
+
+\subsection{Overview and Implementation Plan}
+\subsection{Feature Identification}
+The following are the key features of the S\&C platform, categorized and ordered by implementation:
+
+\begin{enumerate}[label=\custombullet, leftmargin=*]
+    \item \textbf{Login and Registration Features} \\
+    These features include secure login and registration for all users (students, companies, and universities). They encompass authentication methods such as \textit{Two-Factor Authentication (2FA)} via email and role-based access control to ensure that only authorized users can access specific functionalities. These are foundational to the app and will be implemented first to support the workflow of other features.
+    
+    \item \textbf{Profile and Internship Management Features} \\
+    This feature includes the creation and management of user profiles and internships while excluding tools for improving CVs and internship submissions (that will be covered in a future point):
+    \begin{itemize}
+        \item \textbf{Profile Management}: Users (students, companies, and universities) can update their profiles with relevant details (e.g., skills, project postings).
+        \item \textbf{Internship Posting and Browsing}: 
+        \begin{itemize}
+            \item Companies can post internships, specifying terms, benefits, and requirements.
+            \item Students can browse internships using basic filtering options (e.g., domain, skills, or technologies).
+            \item Universities can monitor and oversee posted and active internships.
+        \end{itemize}
+    \end{itemize}
+    
+    \item \textbf{Recommendation and Search Features} \\
+    These features include the automated matching of students with internships based on skills, experiences, and preferences:
+    \begin{itemize}
+        \item \textbf{Recommendation System}: Uses basic statistical algorithms to suggest relevant internships to students.
+        \item \textbf{Search Engine}: Enables students to search internships by domain, company, or other criteria.
+    \end{itemize}
+
+    \item \textbf{Selection and Interview Management Features} \\
+    This set includes all functionalities related to the selection process, such as:
+    \begin{itemize}
+        \item \textbf{Questionnaires}: Pre-interview forms to streamline the evaluation process.
+        \item \textbf{Interview Scheduling}: Companies can schedule and manage interviews with students.
+        \item \textbf{Candidate evaluation form}: Form provided to the company to streamline the interview process. The comments collected will then be processed to help the company rank students based on their interview performance to assist in the hiring process.
+    \end{itemize}
+    
+    \item \textbf{Feedback and Monitoring Features} \\
+    These features enable feedback collection and system monitoring:
+    \begin{itemize}
+        \item \textbf{Feedback System}: Companies can review students’ performance, and students can evaluate their internship experience.
+        \item \textbf{Monitoring Tools}: Universities can track ongoing internships and intervene if issues arise.
+    \end{itemize}
+
+    \item \textbf{Notification Features} \\
+    Real-time notifications and email alerts to keep users updated:
+    \begin{itemize}
+        \item \textbf{App Notifications}: Alerts sent to students about internships and application statuses.
+        \item \textbf{Email Integration}: Sends updates about interviews, feedback, and 2FA codes via email.
+    \end{itemize}
+    This set of features ensures seamless communication and depends on the proper functioning of all preceding features.
+
+    \item \textbf{CV and Internship Submission Improver} \\
+    This feature provides tools for improving user submissions:
+    \begin{itemize}
+        \item \textbf{CV Improver}: Helps students enhance their CVs with suggestions to make their skills and experiences more appealing to companies.
+        \item \textbf{Internship Submission Improver}: Assists companies in refining their internship postings by suggesting improvements to descriptions, requirements, and terms.
+    \end{itemize}
+    This feature is highly advanced and optional. It will be implemented only after the core functionalities ([F1]–[F6]) are fully operational, as the app can function in a basic way without it.
+\end{enumerate}
+\subsection{Component Integration}
+\subsection{System Testing strategy}
+\newpage
+
+\section{Effort Spent}
+% Information on hours worked by each group member
+
+vspace{1cm}
+
+\begin{center}
+
+\textbf{Mauro Simone}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|m{6cm}|m{6cm}|}
+        \hline
+        \textbf{Chapter} & \textbf{Effort (in hours)} \\
+        \hline
+        1 & 1\\
+        \hline
+        2 & 3\\
+        \hline
+        3 & \\
+        \hline
+        4 & \\
+        \hline
+        5 & 8\\
+        \hline
+    \end{tabular}
+    \label{tab:effort}
+\end{table}
+
+\vspace{1cm}
+
+\textbf{Saulle Giulio}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|m{6cm}|m{6cm}|}
+        \hline
+        \textbf{Chapter} & \textbf{Effort (in hours)} \\
+        \hline
+        1 &  \\
+        \hline
+        2 &  \\
+        \hline
+        3 &  \\
+        \hline
+        4 &  \\
+        \hline
+        5 &  \\
+        \hline
+    \end{tabular}
+    \label{tab:effort}
+\end{table}
+
+\vspace{1cm}
+
+\textbf{Bove Thomas}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|m{6cm}|m{6cm}|}
+        \hline
+        \textbf{Chapter} & \textbf{Effort (in hours)} \\
+        \hline
+        1 & 3 \\
+        \hline
+        2 &  \\
+        \hline
+        3 &  \\
+        \hline
+        4 &  \\
+        \hline
+        5 &  \\
+        \hline
+    \end{tabular}
+    \label{tab:effort}
+\end{table}
+
+\end{center}
+\newpage
+
+\section{References}
+% List of reference documents
+
+\end{document}
