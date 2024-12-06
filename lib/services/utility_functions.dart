@@ -1,0 +1,121 @@
+import 'package:flutter/material.dart';
+
+class CustomTabBar extends StatelessWidget {
+  final TabController tabController;
+  final List<String> tabTitles;
+
+  const CustomTabBar({
+    Key? key,
+    required this.tabController,
+    required this.tabTitles,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return TabBar(
+      controller: tabController,
+      indicator: BoxDecoration(
+        color: Colors.orange.withOpacity(0.2), // Highlight background color
+        borderRadius: BorderRadius.circular(10),
+      ),
+      labelColor: Colors.orange,
+      unselectedLabelColor: Colors.black,
+      tabs: tabTitles
+          .map((title) => Tab(
+        text: title,
+      ))
+          .toList(),
+    );
+  }
+}
+
+class CustomTile extends StatelessWidget {
+  final String title;
+  final List<String> params;
+  final String image;
+  final String footer;
+
+  const CustomTile({
+    Key? key,
+    required this.title,
+    required this.params,
+    required this.image,
+    required this.footer,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16.0),
+      padding: const EdgeInsets.all(16.0),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(10.0),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withOpacity(0.5),
+            spreadRadius: 2,
+            blurRadius: 5,
+            offset: const Offset(0, 3), // Shadow position
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Title
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 10),
+
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Parameters
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: params
+                      .map((param) => Text(
+                    param,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      color: Colors.grey,
+                    ),
+                  ))
+                      .toList(),
+                ),
+              ),
+              // Image and footer
+              Expanded(
+                child: Column(
+                  children: [
+                    Image.asset(
+                      image,
+                      height: 80,
+                      width: 80,
+                      fit: BoxFit.cover,
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      footer,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontStyle: FontStyle.italic,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

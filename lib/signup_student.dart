@@ -1,7 +1,8 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import 'HomePage.dart';
+import 'package:swe2/loading_page.dart';
+import 'student_homepage.dart';
 
 class SignUpStudent extends StatefulWidget {
   const SignUpStudent({super.key});
@@ -17,9 +18,18 @@ class _SignUpStudentState extends State<SignUpStudent> {
   final TextEditingController _passwordController = TextEditingController();
   final TextEditingController _universityController = TextEditingController();
   bool _isLoading = false;
+  bool _isUniversitySelected = false;
   String _errorMessage = '';
 
   Future<void> _signUp() async {
+    //check on university
+    if (!_isUniversitySelected) {
+      setState(() {
+        _errorMessage = 'Please select a university from the list.';
+      });
+      return;
+    }
+
     setState(() {
       _isLoading = true;
       _errorMessage = '';
@@ -42,11 +52,10 @@ class _SignUpStudentState extends State<SignUpStudent> {
       }
 
       print("Sign-up successful: ${userCredential.user?.email}");
-
-      // Navigate to the HomePage after a successful sign-up
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (context) => HomePage()),
+        //TODO can be mapped directly to StudentHomePage
+        MaterialPageRoute(builder: (context) => LoadingPage()),
       );
     } on FirebaseAuthException catch (e) {
       setState(() {
@@ -90,7 +99,7 @@ class _SignUpStudentState extends State<SignUpStudent> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Image(image: AssetImage("images/student_logo.jpeg")),
+                Image(image: AssetImage("images/student_logo.jpg")),
                 TextField(
                   cursorColor: Colors.black,
                   controller: _nameController,
@@ -106,7 +115,10 @@ class _SignUpStudentState extends State<SignUpStudent> {
                   stream: FirebaseFirestore.instance.collection('university').snapshots(),
                   builder: (context, snapshot) {
                     if (!snapshot.hasData) {
-                      return CircularProgressIndicator();
+                      return Text(
+                        'No university registered yet!',
+                        style: TextStyle(color: Colors.redAccent),
+                      );
                     }
 
                     List<String> universityNames = snapshot.data!.docs
@@ -124,6 +136,7 @@ class _SignUpStudentState extends State<SignUpStudent> {
                       },
                       onSelected: (String selection) {
                         _universityController.text = selection;
+                        _isUniversitySelected = true;
                       },
                       fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) {
                         _universityController.text = controller.text;
@@ -135,6 +148,9 @@ class _SignUpStudentState extends State<SignUpStudent> {
                             labelStyle: TextStyle(color: Colors.black),
                             fillColor: Colors.black,
                           ),
+                          onChanged: (value) {
+                            _isUniversitySelected = false;
+                          },
                         );
                       },
                       optionsViewBuilder: (context, onSelected, options) {
@@ -142,7 +158,7 @@ class _SignUpStudentState extends State<SignUpStudent> {
                           alignment: Alignment.topLeft,
                           child: Material(
                             elevation: 4.0,
-                            color: Colors.white, // Set the background color to white
+                            color: Colors.white,
                             borderRadius: BorderRadius.circular(8),
                             child: ConstrainedBox(
                               constraints: BoxConstraints(
@@ -157,7 +173,7 @@ class _SignUpStudentState extends State<SignUpStudent> {
                                   return InkWell(
                                     onTap: () => onSelected(option),
                                     child: Container(
-                                      color: Colors.white, // Each item's background color to white
+                                      color: Colors.white,
                                       padding: const EdgeInsets.all(8.0),
                                       child: Text(
                                         option,
@@ -209,13 +225,12 @@ class _SignUpStudentState extends State<SignUpStudent> {
                 const SizedBox(height: 20),
                 TextButton(
                   onPressed: () {
-                    // Navigate back to the login screen
                     Navigator.pop(context);
                   },
                   child: const Text("Already have an account? Login",
                       style: TextStyle(color: Colors.white)),
                 ),
-                if (_errorMessage.isNotEmpty) // Display error message if it exists
+                if (_errorMessage.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 20),
                     child: Text(

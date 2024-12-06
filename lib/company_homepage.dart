@@ -1,25 +1,32 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'services/drawer_mapper.dart';
+import 'signin.dart';
+import 'services/company_drawer_mapper.dart';
+import 'services/company.dart';
 
-class HomePage extends StatefulWidget {
-  User? user;
+class CompanyHomePage extends StatefulWidget {
+  final User? user;
+  final Company company;
 
-  HomePage({super.key, this.user});
+  CompanyHomePage({super.key, this.user, required this.company});
 
   @override
-  State<HomePage> createState() => _HomePageState();
+  State<CompanyHomePage> createState() => _CompanyHomePageState();
 }
 
-class _HomePageState extends State<HomePage> {
+class _CompanyHomePageState extends State<CompanyHomePage> {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final PageController _pageController = PageController(viewportFraction: 0.8);
   int _currentPage = 0;
 
   Future<void> _signOut() async {
     await _auth.signOut();
-    // Handle post sign-out navigation
+    // Handle post sign-out navigation, e.g., redirect to SignIn page
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (context) => const SignIn()),
+    );
   }
 
   @override
@@ -36,7 +43,7 @@ class _HomePageState extends State<HomePage> {
 
   @override
   void dispose() {
-    // Dispose the PageController when the widget is disposed
+    // Dispose of the PageController to prevent memory leaks
     _pageController.dispose();
     super.dispose();
   }
@@ -55,7 +62,7 @@ class _HomePageState extends State<HomePage> {
         centerTitle: true,
         title: const Text(''),
       ),
-      drawer: customDrawer(context),
+      drawer: customDrawer(context, widget.company), // Use custom drawer for Company
       backgroundColor: Colors.white,
       body: Container(
         child: Center(
@@ -74,11 +81,14 @@ class _HomePageState extends State<HomePage> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 0.4),
                 child: Text(
-                  'Welcome ',
+                  widget.company.name.isNotEmpty
+                      ? 'Welcome ${widget.company.name}'
+                      : 'Loading...',
                   style: TextStyle(
-                      fontSize: deviceHeight * 0.04,
-                      color: Colors.black,
-                      fontWeight: FontWeight.bold),
+                    fontSize: deviceHeight * 0.04,
+                    color: Colors.black,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ],
@@ -88,4 +98,3 @@ class _HomePageState extends State<HomePage> {
     );
   }
 }
-

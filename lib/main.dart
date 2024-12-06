@@ -1,7 +1,8 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
-import 'HomePage.dart';
+import 'package:swe2/loading_page.dart';
+import 'student_homepage.dart';
 import 'signin.dart';
 import 'firebase_options.dart';
 
@@ -11,7 +12,7 @@ void main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
   User? user = FirebaseAuth.instance.currentUser;
-  runApp(MyApp(user: user,));
+  runApp(MyApp(user: user));
 }
 
 class MyApp extends StatelessWidget {
@@ -29,7 +30,7 @@ class MyApp extends StatelessWidget {
           primarySwatch: Colors.orange,
           primaryColor: Colors.white,
         ),
-        home:  user!=null? HomePage(user:user!): const SignIn(),
+        home:  user!=null? LoadingPage(user:user!): const SignIn(),
         routes: {
           //'/registration': (context) => const RegistrationPage(authService: AuthService(),),
           '/signIn' : (context) => const SignIn(),

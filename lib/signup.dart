@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:swe2/signup_company.dart';
 import 'package:swe2/signup_university.dart';
 import 'signup_student.dart';
-import 'HomePage.dart';
+import 'student_homepage.dart';
 
 class SignUp extends StatefulWidget {
   const SignUp({super.key});

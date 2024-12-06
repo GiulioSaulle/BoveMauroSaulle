@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'HomePage.dart';
+import 'package:swe2/loading_page.dart';
+import 'student_homepage.dart';
 import 'signup.dart';
-
 
 class SignIn extends StatefulWidget {
   const SignIn({super.key});
@@ -49,7 +49,7 @@ class _SignInState extends State<SignIn> {
       });
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (context) => HomePage()),
+        MaterialPageRoute(builder: (context) => LoadingPage()),
       );
     }
   }

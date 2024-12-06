@@ -1,7 +1,8 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import 'HomePage.dart';
+import 'package:swe2/loading_page.dart';
+import 'student_homepage.dart';
 
 class SignUpCompany extends StatefulWidget {
   const SignUpCompany({super.key});
@@ -45,7 +46,8 @@ class _SignUpCompanyState extends State<SignUpCompany> {
       // Navigate to the HomePage after a successful sign-up
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (context) => HomePage()),
+        //TODO can be mapped directly to CompanyHomePage
+        MaterialPageRoute(builder: (context) => LoadingPage()),
       );
     } on FirebaseAuthException catch (e) {
       setState(() {

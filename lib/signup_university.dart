@@ -2,10 +2,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:location_picker_text_field/open_street_location_picker.dart';
-import 'HomePage.dart';
-
-
-//TODO unfocus location box on entering page
+import 'package:swe2/loading_page.dart';
+import 'student_homepage.dart';
 
 class SignUpUniversity extends StatefulWidget {
   const SignUpUniversity({super.key});
@@ -18,9 +16,9 @@ class _SignUpUniversityState extends State<SignUpUniversity> {
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
   final TextEditingController _emailController = TextEditingController();
-  //final TextEditingController _passwordController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
   final TextEditingController _locationName = TextEditingController();
-  final TextEditingController _webPageController = TextEditingController();
+  final TextEditingController _webpageController = TextEditingController();
   final TextEditingController _nameController = TextEditingController();
   bool _isLoading = false;
   String _errorMessage = '';
@@ -34,11 +32,11 @@ class _SignUpUniversityState extends State<SignUpUniversity> {
     });
 
     try {
-      // Save on Firestore
-      await FirebaseFirestore.instance.collection('pendingRequests').add({
+      //await FirebaseFirestore.instance.collection('pendingRequests').add({
+      await FirebaseFirestore.instance.collection('university').add({
         'email': _emailController.text.trim(),
         'location': _locationName.text,
-        'webPage': _webPageController.text.trim(),
+        'webpage': _webpageController.text.trim(),
         'status': 'pending',
         'timestamp': FieldValue.serverTimestamp(),
       });
@@ -66,15 +64,26 @@ class _SignUpUniversityState extends State<SignUpUniversity> {
     try {
       UserCredential userCredential = await _auth.createUserWithEmailAndPassword(
         email: _emailController.text.trim(),
-        //password: _passwordController.text.trim(),
-        password: "",
+        password: _passwordController.text.trim(),
       );
-      print("Sign-up successful: ${userCredential.user?.email}");
 
-      // Navigate to the HomePage after a successful sign-up
+      User? user = userCredential.user;
+
+      if (user != null) {
+        await FirebaseFirestore.instance.collection('university').doc(user.uid).set({
+          'email': _emailController.text.trim(),
+          'location': _locationName.text.trim(),
+          'webpage': _webpageController.text.trim(),
+          'name': _nameController.text.trim(),
+          'timestamp': FieldValue.serverTimestamp(),
+        });
+
+        print("University data saved: ${user.uid}");
+      }
+
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (context) => HomePage()),
+        MaterialPageRoute(builder: (context) => LoadingPage()),
       );
     } on FirebaseAuthException catch (e) {
       setState(() {
@@ -150,15 +159,6 @@ class _SignUpUniversityState extends State<SignUpUniversity> {
                 Padding(padding: EdgeInsets.only(top: deviceHeight * 0.05)),
                 TextField(
                   cursorColor: Colors.black,
-                  controller: _webPageController,
-                  decoration: const InputDecoration(
-                      labelText: 'Web page',
-                      labelStyle: TextStyle(color: Colors.black),
-                      fillColor: Colors.black),
-                ),
-                /*
-                TextField(
-                  cursorColor: Colors.black,
                   controller: _passwordController,
                   decoration: const InputDecoration(
                       labelText: 'Password',
@@ -166,14 +166,25 @@ class _SignUpUniversityState extends State<SignUpUniversity> {
                       fillColor: Colors.black),
                   obscureText: true,
                 ),
+                Padding(padding: EdgeInsets.only(top: deviceHeight * 0.05)),
+                TextField(
+                  cursorColor: Colors.black,
+                  controller: _webpageController,
+                  decoration: const InputDecoration(
+                      labelText: 'Web page',
+                      labelStyle: TextStyle(color: Colors.black),
+                      fillColor: Colors.black),
+                ),
 
-                 */
+
+
+
                 const SizedBox(height: 20),
                 _isLoading
                     ? const CircularProgressIndicator()
                     : ElevatedButton(
                   onPressed: _signUp,
-                  child: const Text(
+                    child: const Text(
                     'Sign Up',
                     style: TextStyle(color: Colors.black),
                   ),
