@@ -34,11 +34,9 @@ class Student {
         throw Exception("Student document does not exist!");
       }
 
-      // Parse the Firestore data to create a Student object
       Map<String, dynamic> data = snapshot.data()!;
       return Student(
         uid: uid,
-        //if not specified mark as unknown
         name: data['name'] ?? 'Unknown',
         email: data['email'] ?? 'Unknown',
       );
@@ -54,7 +52,6 @@ class Student {
     try {
       await _firestore.collection('student').doc(uid).update(updatedData);
 
-      // Update local instance fields if present in updatedData
       if (updatedData.containsKey('name')) {
         name = updatedData['name'];
       }
@@ -66,8 +63,6 @@ class Student {
     }
   }
 
-
-  // Method to clear student data locally
   void clearData() {
     name = '';
     email = '';

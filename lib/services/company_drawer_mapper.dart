@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import '../internship_creation.dart';
 import '../signin.dart';
 import '../company_homepage.dart';
 import '../company_info.dart';
@@ -53,7 +54,17 @@ Widget customDrawer(BuildContext context, Company company) {
           onTap: () {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => CompanyInfo()),
+              MaterialPageRoute(builder: (context) => CompanyInfo(company: company)),
+            );
+          },
+        ),
+        ListTile(
+          leading: const Icon(Icons.work),
+          title: const Text('Create Internship'),
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const CreateInternshipPage()),
             );
           },
         ),

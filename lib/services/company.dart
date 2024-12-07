@@ -5,6 +5,7 @@ class Company {
   late String uid;
   late String name;
   late String email;
+  late String webpage;
 
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
@@ -13,9 +14,9 @@ class Company {
     required this.uid,
     required this.name,
     required this.email,
+    required this.webpage,
   });
 
-  // Create a local instance of the company
   static Future<Company> createCompany() async {
     User? user = FirebaseAuth.instance.currentUser;
 
@@ -33,12 +34,12 @@ class Company {
         throw Exception("Company document does not exist!");
       }
 
-      // Parse the Firestore data to create a Company object
       Map<String, dynamic> data = snapshot.data()!;
       return Company(
         uid: uid,
         name: data['name'] ?? 'Unknown',
         email: data['email'] ?? 'Unknown',
+        webpage: data['webpage'] ?? 'Unknown',
       );
     } catch (e) {
       throw Exception("Error fetching company data: $e");
@@ -52,22 +53,23 @@ class Company {
     try {
       await _firestore.collection('company').doc(uid).update(updatedData);
 
-      // Update local instance fields if present in updatedData
       if (updatedData.containsKey('name')) {
         name = updatedData['name'];
       }
       if (updatedData.containsKey('email')) {
         email = updatedData['email'];
+      }if (updatedData.containsKey('webpage')) {
+        webpage = updatedData['webpage'];
       }
     } catch (e) {
       throw Exception("Error updating company data: $e");
     }
   }
 
-  // Method to clear company data locally
   void clearData() {
     name = '';
     email = '';
+    webpage = '';
     print("Company data cleared");
   }
 }
