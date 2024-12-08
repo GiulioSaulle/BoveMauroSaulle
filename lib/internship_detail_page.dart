@@ -1,0 +1,178 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'services/internship.dart';
+
+class InternshipDetailPage extends StatefulWidget {
+  final Internship internship; // Accept the Internship object
+  final String studentId;
+
+  InternshipDetailPage({required this.internship, required this.studentId});
+
+  @override
+  _InternshipDetailPageState createState() => _InternshipDetailPageState();
+}
+
+class _InternshipDetailPageState extends State<InternshipDetailPage> {
+  bool _isApplied = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkApplicationStatus();
+  }
+
+  Future<void> _checkApplicationStatus() async {
+    try {
+      DocumentSnapshot internshipDoc = await FirebaseFirestore.instance
+          .collection('internships')
+          .doc(widget.internship.id)
+          .get();
+
+      if (internshipDoc.exists) {
+        List<dynamic> applications = internshipDoc['applications'] ?? [];
+        if (applications.contains(widget.studentId)) {
+          setState(() {
+            _isApplied = true;
+          });
+        }
+      }
+    } catch (e) {
+      print("Error checking application status: $e");
+    }
+  }
+
+  Future<void> _apply() async {
+    try {
+      await FirebaseFirestore.instance.collection('internships').doc(widget.internship.id).update({
+        'applications': FieldValue.arrayUnion([widget.studentId]),
+      });
+
+      setState(() {
+        _isApplied = true;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Applied successfully')),
+      );
+    } catch (e) {
+      print("Error applying: $e");
+    }
+  }
+
+  Future<void> _retire() async {
+    try {
+      await FirebaseFirestore.instance.collection('internships').doc(widget.internship.id).update({
+        'applications': FieldValue.arrayRemove([widget.studentId]),
+      });
+
+      setState(() {
+        _isApplied = false;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Retired from application')),
+      );
+    } catch (e) {
+      print("Error retiring: $e");
+    }
+  }
+
+  String _formatDate(DateTime date) {
+    return DateFormat('dd/MM/yyyy \at HH:mm').format(date);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    DateTime cvDeadline = widget.internship.cvCollectionDeadline;
+    DateTime startDate = widget.internship.startingDate;
+    DateTime endDate = widget.internship.endingDate;
+    List<String> tasks = widget.internship.tasks;
+
+    return Scaffold(
+      appBar: AppBar(
+        centerTitle: true,
+        title: Text(""),
+        leading: BackButton(),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Text(
+                widget.internship.title,
+                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                textAlign: TextAlign.center,
+              ),
+            ),
+            SizedBox(height: 8),
+            Wrap(
+              spacing: 8.0,
+              runSpacing: 4.0,
+              children: tasks.map((task) {
+                return Chip(
+                  label: Text(task),
+                  backgroundColor: Colors.blue.shade100,
+                );
+              }).toList(),
+            ),
+            SizedBox(height: 16),
+            Text(
+              "Start Date: ${_formatDate(startDate)}",
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+            SizedBox(height: 8),
+            Text(
+              "End Date: ${_formatDate(endDate)}",
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+            SizedBox(height: 16),
+            Text(widget.internship.description),
+          ],
+        ),
+      ),
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8.0),
+            child: Text(
+              "Application Deadline: ${_formatDate(cvDeadline)}",
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Center(
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (_isApplied)
+                    ElevatedButton(
+                      onPressed: _retire,
+                      style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+                      child: Text(
+                        "Retire",
+                        style: TextStyle(color: Colors.white),
+                      ),
+                    ),
+                  if (!_isApplied && DateTime.now().isBefore(cvDeadline))
+                    ElevatedButton(
+                      onPressed: _apply,
+                      style: ElevatedButton.styleFrom(backgroundColor: Colors.blue),
+                      child: Text(
+                        "Apply",
+                        style: TextStyle(color: Colors.white),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

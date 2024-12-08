@@ -16,6 +16,16 @@ class Student {
     required this.email
   });
 
+  //creates a Student object from a Firestore document snapshot
+  factory Student.fromDocument(DocumentSnapshot<Map<String, dynamic>> doc) {
+    Map<String, dynamic> data = doc.data()!;
+    return Student(
+      uid: doc.id, // Use the document ID as the UID
+      name: data['name'] ?? 'Unknown',
+      email: data['email'] ?? 'Unknown',
+    );
+  }
+
   //Create local instance of student
   static Future<Student> createStudent() async {
     User? user = FirebaseAuth.instance.currentUser;

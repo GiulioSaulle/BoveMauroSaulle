@@ -1,88 +1,14 @@
-import 'dart:math';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'services/university.dart';
 import 'services/utility_functions.dart';
+import 'internship_detail_page.dart';
+import 'services/internship.dart'; // Import the Internship class
 import 'services/student_drawer_mapper.dart';
 import 'student_info.dart';
 import 'services/student.dart';
 
-/*
-class _studentHomePageState extends State<studentHomePage> {
-  final FirebaseAuth _auth = FirebaseAuth.instance;
-  final PageController _pageController = PageController(viewportFraction: 0.8);
-  int _currentPage = 0;
-
-  Future<void> _signOut() async {
-    await _auth.signOut();
-    // Handle post sign-out navigation
-  }
-
-  @override
-  void initState() {
-    super.initState();
-
-    // Initialize the TabController
-    _tabController = TabController(length: 3, vsync: this);
-  }
-
-  @override
-  void dispose() {
-    // Dispose the PageController when the widget is disposed
-    _pageController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    double deviceHeight = MediaQuery.of(context).size.height;
-    double deviceWidth = MediaQuery.of(context).size.width;
-
-    return Scaffold(
-      extendBodyBehindAppBar: true,
-      extendBody: true,
-      appBar: AppBar(
-        iconTheme: IconThemeData(color: Colors.orange, size: deviceHeight * 0.05),
-        backgroundColor: Colors.transparent,
-        centerTitle: true,
-        title: const Text(''),
-      ),
-      drawer: customDrawer(context, widget.student),
-      backgroundColor: Colors.white,
-      body: Container(
-        child: Center(
-          child: Column(
-            children: [
-              Padding(
-                padding: EdgeInsets.only(
-                  top: deviceHeight * 0.15,
-                  bottom: deviceHeight * 0.2,
-                ),
-                child: SizedBox(
-                  height: deviceHeight * 0.5,
-                  width: deviceWidth,
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(bottom: 0.4),
-                child: Text(
-                  widget.student.name.isNotEmpty
-                      ? 'Welcome ${widget.student.name}'
-                      : 'Loading...',
-                  style: TextStyle(
-                      fontSize: deviceHeight * 0.04,
-                      color: Colors.black,
-                      fontWeight: FontWeight.bold),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-*/
 class studentHomePage extends StatefulWidget {
   final User? user;
   final Student student;
@@ -95,102 +21,173 @@ class studentHomePage extends StatefulWidget {
 
 class _studentHomePageState extends State<studentHomePage> with SingleTickerProviderStateMixin {
   late TabController _tabController;
+  late ScrollController _scrollController;
+  bool _hasMoreData = true;
+  String _searchQuery = '';
+  List<Internship> _internships = []; // Updated to use Internship objects
+  List<Student> _students = [];
+  List<University> _universities = [];
+  final int _pageSize = 10;
+  DocumentSnapshot? _lastDocument;
+  bool _isFetchingMore = false;
 
   @override
   void initState() {
     super.initState();
-
-    // Initialize the TabController
     _tabController = TabController(length: 3, vsync: this);
+    _scrollController = ScrollController();
+    _scrollController.addListener(_onScroll);
+
+    _fetchData();
   }
 
   @override
   void dispose() {
-    // Dispose the TabController to prevent memory leaks
+    _scrollController.dispose();
     _tabController.dispose();
     super.dispose();
   }
 
-  Future<List<Map<String, dynamic>>> _fetchStudentData() async {
-    try {
-      // Query the Firestore `student` collection
-      QuerySnapshot<Map<String, dynamic>> snapshot =
-      await FirebaseFirestore.instance.collection('student').get();
+  String formatDate(DateTime date) {
+    String month = date.month.toString().padLeft(2, '0'); // Ensure two-digit month
+    String year = date.year.toString();
+    return '$month/$year';
+  }
 
-      // Parse the data into a list of maps
-      return snapshot.docs.map((doc) {
-        final data = doc.data();
-        return {
-          'title': data['name'] ?? 'Unknown',
-          'params': [data['email'] ?? 'No email provided'],
-          'image': data['photoUrl'] ?? 'assets/images/default_icon.png', // Default photo if none is provided
-          'footer': 'Student',
-        };
-      }).toList();
+  Future<void> _fetchData() async {
+    _internships = await _fetchInternships();
+    _students = await _fetchStudents();
+    _universities = await _fetchUniversities();
+    setState(() {});
+  }
+
+  void _onScroll() {
+    if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent &&
+        !_isFetchingMore &&
+        _hasMoreData) {
+      _fetchMoreInternships();
+    }
+  }
+
+  Future<void> _fetchMoreInternships() async {
+    final moreData = await _fetchInternships(fetchMore: true);
+    if (moreData.isNotEmpty) {
+      setState(() {
+        _internships.addAll(moreData);
+      });
+    } else {
+      _hasMoreData = false;
+    }
+  }
+
+  Future<List<Internship>> _fetchInternships({bool fetchMore = false}) async {
+    if (_isFetchingMore && fetchMore) return []; // Prevent concurrent fetches
+
+    try {
+      Query<Map<String, dynamic>> query = FirebaseFirestore.instance
+          .collection('internships')
+          .withConverter<Map<String, dynamic>>(
+        fromFirestore: (snapshot, _) => snapshot.data()!,
+        toFirestore: (data, _) => data,
+      )
+          .orderBy('title')
+          .limit(_pageSize);
+
+      if (fetchMore && _lastDocument != null) {
+        query = query.startAfterDocument(_lastDocument!);
+      }
+
+      QuerySnapshot<Map<String, dynamic>> snapshot = await query.get();
+
+      if (snapshot.docs.isNotEmpty) {
+        _lastDocument = snapshot.docs.last; // Update the last document
+      }
+
+      return snapshot.docs.map((doc) => Internship.fromDocument(doc)).toList();
     } catch (e) {
-      print('Error fetching student data: $e');
+      print('Error fetching internships: $e');
+      return [];
+    } finally {
+      _isFetchingMore = false;
+    }
+  }
+
+  Future<List<Student>> _fetchStudents() async {
+    try {
+      QuerySnapshot<Map<String, dynamic>> snapshot =
+      await FirebaseFirestore.instance.collection('students').get();
+
+      return snapshot.docs.map((doc) => Student.fromDocument(doc)).toList();
+    } catch (e) {
+      print('Error fetching students: $e');
+      return [];
+    }
+  }
+
+  Future<List<University>> _fetchUniversities() async {
+    try {
+      QuerySnapshot<Map<String, dynamic>> snapshot =
+      await FirebaseFirestore.instance.collection('universities').get();
+
+      return snapshot.docs.map((doc) => University.fromDocument(doc)).toList();
+    } catch (e) {
+      print('Error fetching universities: $e');
       return [];
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    double deviceHeight = MediaQuery.of(context).size.height;
-    double deviceWidth = MediaQuery.of(context).size.width;
-
     return Scaffold(
       extendBody: true,
       appBar: AppBar(
-        iconTheme: IconThemeData(color: Colors.orange, size: deviceHeight * 0.05),
+        iconTheme: IconThemeData(color: Colors.orange),
         backgroundColor: Colors.transparent,
         centerTitle: true,
         title: const Text(''),
+        bottom: PreferredSize(
+          preferredSize: Size.fromHeight(60),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: TextField(
+              onChanged: (value) {
+                setState(() {
+                  _searchQuery = value.toLowerCase();
+                });
+              },
+              decoration: InputDecoration(
+                hintText: 'Search...',
+                prefixIcon: Icon(Icons.search),
+                filled: true,
+                fillColor: Colors.white,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(25.0),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
-      drawer: customDrawer(context, widget.student), // Use custom drawer for Student
-      backgroundColor: Colors.white,
+      drawer: customDrawer(context, widget.student),
       body: Column(
         children: [
-          CustomTabBar(
-            tabController: _tabController,
-            tabTitles: ["Internship", "Student", "University"],
+          TabBar(
+            controller: _tabController,
+            tabs: [
+              Tab(text: "Internships"),
+              Tab(text: "Students"),
+              Tab(text: "Universities"),
+            ],
           ),
-          // TabBarView for the corresponding content
           Expanded(
             child: TabBarView(
               controller: _tabController,
               children: [
                 //THERE MUST BE AS MUCH _buildBlockListView AS TILES
-                _buildBlockListView([
-                  {
-                    'title': 'Block 3',
-                    'params': ['Parameter X', 'Parameter Y'],
-                    'image': 'assets/images/sample3.png',
-                    'footer': 'Footer Text 3',
-                  },
-                ]),
-                FutureBuilder<List<Map<String, dynamic>>>(
-                  future: _fetchStudentData(),
-                  builder: (context, snapshot) {
-                    if (snapshot.connectionState == ConnectionState.waiting) {
-                      return const Center(child: CircularProgressIndicator());
-                    }
-                    if (snapshot.hasError) {
-                      return Center(child: Text('Error: ${snapshot.error}'));
-                    }
-                    if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                      return const Center(child: Text('No students found.'));
-                    }
-                    return _buildBlockListView(snapshot.data!);
-                  },
-                ),
-                _buildBlockListView([
-                  {
-                    'title': 'Block 4',
-                    'params': ['Parameter 4', 'Parameter 5'],
-                    'image': 'assets/images/sample4.png',
-                    'footer': 'Footer Text 4',
-                  },
-                ]),
+                _buildInternshipList(_internships),
+                _buildStudentList(_students),
+                _buildUniversityList(_universities),
               ],
             ),
           ),
@@ -199,18 +196,85 @@ class _studentHomePageState extends State<studentHomePage> with SingleTickerProv
     );
   }
 
-  // Helper method to build a ListView of CustomTile widgets
-  Widget _buildBlockListView(List<Map<String, dynamic>> items) {
+  Widget _buildInternshipList(List<Internship> internships) {
+    final filteredInternships = internships.where((internship) {
+      final title = internship.title.toLowerCase();
+      final description = internship.description.toLowerCase();
+      return title.contains(_searchQuery) || description.contains(_searchQuery);
+    }).toList();
+
+    if (filteredInternships.isEmpty) {
+      return const Center(child: Text('No results found.'));
+    }
+
     return ListView.builder(
-      itemCount: items.length,
+      controller: _scrollController,
+      itemCount: filteredInternships.length,
       padding: const EdgeInsets.all(16.0),
       itemBuilder: (context, index) {
-        final item = items[index];
-        return CustomTile(
-          title: item['title'],
-          params: List<String>.from(item['params']),
-          image: item['image'],
-          footer: item['footer'],
+        final internship = filteredInternships[index];
+        return GestureDetector(
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => InternshipDetailPage(
+                  internship: internship,
+                  studentId: widget.student.uid,
+                ),
+              ),
+            );
+          },
+          child: CustomTile(
+            title: internship.title,
+            params: [
+              internship.description,
+              "",
+              "",
+              'Start: ${formatDate(internship.startingDate)}',
+              'End: ${formatDate(internship.endingDate)}',
+            ],
+            image: 'images/default_icon.png',
+            footer: 'Internship',
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildStudentList(List<Student> students) {
+    final filteredStudents = students.where((student) {
+      final name = student.name.toLowerCase();
+      final email = student.email.toLowerCase();
+      return name.contains(_searchQuery) || email.contains(_searchQuery);
+    }).toList();
+
+    return ListView.builder(
+      itemCount: filteredStudents.length,
+      itemBuilder: (context, index) {
+        final student = filteredStudents[index];
+        return ListTile(
+          title: Text(student.name),
+          subtitle: Text(student.email),
+        );
+      },
+    );
+  }
+
+  Widget _buildUniversityList(List<University> universities) {
+    final filteredUniversities = universities.where((university) {
+      final name = university.name.toLowerCase();
+      final location = university.location.toLowerCase();
+      return name.contains(_searchQuery) || location.contains(_searchQuery);
+    }).toList();
+
+    return ListView.builder(
+      itemCount: filteredUniversities.length,
+      itemBuilder: (context, index) {
+        final university = filteredUniversities[index];
+        return ListTile(
+          title: Text(university.name),
+          subtitle: Text(university.location),
         );
       },
     );

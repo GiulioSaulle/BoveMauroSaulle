@@ -4,6 +4,8 @@ import 'package:swe2/loading_page.dart';
 import 'student_homepage.dart';
 import 'signup.dart';
 
+//TODO implement a more secure approach for password check
+
 class SignIn extends StatefulWidget {
   const SignIn({super.key});
 
