@@ -1,13 +1,13 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'services/university.dart';
-import 'services/utility_functions.dart';
-import 'internship_detail_page.dart';
-import 'services/internship.dart'; // Import the Internship class
-import 'services/student_drawer_mapper.dart';
-import 'student_info.dart';
-import 'services/student.dart';
+import '../../models/university.dart';
+import '../../services/utility_functions.dart';
+import '../internship/internship_detail_page.dart';
+import '../../models/internship.dart'; // Import the Internship class
+import '../../services/student_drawer_mapper.dart';
+import '../info/student_info.dart';
+import '../../models/student.dart';
 
 class studentHomePage extends StatefulWidget {
   final User? user;

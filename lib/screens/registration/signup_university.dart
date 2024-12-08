@@ -1,23 +1,59 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:location_picker_text_field/open_street_location_picker.dart';
 import 'package:swe2/loading_page.dart';
-import 'student_homepage.dart';
+import 'package:swe2/screens/home/university_homepage.dart';
 
-class SignUpCompany extends StatefulWidget {
-  const SignUpCompany({super.key});
+class SignUpUniversity extends StatefulWidget {
+  const SignUpUniversity({super.key});
 
   @override
-  State<SignUpCompany> createState() => _SignUpCompanyState();
+  State<SignUpUniversity> createState() => _SignUpUniversityState();
 }
 
-class _SignUpCompanyState extends State<SignUpCompany> {
+class _SignUpUniversityState extends State<SignUpUniversity> {
   final FirebaseAuth _auth = FirebaseAuth.instance;
-  final TextEditingController _nameController = TextEditingController();
+
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
+  final TextEditingController _locationName = TextEditingController();
+  final TextEditingController _webpageController = TextEditingController();
+  final TextEditingController _nameController = TextEditingController();
   bool _isLoading = false;
   String _errorMessage = '';
+
+
+  //sending pending request to be accepted by supervisor
+  Future<void> _submitRequest() async {
+    setState(() {
+      _isLoading = true;
+      _errorMessage = '';
+    });
+
+    try {
+      //await FirebaseFirestore.instance.collection('pendingRequests').add({
+      await FirebaseFirestore.instance.collection('university').add({
+        'email': _emailController.text.trim(),
+        'location': _locationName.text,
+        'webpage': _webpageController.text.trim(),
+        'status': 'pending',
+        'timestamp': FieldValue.serverTimestamp(),
+      });
+
+      setState(() {
+        _errorMessage = 'Request submitted successfully. Await confirmation.';
+      });
+    } catch (e) {
+      setState(() {
+        _errorMessage = 'An error occurred. Please try again.';
+      });
+    } finally {
+      setState(() {
+        _isLoading = false;
+      });
+    }
+  }
 
   Future<void> _signUp() async {
     setState(() {
@@ -34,19 +70,19 @@ class _SignUpCompanyState extends State<SignUpCompany> {
       User? user = userCredential.user;
 
       if (user != null) {
-        await FirebaseFirestore.instance.collection('company').doc(user.uid).set({
-          'uid': user.uid,
-          'name': _nameController.text.trim(),
+        await FirebaseFirestore.instance.collection('university').doc(user.uid).set({
           'email': _emailController.text.trim(),
+          'location': _locationName.text.trim(),
+          'webpage': _webpageController.text.trim(),
+          'name': _nameController.text.trim(),
+          'timestamp': FieldValue.serverTimestamp(),
         });
+
+        print("University data saved: ${user.uid}");
       }
 
-      print("Sign-up successful: ${userCredential.user?.email}");
-
-      // Navigate to the HomePage after a successful sign-up
       Navigator.pushReplacement(
         context,
-        //TODO can be mapped directly to CompanyHomePage
         MaterialPageRoute(builder: (context) => LoadingPage()),
       );
     } on FirebaseAuthException catch (e) {
@@ -79,7 +115,7 @@ class _SignUpCompanyState extends State<SignUpCompany> {
         backgroundColor: Colors.white,
         centerTitle: true,
         title: const Text(
-          'Company',
+          'University',
           style: TextStyle(color: Colors.black),
         ),
       ),
@@ -91,12 +127,23 @@ class _SignUpCompanyState extends State<SignUpCompany> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Image(image: AssetImage("images/company_logo.jpg")),
+                Image(image: AssetImage("images/university_logo.jpg")),
+                Container(
+                  child: LocationPicker(
+                    label: "Location",
+                    controller: _locationName,
+                    onSelect: (data){
+                      _locationName.text = data.displayname;
+                    },
+
+                  ),
+                ),
+                Padding(padding: EdgeInsets.only(top: deviceHeight * 0.05)),
                 TextField(
                   cursorColor: Colors.black,
                   controller: _nameController,
                   decoration: const InputDecoration(
-                      labelText: 'Name',
+                      labelText: 'Name of the University',
                       labelStyle: TextStyle(color: Colors.black),
                       fillColor: Colors.black),
                 ),
@@ -110,7 +157,6 @@ class _SignUpCompanyState extends State<SignUpCompany> {
                       fillColor: Colors.black),
                 ),
                 Padding(padding: EdgeInsets.only(top: deviceHeight * 0.05)),
-
                 TextField(
                   cursorColor: Colors.black,
                   controller: _passwordController,
@@ -120,12 +166,25 @@ class _SignUpCompanyState extends State<SignUpCompany> {
                       fillColor: Colors.black),
                   obscureText: true,
                 ),
+                Padding(padding: EdgeInsets.only(top: deviceHeight * 0.05)),
+                TextField(
+                  cursorColor: Colors.black,
+                  controller: _webpageController,
+                  decoration: const InputDecoration(
+                      labelText: 'Web page',
+                      labelStyle: TextStyle(color: Colors.black),
+                      fillColor: Colors.black),
+                ),
+
+
+
+
                 const SizedBox(height: 20),
                 _isLoading
                     ? const CircularProgressIndicator()
                     : ElevatedButton(
                   onPressed: _signUp,
-                  child: const Text(
+                    child: const Text(
                     'Sign Up',
                     style: TextStyle(color: Colors.black),
                   ),
@@ -139,7 +198,7 @@ class _SignUpCompanyState extends State<SignUpCompany> {
                   child: const Text("Already have an account? Login",
                       style: TextStyle(color: Colors.white)),
                 ),
-                if (_errorMessage.isNotEmpty) // Display error message if it exists
+                if (_errorMessage.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 20),
                     child: Text(

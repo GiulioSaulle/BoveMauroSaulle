@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
-import 'services/internship.dart';
+import '../../models/internship.dart';
 
 class CreateInternshipPage extends StatefulWidget {
   const CreateInternshipPage({Key? key}) : super(key: key);

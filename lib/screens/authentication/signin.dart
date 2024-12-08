@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:swe2/loading_page.dart';
-import 'student_homepage.dart';
-import 'signup.dart';
+import '../home/student_homepage.dart';
+import '../registration/signup.dart';
 
 //TODO implement a more secure approach for password check
 

@@ -1,10 +1,10 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import '../internship_creation.dart';
-import '../signin.dart';
-import '../company_homepage.dart';
-import '../company_info.dart';
-import 'company.dart';
+import '../screens/internship/internship_creation.dart';
+import '../screens/authentication/signin.dart';
+import '../screens/home/company_homepage.dart';
+import '../screens/info/company_info.dart';
+import '../models/company.dart';
 
 Widget getPageByIndex(int index, Company company) {
   switch (index) {

@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'services/company.dart';
-import 'company_homepage.dart';
-import 'services/university.dart';
-import 'university_homepage.dart';
-import 'student_homepage.dart';
+import 'models/company.dart';
+import 'screens/home/company_homepage.dart';
+import 'models/university.dart';
+import 'screens/home/university_homepage.dart';
+import 'screens/home/student_homepage.dart';
 //import 'university_homepage.dart';
 //import 'company_homepage.dart';
-import 'signin.dart';
-import 'services/student.dart';
+import 'screens/authentication/signin.dart';
+import 'models/student.dart';
 //TODO add signup pages
 
 class LoadingPage extends StatefulWidget {

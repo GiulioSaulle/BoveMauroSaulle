@@ -2,34 +2,24 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:swe2/loading_page.dart';
-import 'student_homepage.dart';
+import '../home/student_homepage.dart';
 
-class SignUpStudent extends StatefulWidget {
-  const SignUpStudent({super.key});
+class SignUpCompany extends StatefulWidget {
+  const SignUpCompany({super.key});
 
   @override
-  State<SignUpStudent> createState() => _SignUpStudentState();
+  State<SignUpCompany> createState() => _SignUpCompanyState();
 }
 
-class _SignUpStudentState extends State<SignUpStudent> {
+class _SignUpCompanyState extends State<SignUpCompany> {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-  final TextEditingController _universityController = TextEditingController();
   bool _isLoading = false;
-  bool _isUniversitySelected = false;
   String _errorMessage = '';
 
   Future<void> _signUp() async {
-    //check on university
-    if (!_isUniversitySelected) {
-      setState(() {
-        _errorMessage = 'Please select a university from the list.';
-      });
-      return;
-    }
-
     setState(() {
       _isLoading = true;
       _errorMessage = '';
@@ -44,7 +34,7 @@ class _SignUpStudentState extends State<SignUpStudent> {
       User? user = userCredential.user;
 
       if (user != null) {
-        await FirebaseFirestore.instance.collection('student').doc(user.uid).set({
+        await FirebaseFirestore.instance.collection('company').doc(user.uid).set({
           'uid': user.uid,
           'name': _nameController.text.trim(),
           'email': _emailController.text.trim(),
@@ -52,9 +42,11 @@ class _SignUpStudentState extends State<SignUpStudent> {
       }
 
       print("Sign-up successful: ${userCredential.user?.email}");
+
+      // Navigate to the HomePage after a successful sign-up
       Navigator.pushReplacement(
         context,
-        //TODO can be mapped directly to StudentHomePage
+        //TODO can be mapped directly to CompanyHomePage
         MaterialPageRoute(builder: (context) => LoadingPage()),
       );
     } on FirebaseAuthException catch (e) {
@@ -87,7 +79,7 @@ class _SignUpStudentState extends State<SignUpStudent> {
         backgroundColor: Colors.white,
         centerTitle: true,
         title: const Text(
-          'Student',
+          'Company',
           style: TextStyle(color: Colors.black),
         ),
       ),
@@ -99,7 +91,7 @@ class _SignUpStudentState extends State<SignUpStudent> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Image(image: AssetImage("images/student_logo.jpg")),
+                Image(image: AssetImage("images/company_logo.jpg")),
                 TextField(
                   cursorColor: Colors.black,
                   controller: _nameController,
@@ -109,90 +101,6 @@ class _SignUpStudentState extends State<SignUpStudent> {
                       fillColor: Colors.black),
                 ),
                 Padding(padding: EdgeInsets.only(top: deviceHeight * 0.05)),
-
-                //using a stream to autofill consistency
-                StreamBuilder<QuerySnapshot>(
-                  stream: FirebaseFirestore.instance.collection('university').snapshots(),
-                  builder: (context, snapshot) {
-                    if (!snapshot.hasData) {
-                      return Text(
-                        'No university registered yet!',
-                        style: TextStyle(color: Colors.redAccent),
-                      );
-                    }
-
-                    List<String> universityNames = snapshot.data!.docs
-                        .map((doc) => doc['name'].toString())
-                        .toList();
-
-                    return Autocomplete<String>(
-                      optionsBuilder: (TextEditingValue textEditingValue) {
-                        if (textEditingValue.text.isEmpty) {
-                          return const Iterable<String>.empty();
-                        }
-                        return universityNames.where((String option) {
-                          return option.toLowerCase().contains(textEditingValue.text.toLowerCase());
-                        });
-                      },
-                      onSelected: (String selection) {
-                        _universityController.text = selection;
-                        _isUniversitySelected = true;
-                      },
-                      fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) {
-                        _universityController.text = controller.text;
-                        return TextField(
-                          controller: controller,
-                          focusNode: focusNode,
-                          decoration: const InputDecoration(
-                            labelText: 'University',
-                            labelStyle: TextStyle(color: Colors.black),
-                            fillColor: Colors.black,
-                          ),
-                          onChanged: (value) {
-                            _isUniversitySelected = false;
-                          },
-                        );
-                      },
-                      optionsViewBuilder: (context, onSelected, options) {
-                        return Align(
-                          alignment: Alignment.topLeft,
-                          child: Material(
-                            elevation: 4.0,
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(8),
-                            child: ConstrainedBox(
-                              constraints: BoxConstraints(
-                                  maxHeight: 200,
-                                  maxWidth: MediaQuery.of(context).size.width * 0.6),
-                              child: ListView.builder(
-                                padding: EdgeInsets.zero,
-                                itemCount: options.length,
-                                itemBuilder: (BuildContext context, int index) {
-                                  final String option = options.elementAt(index);
-
-                                  return InkWell(
-                                    onTap: () => onSelected(option),
-                                    child: Container(
-                                      color: Colors.white,
-                                      padding: const EdgeInsets.all(8.0),
-                                      child: Text(
-                                        option,
-                                        style: const TextStyle(fontSize: 16, color: Colors.black),
-                                      ),
-                                    ),
-                                  );
-                                },
-                              ),
-                            ),
-                          ),
-                        );
-                      },
-
-                    );
-                  },
-                ),
-                Padding(padding: EdgeInsets.only(top: deviceHeight * 0.05)),
-
                 TextField(
                   cursorColor: Colors.black,
                   controller: _emailController,
@@ -225,12 +133,13 @@ class _SignUpStudentState extends State<SignUpStudent> {
                 const SizedBox(height: 20),
                 TextButton(
                   onPressed: () {
+                    // Navigate back to the login screen
                     Navigator.pop(context);
                   },
                   child: const Text("Already have an account? Login",
                       style: TextStyle(color: Colors.white)),
                 ),
-                if (_errorMessage.isNotEmpty)
+                if (_errorMessage.isNotEmpty) // Display error message if it exists
                   Padding(
                     padding: const EdgeInsets.only(top: 20),
                     child: Text(

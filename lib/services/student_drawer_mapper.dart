@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import '../signin.dart';
-import '../student_homepage.dart';
-import '../student_info.dart';
-import 'student.dart';
+import '../screens/authentication/signin.dart';
+import '../screens/home/student_homepage.dart';
+import '../screens/info/student_info.dart';
+import '../models/student.dart';
 
 
 //TODO use current user authid to get a flag.

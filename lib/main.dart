@@ -2,8 +2,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:swe2/loading_page.dart';
-import 'student_homepage.dart';
-import 'signin.dart';
+import 'screens/home/student_homepage.dart';
+import 'screens/authentication/signin.dart';
 import 'firebase_options.dart';
 
 void main() async {

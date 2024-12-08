@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'services/internship.dart';
+import '../../models/internship.dart';
 
 class InternshipDetailPage extends StatefulWidget {
   final Internship internship; // Accept the Internship object

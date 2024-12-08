@@ -1,9 +1,9 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import '../signin.dart';
-import '../university_homepage.dart';
-import '../university_info.dart';
-import 'university.dart';
+import '../screens/authentication/signin.dart';
+import '../screens/home/university_homepage.dart';
+import '../screens/info/university_info.dart';
+import '../models/university.dart';
 
 // Function to return pages based on index
 Widget getPageByIndex(int index, University university) {

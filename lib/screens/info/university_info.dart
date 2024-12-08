@@ -1,33 +1,41 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'services/company.dart';
+import '../../models/university.dart';
+import 'dart:convert';
+import 'dart:io';
 
-class CompanyInfo extends StatefulWidget {
-  final Company company;
+import 'package:swe2/models/university.dart';
 
-  CompanyInfo({super.key, required this.company});
+class universityInfo extends StatefulWidget {
+  final University university;
+
+  universityInfo({super.key, required this.university});
 
   @override
-  State<CompanyInfo> createState() => _CompanyInfoState();
+  State<universityInfo> createState() => _universityInfoState();
 }
 
-class _CompanyInfoState extends State<CompanyInfo> {
+class _universityInfoState extends State<universityInfo> {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final _formKey = GlobalKey<FormState>();
+
 
   late TextEditingController _nameController;
   late TextEditingController _emailController;
   late TextEditingController _webpageController;
-  //late TextEditingController _locationController;
+  late TextEditingController _locationController;
   bool _isLoading = false;
 
   @override
   void initState() {
     super.initState();
-    _nameController = TextEditingController(text: widget.company.name);
-    _emailController = TextEditingController(text: widget.company.email);
-    _webpageController = TextEditingController(text: widget.company.webpage);
-    //_locationController = TextEditingController(text: widget.company.location);
+    // Initialize controllers with existing data
+    _nameController = TextEditingController(text: widget.university.name);
+    _emailController = TextEditingController(text: widget.university.email);
+    _webpageController =
+        TextEditingController(text: widget.university.webpage);
+    _locationController =
+        TextEditingController(text: widget.university.location);
   }
 
   Future<void> _updateFirestore() async {
@@ -39,13 +47,13 @@ class _CompanyInfoState extends State<CompanyInfo> {
       Map<String, dynamic> updatedData = {
         'name': _nameController.text.trim(),
         'webpage': _webpageController.text.trim(),
-        //'location': _locationController.text.trim(),
+        'location': _locationController.text.trim(),
       };
 
       try {
-        await widget.company.updateFirestore(updatedData);
+        await widget.university.updateFirestore(updatedData);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Company data updated successfully')),
+          SnackBar(content: Text('University data updated successfully')),
         );
       } catch (e) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -63,7 +71,7 @@ class _CompanyInfoState extends State<CompanyInfo> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text("Company Info"),
+        title: Text("University Info"),
       ),
       body: _isLoading
           ? Center(child: CircularProgressIndicator())
@@ -73,6 +81,7 @@ class _CompanyInfoState extends State<CompanyInfo> {
           key: _formKey,
           child: ListView(
             children: [
+              // Name
               Text(
                 'Name:',
                 style: TextStyle(fontWeight: FontWeight.bold),
@@ -89,16 +98,18 @@ class _CompanyInfoState extends State<CompanyInfo> {
               ),
               SizedBox(height: 16),
 
+              // Email
               Text(
                 'Email:',
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
               Text(
-                widget.company.email,
+                widget.university.email,
                 style: TextStyle(fontSize: 16),
               ),
               SizedBox(height: 16),
 
+              // Webpage
               Text(
                 'Webpage:',
                 style: TextStyle(fontWeight: FontWeight.bold),
@@ -114,7 +125,25 @@ class _CompanyInfoState extends State<CompanyInfo> {
                 },
               ),
               SizedBox(height: 16),
-              //update Button
+
+              // Location
+              Text(
+                'Location:',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              TextFormField(
+                controller: _locationController,
+                decoration: InputDecoration(hintText: 'Enter location'),
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Location cannot be empty';
+                  }
+                  return null;
+                },
+              ),
+              SizedBox(height: 32),
+
+              // Update Button
               ElevatedButton(
                 onPressed: _updateFirestore,
                 child: Text('Update Information'),

@@ -1,9 +1,9 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:swe2/signup_company.dart';
-import 'package:swe2/signup_university.dart';
-import 'signup_student.dart';
-import 'student_homepage.dart';
+import 'package:swe2/screens/registration/signup_company.dart';
+import 'package:swe2/screens/registration/signup_student.dart';
+import 'package:swe2/screens/registration/signup_university.dart';
+import '../home/student_homepage.dart';
 
 class SignUp extends StatefulWidget {
   const SignUp({super.key});

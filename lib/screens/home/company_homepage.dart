@@ -1,9 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'services/company_drawer_mapper.dart';
-import 'services/utility_functions.dart';
-import 'services/company.dart';
+import '../../services/company_drawer_mapper.dart';
+import '../../services/utility_functions.dart';
+import '../../models/company.dart';
 
 class CompanyHomePage extends StatefulWidget {
   final User? user;

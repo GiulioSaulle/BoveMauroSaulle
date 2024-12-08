@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'signin.dart';
-import 'services/university_drawer_mapper.dart';
-import 'services/university.dart';
+import '../authentication/signin.dart';
+import '../../services/university_drawer_mapper.dart';
+import '../../models/university.dart';
 
 class UniversityHomePage extends StatefulWidget {
   final User? user;
