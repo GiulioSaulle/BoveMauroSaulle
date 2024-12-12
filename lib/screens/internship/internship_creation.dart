@@ -1,214 +1,232 @@
-import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:intl/intl.dart';
-import '../../models/internship.dart';
+  import 'package:flutter/material.dart';
+  import 'package:cloud_firestore/cloud_firestore.dart';
+  import 'package:intl/intl.dart';
+  import '../../models/internship.dart';
+  
+  class CreateInternshipPage extends StatefulWidget {
+    final String companyId; // Accept companyId as an argument
+  
+    const CreateInternshipPage({Key? key, required this.companyId}) : super(key: key);
+  
+    @override
+    State<CreateInternshipPage> createState() => _CreateInternshipPageState();
+  }
+  
+  class _CreateInternshipPageState extends State<CreateInternshipPage> {
+    final _formKey = GlobalKey<FormState>();
+    final TextEditingController _titleController = TextEditingController();
+    final TextEditingController _descriptionController = TextEditingController();
+    final TextEditingController _applicationDomainController = TextEditingController();
+    final TextEditingController _taskController = TextEditingController();
+    final List<String> _tasks = [];
+    String _selectedStatus = Internship.statuses.first;
+    DateTime _startingDate = DateTime.now();
+    DateTime? _endingDate;
+    int? _monthsToAdd;
+    DateTime _cvCollectionDeadline = DateTime.now();
 
-class CreateInternshipPage extends StatefulWidget {
-  const CreateInternshipPage({Key? key}) : super(key: key);
-
-  @override
-  State<CreateInternshipPage> createState() => _CreateInternshipPageState();
-}
-
-class _CreateInternshipPageState extends State<CreateInternshipPage> {
-  final _formKey = GlobalKey<FormState>();
-  final TextEditingController _titleController = TextEditingController();
-  final TextEditingController _descriptionController = TextEditingController();
-  final TextEditingController _applicationDomainController = TextEditingController();
-  final TextEditingController _taskController = TextEditingController();
-  final List<String> _tasks = [];
-  DateTime _startingDate = DateTime.now();
-  DateTime? _endingDate;
-  int? _monthsToAdd;
-  DateTime _cvCollectionDeadline = DateTime.now();
-
-  Future<void> _submitInternship() async {
-    if (_formKey.currentState!.validate()) {
-      try {
-        final endingDate = _monthsToAdd != null
-            ? DateTime(_startingDate.year, _startingDate.month + _monthsToAdd!, _startingDate.day)
-            : _endingDate;
-
-        final internship = Internship(
-          id: '', // Firestore will generate the ID
-          title: _titleController.text.trim(),
-          description: _descriptionController.text.trim(),
-          applicationDomain: _applicationDomainController.text.trim(),
-          tasks: _tasks,
-          startingDate: _startingDate,
-          endingDate: endingDate!,
-          cvCollectionDeadline: _cvCollectionDeadline,
-        );
-
-        await internship.create();
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Internship created successfully!')),
-        );
-
-        Navigator.pop(context);
-      } catch (e) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error creating internship: $e')),
-        );
+    Future<void> _submitInternship() async {
+      if (_formKey.currentState!.validate()) {
+        try {
+          final endingDate = _monthsToAdd != null
+              ? DateTime(_startingDate.year, _startingDate.month + _monthsToAdd!, _startingDate.day)
+              : _endingDate;
+  
+          final internship = Internship(
+            id: '', // Firestore will generate the ID
+            title: _titleController.text.trim(),
+            description: _descriptionController.text.trim(),
+            applicationDomain: _applicationDomainController.text.trim(),
+            tasks: _tasks,
+            startingDate: _startingDate,
+            endingDate: endingDate!,
+            cvCollectionDeadline: _cvCollectionDeadline,
+            status: _selectedStatus,
+          );
+  
+          await internship.create(widget.companyId); // Pass companyId here
+  
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Internship created successfully!')),
+          );
+  
+          Navigator.pop(context);
+        } catch (e) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Error creating internship: $e')),
+          );
+        }
       }
     }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('Create Internship'),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Form(
-          key: _formKey,
-          child: ListView(
-            children: [
-              // Title
-              TextFormField(
-                controller: _titleController,
-                decoration: InputDecoration(labelText: 'Title'),
-                validator: (value) => value == null || value.isEmpty ? 'Title is required' : null,
-              ),
-              SizedBox(height: 16),
-
-              TextFormField(
-                controller: _descriptionController,
-                decoration: InputDecoration(labelText: 'Description'),
-                validator: (value) => value == null || value.isEmpty ? 'Description is required' : null,
-                maxLines: 3,
-              ),
-              SizedBox(height: 16),
-
-              TextFormField(
-                controller: _applicationDomainController,
-                decoration: InputDecoration(labelText: 'Application Domain'),
-                validator: (value) => value == null || value.isEmpty ? 'Application domain is required' : null,
-              ),
-              SizedBox(height: 16),
-
-              Text('Tasks:', style: TextStyle(fontWeight: FontWeight.bold)),
-              Wrap(
-                spacing: 8,
-                runSpacing: 4,
-                children: _tasks
-                    .map(
-                      (task) => Chip(
-                    label: Text(task),
-                    deleteIcon: Icon(Icons.close),
-                    onDeleted: () => setState(() {
-                      _tasks.remove(task);
-                    }),
-                  ),
-                )
-                    .toList(),
-              ),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextFormField(
-                      controller: _taskController,
-                      decoration: InputDecoration(hintText: 'Add task'),
+  
+    @override
+    Widget build(BuildContext context) {
+      return Scaffold(
+        appBar: AppBar(
+          title: Text('Create Internship'),
+        ),
+        body: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Form(
+            key: _formKey,
+            child: ListView(
+              children: [
+                TextFormField(
+                  controller: _titleController,
+                  decoration: InputDecoration(labelText: 'Title'),
+                  validator: (value) => value == null || value.isEmpty ? 'Title is required' : null,
+                ),
+                SizedBox(height: 16),
+  
+                TextFormField(
+                  controller: _descriptionController,
+                  decoration: InputDecoration(labelText: 'Description'),
+                  validator: (value) => value == null || value.isEmpty ? 'Description is required' : null,
+                  maxLines: 3,
+                ),
+                SizedBox(height: 16),
+  
+                TextFormField(
+                  controller: _applicationDomainController,
+                  decoration: InputDecoration(labelText: 'Application Domain'),
+                  validator: (value) => value == null || value.isEmpty ? 'Application domain is required' : null,
+                ),
+                SizedBox(height: 16),
+  
+                Text('Tasks:', style: TextStyle(fontWeight: FontWeight.bold)),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: _tasks
+                      .map(
+                        (task) => Chip(
+                      label: Text(task),
+                      deleteIcon: Icon(Icons.close),
+                      onDeleted: () => setState(() {
+                        _tasks.remove(task);
+                      }),
                     ),
-                  ),
-                  IconButton(
-                    icon: Icon(Icons.add),
-                    onPressed: () {
-                      if (_taskController.text.trim().isNotEmpty) {
-                        setState(() {
-                          _tasks.add(_taskController.text.trim());
-                          _taskController.clear();
-                        });
-                      }
-                    },
-                  ),
-                ],
-              ),
-              SizedBox(height: 16),
-
-              ListTile(
-                title: Text('Starting Date: ${DateFormat.yMMMd().format(_startingDate)}'),
-                trailing: Icon(Icons.calendar_today),
-                onTap: () async {
-                  DateTime? date = await showDatePicker(
-                    context: context,
-                    initialDate: _startingDate,
-                    firstDate: DateTime.now(),
-                    lastDate: DateTime(2100),
-                  );
-                  if (date != null) {
+                  )
+                      .toList(),
+                ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextFormField(
+                        controller: _taskController,
+                        decoration: InputDecoration(hintText: 'Add task'),
+                      ),
+                    ),
+                    IconButton(
+                      icon: Icon(Icons.add),
+                      onPressed: () {
+                        if (_taskController.text.trim().isNotEmpty) {
+                          setState(() {
+                            _tasks.add(_taskController.text.trim());
+                            _taskController.clear();
+                          });
+                        }
+                      },
+                    ),
+                  ],
+                ),
+                SizedBox(height: 16),
+  
+                ListTile(
+                  title: Text('Starting Date: ${DateFormat.yMMMd().format(_startingDate)}'),
+                  trailing: Icon(Icons.calendar_today),
+                  onTap: () async {
+                    DateTime? date = await showDatePicker(
+                      context: context,
+                      initialDate: _startingDate,
+                      firstDate: DateTime.now(),
+                      lastDate: DateTime(2100),
+                    );
+                    if (date != null) {
+                      setState(() {
+                        _startingDate = date;
+                      });
+                    }
+                  },
+                ),
+                SizedBox(height: 16),
+  
+                ListTile(
+                  title: Text(_monthsToAdd != null
+                      ? 'Ending Date: ${DateFormat.yMMMd().format(DateTime(_startingDate.year, _startingDate.month + _monthsToAdd!, _startingDate.day))} (by adding months)'
+                      : 'Ending Date: ${_endingDate != null ? DateFormat.yMMMd().format(_endingDate!) : 'Not set'}'),
+                  trailing: Icon(Icons.calendar_today),
+                  onTap: () async {
+                    DateTime? date = await showDatePicker(
+                      context: context,
+                      initialDate: _startingDate,
+                      firstDate: _startingDate,
+                      lastDate: DateTime(2100),
+                    );
+                    if (date != null) {
+                      setState(() {
+                        _endingDate = date;
+                        _monthsToAdd = null;
+                      });
+                    }
+                  },
+                ),
+                TextFormField(
+                  decoration: InputDecoration(labelText: 'Or add months to starting date'),
+                  keyboardType: TextInputType.number,
+                  onChanged: (value) {
                     setState(() {
-                      _startingDate = date;
+                      _monthsToAdd = int.tryParse(value);
+                      _endingDate = null;
                     });
-                  }
-                },
-              ),
-              SizedBox(height: 16),
-
-              ListTile(
-                title: Text(_monthsToAdd != null
-                    ? 'Ending Date: ${DateFormat.yMMMd().format(DateTime(_startingDate.year, _startingDate.month + _monthsToAdd!, _startingDate.day))} (by adding months)'
-                    : 'Ending Date: ${_endingDate != null ? DateFormat.yMMMd().format(_endingDate!) : 'Not set'}'),
-                trailing: Icon(Icons.calendar_today),
-                onTap: () async {
-                  DateTime? date = await showDatePicker(
-                    context: context,
-                    initialDate: _startingDate,
-                    firstDate: _startingDate,
-                    lastDate: DateTime(2100),
-                  );
-                  if (date != null) {
+                  },
+                ),
+                SizedBox(height: 16),
+  
+                ListTile(
+                  title: Text('CV Collection Deadline: ${DateFormat.yMMMd().format(_cvCollectionDeadline)}'),
+                  trailing: Icon(Icons.calendar_today),
+                  onTap: () async {
+                    DateTime? date = await showDatePicker(
+                      context: context,
+                      initialDate: _cvCollectionDeadline,
+                      firstDate: DateTime.now(),
+                      lastDate: DateTime(2100),
+                    );
+                    if (date != null) {
+                      setState(() {
+                        _cvCollectionDeadline = date;
+                      });
+                    }
+                  },
+                ),
+                SizedBox(height: 16),
+  
+                DropdownButtonFormField<String>(
+                  value: _selectedStatus,
+                  items: Internship.statuses.map((status) {
+                    return DropdownMenuItem(
+                      value: status,
+                      child: Text(status),
+                    );
+                  }).toList(),
+                  onChanged: (value) {
                     setState(() {
-                      _endingDate = date;
-                      _monthsToAdd = null;
+                      _selectedStatus = value!;
                     });
-                  }
-                },
-              ),
-              TextFormField(
-                decoration: InputDecoration(labelText: 'Or add months to starting date'),
-                keyboardType: TextInputType.number,
-                onChanged: (value) {
-                  setState(() {
-                    _monthsToAdd = int.tryParse(value);
-                    _endingDate = null;
-                  });
-                },
-              ),
-              SizedBox(height: 16),
-
-              //CV Collection Deadline
-              ListTile(
-                title: Text('CV Collection Deadline: ${DateFormat.yMMMd().format(_cvCollectionDeadline)}'),
-                trailing: Icon(Icons.calendar_today),
-                onTap: () async {
-                  DateTime? date = await showDatePicker(
-                    context: context,
-                    initialDate: _cvCollectionDeadline,
-                    firstDate: DateTime.now(),
-                    lastDate: DateTime(2100),
-                  );
-                  if (date != null) {
-                    setState(() {
-                      _cvCollectionDeadline = date;
-                    });
-                  }
-                },
-              ),
-              SizedBox(height: 32),
-
-              // Submit Button
-              ElevatedButton(
-                onPressed: _submitInternship,
-                child: Text('Create Internship'),
-              ),
-            ],
+                  },
+                  decoration: InputDecoration(labelText: 'Status'),
+                ),
+                SizedBox(height: 32),
+  
+                ElevatedButton(
+                  onPressed: _submitInternship,
+                  child: Text('Create Internship'),
+                ),
+              ],
+            ),
           ),
         ),
-      ),
-    );
+      );
+    }
   }
-}

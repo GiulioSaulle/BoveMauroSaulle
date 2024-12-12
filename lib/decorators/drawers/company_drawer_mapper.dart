@@ -1,0 +1,85 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+import '../../screens/internship/internship_creation.dart';
+import '../../screens/authentication/signin.dart';
+import '../../screens/home/company_homepage.dart';
+import '../../screens/info/company_info.dart';
+import '../../models/company.dart';
+
+Widget getPageByIndex(int index, Company company) {
+  switch (index) {
+    case 0:
+      return CompanyHomePage(company: company);
+    default:
+      return const SignIn();
+  }
+}
+
+void _onDrawerItemTapped(int index, BuildContext context, Company company) {
+  Navigator.pushReplacement(
+    context,
+    MaterialPageRoute(builder: (context) => getPageByIndex(index, company)),
+  );
+}
+
+Widget customDrawer(BuildContext context, Company company) {
+  return Drawer(
+    child: ListView(
+      padding: EdgeInsets.zero,
+      children: <Widget>[
+        DrawerHeader(
+          decoration: const BoxDecoration(
+            image: DecorationImage(
+              image: AssetImage("images/default_company_icon.png"),
+              fit: BoxFit.cover,
+            ),
+            color: Colors.white,
+          ),
+          child: Text(
+            company.name.isNotEmpty ? company.name : 'Company Name',
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 24,
+            ),
+          ),
+        ),
+        ListTile(
+          leading: const Icon(Icons.home),
+          title: const Text('Home'),
+          onTap: () => _onDrawerItemTapped(0, context, company),
+        ),
+        ListTile(
+          leading: const Icon(Icons.info),
+          title: const Text('Company Info'),
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => CompanyInfo(company: company)),
+            );
+          },
+        ),
+        ListTile(
+          leading: const Icon(Icons.work),
+          title: const Text('Create Internship'),
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => CreateInternshipPage(companyId: company.uid)),
+            );
+          },
+        ),
+        ListTile(
+          leading: const Icon(Icons.logout),
+          title: const Text('Logout'),
+          onTap: () async {
+            await FirebaseAuth.instance.signOut();
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(builder: (context) => const SignIn()),
+            );
+          },
+        ),
+      ],
+    ),
+  );
+}

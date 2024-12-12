@@ -1,0 +1,90 @@
+import 'package:flutter/material.dart';
+import '../../models/internship.dart';
+import '../../models/student.dart';
+import '../../models/university.dart';
+import '../../decorators/tiles.dart';
+import '../screens/internship/internship_monitor_uni.dart';
+
+Widget buildInternshipList({required List<Internship> internships, required String searchQuery, required ScrollController scrollController, required BuildContext context}) {
+  final filteredInternships = internships.where((internship) {
+    final title = internship.title.toLowerCase();
+    final description = internship.description.toLowerCase();
+    return title.contains(searchQuery) || description.contains(searchQuery);
+  }).toList();
+
+  if (filteredInternships.isEmpty) {
+    return const Center(child: Text('No results found.'));
+  }
+
+  return ListView.builder(
+    controller: scrollController,
+    itemCount: filteredInternships.length,
+    padding: const EdgeInsets.all(16.0),
+    itemBuilder: (context, index) {
+      final internship = filteredInternships[index];
+      return InternshipTile(
+        internship: internship,
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => universityInternshipMonitor(
+                internship: internship,
+              ),
+            ),
+          );
+        },
+      );
+    },
+  );
+}
+
+Widget buildStudentList({ required List<Student> students, required String searchQuery}) {
+  final filteredStudents = students.where((student) {
+    final name = student.name.toLowerCase();
+    final email = student.email.toLowerCase();
+    return name.contains(searchQuery) || email.contains(searchQuery);
+  }).toList();
+
+  if (filteredStudents.isEmpty) {
+    return const Center(child: Text('No results found.'));
+  }
+
+  return ListView.builder(
+    itemCount: filteredStudents.length,
+    itemBuilder: (context, index) {
+      final student = filteredStudents[index];
+      return StudentTile(
+        student: student,
+        onTap: () {
+          // Navigate to student details if needed
+        },
+      );
+    },
+  );
+}
+
+Widget buildUniversityList({required List<University> universities, required String searchQuery}) {
+  final filteredUniversities = universities.where((university) {
+    final name = university.name.toLowerCase();
+    final location = university.location.toLowerCase();
+    return name.contains(searchQuery) || location.contains(searchQuery);
+  }).toList();
+
+  if (filteredUniversities.isEmpty) {
+    return const Center(child: Text('No results found.'));
+  }
+
+  return ListView.builder(
+    itemCount: filteredUniversities.length,
+    itemBuilder: (context, index) {
+      final university = filteredUniversities[index];
+      return UniversityTile(
+        university: university,
+        onTap: () {
+          // Navigate to university details if needed
+        },
+      );
+    },
+  );
+}

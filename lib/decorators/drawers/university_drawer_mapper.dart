@@ -1,42 +1,45 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import '../screens/internship/internship_creation.dart';
-import '../screens/authentication/signin.dart';
-import '../screens/home/company_homepage.dart';
-import '../screens/info/company_info.dart';
-import '../models/company.dart';
+import '../../screens/authentication/signin.dart';
+import '../../screens/home/university_homepage.dart';
+import '../../screens/info/university_info.dart';
+import '../../models/university.dart';
 
-Widget getPageByIndex(int index, Company company) {
+// Function to return pages based on index
+Widget getPageByIndex(int index, University university) {
   switch (index) {
     case 0:
-      return CompanyHomePage(company: company);
+      return UniversityHomePage(university: university); // Navigate to UniversityHomePage
     default:
-      return const SignIn();
+      return const SignIn(); // Default to SignIn page
   }
 }
 
-void _onDrawerItemTapped(int index, BuildContext context, Company company) {
+// Function to handle drawer item taps
+void _onDrawerItemTapped(int index, BuildContext context, University university) {
   Navigator.pushReplacement(
     context,
-    MaterialPageRoute(builder: (context) => getPageByIndex(index, company)),
+    MaterialPageRoute(builder: (context) => getPageByIndex(index, university)),
   );
 }
 
-Widget customDrawer(BuildContext context, Company company) {
+// Custom Drawer for University
+Widget customDrawer(BuildContext context, University university) {
   return Drawer(
     child: ListView(
       padding: EdgeInsets.zero,
       children: <Widget>[
         DrawerHeader(
           decoration: const BoxDecoration(
+            // Placeholder for profile image or default image
             image: DecorationImage(
-              image: AssetImage("images/default_company_icon.png"),
+              image: AssetImage("images/default_university_icon.png"),
               fit: BoxFit.cover,
             ),
-            color: Colors.white,
+            color: Colors.black,
           ),
           child: Text(
-            company.name.isNotEmpty ? company.name : 'Company Name',
+            university.name.isNotEmpty ? university.name : 'University Name',
             style: const TextStyle(
               color: Colors.white,
               fontSize: 24,
@@ -46,25 +49,15 @@ Widget customDrawer(BuildContext context, Company company) {
         ListTile(
           leading: const Icon(Icons.home),
           title: const Text('Home'),
-          onTap: () => _onDrawerItemTapped(0, context, company),
+          onTap: () => _onDrawerItemTapped(0, context, university),
         ),
         ListTile(
           leading: const Icon(Icons.info),
-          title: const Text('Company Info'),
+          title: const Text('University Info'),
           onTap: () {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => CompanyInfo(company: company)),
-            );
-          },
-        ),
-        ListTile(
-          leading: const Icon(Icons.work),
-          title: const Text('Create Internship'),
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => const CreateInternshipPage()),
+              MaterialPageRoute(builder: (context) => universityInfo(university: university,)),
             );
           },
         ),

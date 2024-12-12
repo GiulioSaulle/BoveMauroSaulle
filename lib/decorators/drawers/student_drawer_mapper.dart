@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import '../screens/authentication/signin.dart';
-import '../screens/home/student_homepage.dart';
-import '../screens/info/student_info.dart';
-import '../models/student.dart';
+import '../../screens/authentication/signin.dart';
+import '../../screens/home/student_homepage.dart';
+import '../../screens/info/student_info.dart';
+import '../../models/student.dart';
+import '../../screens/student_cv.dart';
 
 
 //TODO use current user authid to get a flag.
@@ -50,19 +51,30 @@ Widget customDrawer(BuildContext context, Student student){
           onTap: () => _onDrawerItemTapped(0,context, student),
         ),
         ListTile(
-          leading: const Icon(Icons.logout),
-          title: const Text('Logout'),
-          onTap: () => _onDrawerItemTapped(-1, context, student),
-        ),
-        ListTile(
-          leading: Icon(Icons.upload_file),
-          title: Text('Upload CV'),
+          leading: const Icon(Icons.info),
+          title: Text('Student Info'),
           onTap: () {
             Navigator.push(
               context,
               MaterialPageRoute(builder: (context) => StudentInfo()),
             );
           },
+        ),
+        ListTile(
+          leading: Icon(Icons.upload_file),
+
+          title: Text('Modify CV'),
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => StudentCVPage()),
+            );
+          },
+        ),
+        ListTile(
+          leading: const Icon(Icons.logout),
+          title: const Text('Logout'),
+          onTap: () => _onDrawerItemTapped(-1, context, student),
         ),
       ],
     ),

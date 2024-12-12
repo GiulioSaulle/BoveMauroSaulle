@@ -1,32 +1,43 @@
+import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 class Student {
   late String uid;
   late String name;
+  late String surname;
   late String email;
+  late Map<String, dynamic> cv; // New CV field
 
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
-
   Student({
     required this.uid,
     required this.name,
-    required this.email
+    required this.surname,
+    required this.email,
+    required this.cv,
   });
 
-  //creates a Student object from a Firestore document snapshot
+  // Creates a Student object from a Firestore document snapshot
   factory Student.fromDocument(DocumentSnapshot<Map<String, dynamic>> doc) {
     Map<String, dynamic> data = doc.data()!;
     return Student(
       uid: doc.id, // Use the document ID as the UID
       name: data['name'] ?? 'Unknown',
+      surname: data['surname'] ?? 'Unknown',
       email: data['email'] ?? 'Unknown',
+      cv: data['cv'] ?? {
+        'experience': <String>{},
+        'skills': <String>{},
+        'attitudes': <String>{},
+        'curriculum': '',
+      }, // Default values for CV
     );
   }
 
-  //Create local instance of student
+  // Create local instance of student
   static Future<Student> createStudent() async {
     User? user = FirebaseAuth.instance.currentUser;
 
@@ -48,16 +59,21 @@ class Student {
       return Student(
         uid: uid,
         name: data['name'] ?? 'Unknown',
+        surname: data['surname'] ?? 'Unknown',
         email: data['email'] ?? 'Unknown',
+        cv: data['cv'] ?? {
+          'experience': <String>{},
+          'skills': <String>{},
+          'attitudes': <String>{},
+          'curriculum': '',
+        },
       );
     } catch (e) {
       throw Exception("Error fetching student data: $e");
     }
   }
 
-  // done to update firestore with local data, by mapping it to the corresponding input
-  // WARNING: this is field specific!
-  // example of usage:     await student.updateFirestore({'email': 'newemail@example.com'});
+  // Update Firestore with local data
   Future<void> updateFirestore(Map<String, dynamic> updatedData) async {
     try {
       await _firestore.collection('student').doc(uid).update(updatedData);
@@ -65,18 +81,71 @@ class Student {
       if (updatedData.containsKey('name')) {
         name = updatedData['name'];
       }
+      if (updatedData.containsKey('surname')) {
+        surname = updatedData['surname'];
+      }
       if (updatedData.containsKey('email')) {
         email = updatedData['email'];
+      }
+      if (updatedData.containsKey('cv')) {
+        cv = updatedData['cv'];
       }
     } catch (e) {
       throw Exception("Error updating student data: $e");
     }
   }
 
+  // Add an experience to the CV
+  Future<void> addExperience(String experience) async {
+    try {
+      cv['experience'] = Set<String>.from(cv['experience'] ?? {})..add(experience);
+      await updateFirestore({'cv': cv});
+    } catch (e) {
+      throw Exception("Error adding experience: $e");
+    }
+  }
+
+  // Add a skill to the CV
+  Future<void> addSkill(String skill) async {
+    try {
+      cv['skills'] = Set<String>.from(cv['skills'] ?? {})..add(skill);
+      await updateFirestore({'cv': cv});
+    } catch (e) {
+      throw Exception("Error adding skill: $e");
+    }
+  }
+
+  // Add an attitude to the CV
+  Future<void> addAttitude(String attitude) async {
+    try {
+      cv['attitudes'] = Set<String>.from(cv['attitudes'] ?? {})..add(attitude);
+      await updateFirestore({'cv': cv});
+    } catch (e) {
+      throw Exception("Error adding attitude: $e");
+    }
+  }
+
+  // Update the curriculum in Base64 format
+  Future<void> updateCurriculum(String base64Curriculum) async {
+    try {
+      cv['curriculum'] = base64Curriculum;
+      await updateFirestore({'cv': cv});
+    } catch (e) {
+      throw Exception("Error updating curriculum: $e");
+    }
+  }
+
+  // Clear all data locally
   void clearData() {
     name = '';
+    surname = '';
     email = '';
+    cv = {
+      'experience': <String>{},
+      'skills': <String>{},
+      'attitudes': <String>{},
+      'curriculum': '',
+    };
     print("Student data cleared");
   }
 }
-

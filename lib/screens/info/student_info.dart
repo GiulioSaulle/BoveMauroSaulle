@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:file_picker/file_picker.dart';
-import 'package:path_provider/path_provider.dart';
-import 'dart:convert';
-import 'dart:io';
+import '../student_cv.dart';
 
 class StudentInfo extends StatefulWidget {
   const StudentInfo({Key? key}) : super(key: key);
@@ -18,20 +15,50 @@ class _StudentInfoState extends State<StudentInfo> {
   final _formKey = GlobalKey<FormState>();
 
   late TextEditingController _nameController;
-  late TextEditingController _linkToWebpageController;
+  late TextEditingController _surnameController;
+  late TextEditingController _emailController;
   late TextEditingController _enrollmentYearController;
+  late TextEditingController _linkToWebpageController;
 
   bool _isLoading = false;
-  String? _cvMessage;
-  File? _pdfFile;
 
   @override
   void initState() {
     super.initState();
-    // Load initial student data from Firestore (mock data here for demonstration)
-    _nameController = TextEditingController(text: "John Doe");
-    _linkToWebpageController = TextEditingController(text: "https://example.com");
-    _enrollmentYearController = TextEditingController(text: "2023");
+    _initializeStudentData();
+  }
+
+  Future<void> _initializeStudentData() async {
+    User? user = _auth.currentUser;
+    if (user == null) return;
+
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      DocumentSnapshot<Map<String, dynamic>> snapshot =
+      await FirebaseFirestore.instance.collection('student').doc(user.uid).get();
+
+      if (snapshot.exists) {
+        Map<String, dynamic> data = snapshot.data()!;
+        _nameController = TextEditingController(text: data['name'] ?? '');
+        _surnameController = TextEditingController(text: data['surname'] ?? '');
+        _emailController = TextEditingController(text: data['email'] ?? '');
+        _enrollmentYearController =
+            TextEditingController(text: data['enrollmentYear']?.toString() ?? '');
+        _linkToWebpageController =
+            TextEditingController(text: data['linkToWebpage'] ?? '');
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error loading student data: $e')),
+      );
+    } finally {
+      setState(() {
+        _isLoading = false;
+      });
+    }
   }
 
   Future<void> _updateStudentInfo() async {
@@ -45,15 +72,13 @@ class _StudentInfoState extends State<StudentInfo> {
 
       Map<String, dynamic> updatedData = {
         'name': _nameController.text.trim(),
-        'linkToWebpage': _linkToWebpageController.text.trim(),
+        'surname': _surnameController.text.trim(),
         'enrollmentYear': _enrollmentYearController.text.trim(),
+        'linkToWebpage': _linkToWebpageController.text.trim(),
       };
 
       try {
-        await FirebaseFirestore.instance
-            .collection('student')
-            .doc(user.uid)
-            .update(updatedData);
+        await FirebaseFirestore.instance.collection('student').doc(user.uid).update(updatedData);
 
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Student data updated successfully')),
@@ -67,50 +92,6 @@ class _StudentInfoState extends State<StudentInfo> {
           _isLoading = false;
         });
       }
-    }
-  }
-
-  Future<void> _uploadCV() async {
-    setState(() {
-      _isLoading = true;
-    });
-
-    try {
-      FilePickerResult? result = await FilePicker.platform
-          .pickFiles(type: FileType.custom, allowedExtensions: ['pdf']);
-      if (result != null) {
-        String? path = result.files.single.path;
-
-        User? user = _auth.currentUser;
-        if (user == null || path == null) return;
-
-        // Base64 encode the file
-        File file = File(path);
-        List<int> fileBytes = await file.readAsBytes();
-        String base64File = base64Encode(fileBytes);
-
-        // Save the CV in Firestore
-        await FirebaseFirestore.instance.collection('student').doc(user.uid).set({
-          'cv': base64File,
-        }, SetOptions(merge: true));
-
-        setState(() {
-          _cvMessage = "CV uploaded successfully!";
-        });
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("CV uploaded successfully!")),
-        );
-      }
-    } catch (e) {
-      print(e);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Failed to upload CV")),
-      );
-    } finally {
-      setState(() {
-        _isLoading = false;
-      });
     }
   }
 
@@ -145,20 +126,31 @@ class _StudentInfoState extends State<StudentInfo> {
               ),
               SizedBox(height: 16),
 
-              // Link to Webpage
+              // Surname
               Text(
-                'Link to Webpage:',
+                'Surname:',
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
               TextFormField(
-                controller: _linkToWebpageController,
-                decoration: InputDecoration(hintText: 'Enter link to webpage'),
+                controller: _surnameController,
+                decoration: InputDecoration(hintText: 'Enter surname'),
                 validator: (value) {
                   if (value == null || value.isEmpty) {
-                    return 'Link to webpage cannot be empty';
+                    return 'Surname cannot be empty';
                   }
                   return null;
                 },
+              ),
+              SizedBox(height: 16),
+
+              // Email
+              Text(
+                'Email:',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              Text(
+                _emailController.text,
+                style: TextStyle(fontSize: 16.0),
               ),
               SizedBox(height: 16),
 
@@ -180,6 +172,23 @@ class _StudentInfoState extends State<StudentInfo> {
                   return null;
                 },
               ),
+              SizedBox(height: 16),
+
+              // Link to Webpage
+              Text(
+                'Link to Webpage:',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              TextFormField(
+                controller: _linkToWebpageController,
+                decoration: InputDecoration(hintText: 'Enter link to webpage'),
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Link to webpage cannot be empty';
+                  }
+                  return null;
+                },
+              ),
               SizedBox(height: 32),
 
               // Update Button
@@ -187,24 +196,33 @@ class _StudentInfoState extends State<StudentInfo> {
                 onPressed: _updateStudentInfo,
                 child: Text('Update Information'),
               ),
-              SizedBox(height: 32),
+              SizedBox(height: 16),
 
-              // CV Upload Button
+              // Navigate to Modify CV Page
               ElevatedButton(
-                onPressed: _uploadCV,
-                child: Text("Upload CV"),
+                onPressed: (){ Navigator.push(context,
+                  MaterialPageRoute(builder: (context) => StudentCVPage()), //Redirect to StudentCVPage
+                    );
+                  },
+                child: Text('Modify CV'),
               ),
-              if (_cvMessage != null)
-                Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: Text(
-                    _cvMessage!,
-                    style: TextStyle(color: Colors.green),
-                  ),
-                ),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class ModifyCVPage extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Modify CV'),
+      ),
+      body: Center(
+        child: Text('CV Modification Page'),
       ),
     );
   }

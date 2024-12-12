@@ -1,5 +1,5 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:swe2/loading_page.dart';
 import 'package:swe2/screens/home/student_homepage.dart';
@@ -14,6 +14,7 @@ class SignUpStudent extends StatefulWidget {
 class _SignUpStudentState extends State<SignUpStudent> {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _surnameController = TextEditingController(); // New Surname Field
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   final TextEditingController _universityController = TextEditingController();
@@ -22,7 +23,7 @@ class _SignUpStudentState extends State<SignUpStudent> {
   String _errorMessage = '';
 
   Future<void> _signUp() async {
-    //check on university
+    // Check for university selection
     if (!_isUniversitySelected) {
       setState(() {
         _errorMessage = 'Please select a university from the list.';
@@ -36,6 +37,7 @@ class _SignUpStudentState extends State<SignUpStudent> {
     });
 
     try {
+      // Create a new user with email and password
       UserCredential userCredential = await _auth.createUserWithEmailAndPassword(
         email: _emailController.text.trim(),
         password: _passwordController.text.trim(),
@@ -44,17 +46,43 @@ class _SignUpStudentState extends State<SignUpStudent> {
       User? user = userCredential.user;
 
       if (user != null) {
+        // Save student information in the 'student' collection
         await FirebaseFirestore.instance.collection('student').doc(user.uid).set({
           'uid': user.uid,
           'name': _nameController.text.trim(),
+          'surname': _surnameController.text.trim(), // Add surname to Firestore
           'email': _emailController.text.trim(),
+          'university': _universityController.text.trim(), // Save selected university
         });
+
+        // Query the university document based on the selected university name
+        QuerySnapshot universitySnapshot = await FirebaseFirestore.instance
+            .collection('university')
+            .where('name', isEqualTo: _universityController.text.trim())
+            .get();
+
+        if (universitySnapshot.docs.isNotEmpty) {
+          // Get the first matching university document
+          DocumentSnapshot universityDoc = universitySnapshot.docs.first;
+
+          // Add the student's UID to the 'students' collection inside the university document
+          await FirebaseFirestore.instance
+              .collection('university')
+              .doc(universityDoc.id)
+              .collection('students')
+              .doc(user.uid) // Use student's UID as the document ID
+              .set({'uid': user.uid}); // Save the student's UID
+        } else {
+          setState(() {
+            _errorMessage = 'Selected university not found.';
+          });
+          return;
+        }
       }
 
       print("Sign-up successful: ${userCredential.user?.email}");
       Navigator.pushReplacement(
         context,
-        //TODO can be mapped directly to StudentHomePage
         MaterialPageRoute(builder: (context) => LoadingPage()),
       );
     } on FirebaseAuthException catch (e) {
@@ -110,7 +138,18 @@ class _SignUpStudentState extends State<SignUpStudent> {
                 ),
                 Padding(padding: EdgeInsets.only(top: deviceHeight * 0.05)),
 
-                //using a stream to autofill consistency
+                // New Surname Field
+                TextField(
+                  cursorColor: Colors.black,
+                  controller: _surnameController,
+                  decoration: const InputDecoration(
+                      labelText: 'Surname',
+                      labelStyle: TextStyle(color: Colors.black),
+                      fillColor: Colors.black),
+                ),
+                Padding(padding: EdgeInsets.only(top: deviceHeight * 0.05)),
+
+                // Using a stream to autofill universities
                 StreamBuilder<QuerySnapshot>(
                   stream: FirebaseFirestore.instance.collection('university').snapshots(),
                   builder: (context, snapshot) {
@@ -187,7 +226,6 @@ class _SignUpStudentState extends State<SignUpStudent> {
                           ),
                         );
                       },
-
                     );
                   },
                 ),
@@ -228,7 +266,7 @@ class _SignUpStudentState extends State<SignUpStudent> {
                     Navigator.pop(context);
                   },
                   child: const Text("Already have an account? Login",
-                      style: TextStyle(color: Colors.white)),
+                      style: TextStyle(color: Colors.black)),
                 ),
                 if (_errorMessage.isNotEmpty)
                   Padding(

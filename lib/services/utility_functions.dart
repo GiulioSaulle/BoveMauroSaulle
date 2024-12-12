@@ -35,6 +35,7 @@ class CustomTile extends StatelessWidget {
   final String image;
   final String footer;
 
+  //TODO decide if this design is deprecated
   const CustomTile({
     Key? key,
     required this.title,
@@ -118,4 +119,10 @@ class CustomTile extends StatelessWidget {
       ),
     );
   }
+}
+
+String formatDate(DateTime date) {
+  String month = date.month.toString().padLeft(2, '0'); // Ensure two-digit month
+  String year = date.year.toString();
+  return '$month/$year';
 }

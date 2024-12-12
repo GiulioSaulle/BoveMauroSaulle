@@ -9,8 +9,20 @@ class Internship {
   DateTime startingDate;
   DateTime endingDate;
   DateTime cvCollectionDeadline;
+  String status;
 
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
+  static const List<String> statuses = [
+    'Open',
+    'Applied',
+    'Interviewing',
+    'Accepted',
+    'Ongoing',
+    'Completed',
+    'Terminated',
+    'Archived',
+  ];
 
   Internship({
     required this.id,
@@ -21,6 +33,7 @@ class Internship {
     required this.startingDate,
     required this.endingDate,
     required this.cvCollectionDeadline,
+    required this.status,
   });
 
   Map<String, dynamic> toMap() {
@@ -32,10 +45,11 @@ class Internship {
       'startingDate': Timestamp.fromDate(startingDate),
       'endingDate': Timestamp.fromDate(endingDate),
       'cvCollectionDeadline': Timestamp.fromDate(cvCollectionDeadline),
+      'status': status,
     };
   }
 
-  /// Creates an Internship object from a Firestore document snapshot
+  // Creates an Internship object from a Firestore document snapshot
   factory Internship.fromDocument(DocumentSnapshot doc) {
     Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
     return Internship(
@@ -47,13 +61,20 @@ class Internship {
       startingDate: (data['startingDate'] as Timestamp).toDate(),
       endingDate: (data['endingDate'] as Timestamp).toDate(),
       cvCollectionDeadline: (data['cvCollectionDeadline'] as Timestamp).toDate(),
+      status: data['status'] ?? 'Open',
     );
   }
 
-  Future<void> create() async {
+  // Creates an internship and adds its ID to the company's Firestore document
+  Future<void> create(String companyId) async {
     try {
       DocumentReference docRef = await _firestore.collection('internships').add(toMap());
       id = docRef.id;
+
+      // Add the internship ID to the company's Firestore document
+      await _firestore.collection('company').doc(companyId).update({
+        'internshipIds': FieldValue.arrayUnion([id]),
+      });
     } catch (e) {
       throw Exception("Error creating internship: $e");
     }
@@ -77,12 +98,13 @@ class Internship {
       if (updatedData.containsKey('cvCollectionDeadline')) {
         cvCollectionDeadline = (updatedData['cvCollectionDeadline'] as Timestamp).toDate();
       }
+      if (updatedData.containsKey('status')) status = updatedData['status'];
     } catch (e) {
       throw Exception("Error updating internship: $e");
     }
   }
 
-  //retrieves a specific internship by ID
+  // Retrieves a specific internship by ID
   static Future<Internship> getById(String id) async {
     try {
       DocumentSnapshot doc = await FirebaseFirestore.instance.collection('internships').doc(id).get();
@@ -105,13 +127,10 @@ class Internship {
     }
   }
 
-  //retrieves internships where the `tasks` field matches one or more tasks
+  // Retrieves internships where the `tasks` field matches one or more tasks
   static Future<List<Internship>> getByTasks(List<String> tasks) async {
     try {
       Query query;
-      //array-contains for a single task
-      //array-contains-any for multiple tasks
-
       if (tasks.length == 1) {
         query = FirebaseFirestore.instance
             .collection('internships')
@@ -128,5 +147,4 @@ class Internship {
       throw Exception("Error fetching internships by tasks: $e");
     }
   }
-
 }

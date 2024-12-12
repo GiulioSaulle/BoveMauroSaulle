@@ -1,12 +1,10 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import '../../decorators/lists.dart';
 import '../../models/university.dart';
-import '../../services/utility_functions.dart';
-import '../internship/internship_detail_page.dart';
-import '../../models/internship.dart'; // Import the Internship class
-import '../../services/student_drawer_mapper.dart';
-import '../info/student_info.dart';
+import '../../models/internship.dart';
+import '../../decorators/drawers/student_drawer_mapper.dart';
 import '../../models/student.dart';
 
 class studentHomePage extends StatefulWidget {
@@ -24,11 +22,14 @@ class _studentHomePageState extends State<studentHomePage> with SingleTickerProv
   late ScrollController _scrollController;
   bool _hasMoreData = true;
   String _searchQuery = '';
+  String _sortOption = 'Name'; //default sorting option
   List<Internship> _internships = []; // Updated to use Internship objects
   List<Student> _students = [];
   List<University> _universities = [];
   final int _pageSize = 10;
-  DocumentSnapshot? _lastDocument;
+  DocumentSnapshot? _lastInternshipDoc;
+  DocumentSnapshot? _lastStudentDoc;
+  DocumentSnapshot? _lastUniversityDoc;
   bool _isFetchingMore = false;
 
   @override
@@ -37,7 +38,6 @@ class _studentHomePageState extends State<studentHomePage> with SingleTickerProv
     _tabController = TabController(length: 3, vsync: this);
     _scrollController = ScrollController();
     _scrollController.addListener(_onScroll);
-
     _fetchData();
   }
 
@@ -48,10 +48,30 @@ class _studentHomePageState extends State<studentHomePage> with SingleTickerProv
     super.dispose();
   }
 
-  String formatDate(DateTime date) {
-    String month = date.month.toString().padLeft(2, '0'); // Ensure two-digit month
-    String year = date.year.toString();
-    return '$month/$year';
+  void _onSortChanged(String? newValue) {
+    setState(() {
+      _sortOption = newValue!;
+      _sortData();
+    });
+  }
+
+  void _sortData() {
+    if (_tabController.index == 0) {
+      _internships.sort((a, b) {
+        switch (_sortOption) {
+          case 'Ending First':
+            return a.endingDate.compareTo(b.endingDate);
+          case 'First to Begin':
+            return a.startingDate.compareTo(b.startingDate);
+          default: // 'Name' defined at start
+            return a.title.toLowerCase().compareTo(b.title.toLowerCase());
+        }
+      });
+    } else if (_tabController.index == 1) {
+      _students.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+    } else if (_tabController.index == 2) {
+      _universities.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+    }
   }
 
   Future<void> _fetchData() async {
@@ -65,57 +85,83 @@ class _studentHomePageState extends State<studentHomePage> with SingleTickerProv
     if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent &&
         !_isFetchingMore &&
         _hasMoreData) {
-      _fetchMoreInternships();
+      _fetchMoreData();
     }
   }
 
-  Future<void> _fetchMoreInternships() async {
-    final moreData = await _fetchInternships(fetchMore: true);
-    if (moreData.isNotEmpty) {
-      setState(() {
-        _internships.addAll(moreData);
-      });
-    } else {
-      _hasMoreData = false;
+  Future<void> _fetchMoreData() async {
+    if (_tabController.index == 0) {
+      final moreInternships = await _fetchInternships(fetchMore: true);
+      if (moreInternships.isNotEmpty) {
+        setState(() {
+          _internships.addAll(moreInternships);
+        });
+      } else {
+        _hasMoreData = false;
+      }
+    } else if (_tabController.index == 1) {
+      final moreStudents = await _fetchStudents(fetchMore: true);
+      if (moreStudents.isNotEmpty) {
+        setState(() {
+          _students.addAll(moreStudents);
+        });
+      } else {
+        _hasMoreData = false;
+      }
+    } else if (_tabController.index == 2) {
+      final moreUniversities = await _fetchUniversities(fetchMore: true);
+      if (moreUniversities.isNotEmpty) {
+        setState(() {
+          _universities.addAll(moreUniversities);
+        });
+      } else {
+        _hasMoreData = false;
+      }
     }
   }
 
   Future<List<Internship>> _fetchInternships({bool fetchMore = false}) async {
-    if (_isFetchingMore && fetchMore) return []; // Prevent concurrent fetches
-
+    if (_isFetchingMore && fetchMore) return [];
     try {
       Query<Map<String, dynamic>> query = FirebaseFirestore.instance
           .collection('internships')
-          .withConverter<Map<String, dynamic>>(
-        fromFirestore: (snapshot, _) => snapshot.data()!,
-        toFirestore: (data, _) => data,
-      )
           .orderBy('title')
           .limit(_pageSize);
 
-      if (fetchMore && _lastDocument != null) {
-        query = query.startAfterDocument(_lastDocument!);
+      if (fetchMore && _lastInternshipDoc != null) {
+        query = query.startAfterDocument(_lastInternshipDoc!);
       }
 
       QuerySnapshot<Map<String, dynamic>> snapshot = await query.get();
 
       if (snapshot.docs.isNotEmpty) {
-        _lastDocument = snapshot.docs.last; // Update the last document
+        _lastInternshipDoc = snapshot.docs.last;
       }
 
       return snapshot.docs.map((doc) => Internship.fromDocument(doc)).toList();
     } catch (e) {
       print('Error fetching internships: $e');
       return [];
-    } finally {
-      _isFetchingMore = false;
     }
   }
 
-  Future<List<Student>> _fetchStudents() async {
+  Future<List<Student>> _fetchStudents({bool fetchMore = false}) async {
+    if (_isFetchingMore && fetchMore) return [];
     try {
-      QuerySnapshot<Map<String, dynamic>> snapshot =
-      await FirebaseFirestore.instance.collection('students').get();
+      Query<Map<String, dynamic>> query = FirebaseFirestore.instance
+          .collection('student')
+          .orderBy('name')
+          .limit(_pageSize);
+
+      if (fetchMore && _lastStudentDoc != null) {
+        query = query.startAfterDocument(_lastStudentDoc!);
+      }
+
+      QuerySnapshot<Map<String, dynamic>> snapshot = await query.get();
+
+      if (snapshot.docs.isNotEmpty) {
+        _lastStudentDoc = snapshot.docs.last;
+      }
 
       return snapshot.docs.map((doc) => Student.fromDocument(doc)).toList();
     } catch (e) {
@@ -124,10 +170,23 @@ class _studentHomePageState extends State<studentHomePage> with SingleTickerProv
     }
   }
 
-  Future<List<University>> _fetchUniversities() async {
+  Future<List<University>> _fetchUniversities({bool fetchMore = false}) async {
+    if (_isFetchingMore && fetchMore) return [];
     try {
-      QuerySnapshot<Map<String, dynamic>> snapshot =
-      await FirebaseFirestore.instance.collection('universities').get();
+      Query<Map<String, dynamic>> query = FirebaseFirestore.instance
+          .collection('university')
+          .orderBy('name')
+          .limit(_pageSize);
+
+      if (fetchMore && _lastUniversityDoc != null) {
+        query = query.startAfterDocument(_lastUniversityDoc!);
+      }
+
+      QuerySnapshot<Map<String, dynamic>> snapshot = await query.get();
+
+      if (snapshot.docs.isNotEmpty) {
+        _lastUniversityDoc = snapshot.docs.last;
+      }
 
       return snapshot.docs.map((doc) => University.fromDocument(doc)).toList();
     } catch (e) {
@@ -146,26 +205,51 @@ class _studentHomePageState extends State<studentHomePage> with SingleTickerProv
         centerTitle: true,
         title: const Text(''),
         bottom: PreferredSize(
-          preferredSize: Size.fromHeight(60),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: TextField(
-              onChanged: (value) {
-                setState(() {
-                  _searchQuery = value.toLowerCase();
-                });
-              },
-              decoration: InputDecoration(
-                hintText: 'Search...',
-                prefixIcon: Icon(Icons.search),
-                filled: true,
-                fillColor: Colors.white,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(25.0),
-                  borderSide: BorderSide.none,
+          preferredSize: Size.fromHeight(120),
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: TextField(
+                  onChanged: (value) {
+                    setState(() {
+                      _searchQuery = value.toLowerCase();
+                    });
+                  },
+                  decoration: InputDecoration(
+                    hintText: 'Search...',
+                    prefixIcon: Icon(Icons.search),
+                    filled: true,
+                    fillColor: Colors.white,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(25.0),
+                      borderSide: BorderSide.none,
+                    ),
+                  ),
                 ),
               ),
-            ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: Row(
+                  children: [
+                    Text(
+                      'Sort\n by:',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    SizedBox(width:20),
+                    DropdownButton<String>(
+                      value: _sortOption,
+                      items: [
+                        DropdownMenuItem(value: 'Name', child: Text('Name')),
+                        DropdownMenuItem(value: 'Ending First', child: Text('Ending First')),
+                        DropdownMenuItem(value: 'First to Begin', child: Text('First to Begin')),
+                      ],
+                      onChanged: _onSortChanged,
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -179,104 +263,31 @@ class _studentHomePageState extends State<studentHomePage> with SingleTickerProv
               Tab(text: "Students"),
               Tab(text: "Universities"),
             ],
+            onTap: (index) => setState(() => _sortData()), // Re-sort when changing tabs
           ),
           Expanded(
             child: TabBarView(
               controller: _tabController,
               children: [
-                //THERE MUST BE AS MUCH _buildBlockListView AS TILES
-                _buildInternshipList(_internships),
-                _buildStudentList(_students),
-                _buildUniversityList(_universities),
+                buildInternshipList(
+                  internships: _internships,
+                  searchQuery: _searchQuery,
+                  scrollController: _scrollController,
+                  context: context,
+                ),
+                buildStudentList(
+                  students: _students,
+                  searchQuery: _searchQuery,
+                ),
+                buildUniversityList(
+                  universities: _universities,
+                  searchQuery: _searchQuery,
+                ),
               ],
             ),
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildInternshipList(List<Internship> internships) {
-    final filteredInternships = internships.where((internship) {
-      final title = internship.title.toLowerCase();
-      final description = internship.description.toLowerCase();
-      return title.contains(_searchQuery) || description.contains(_searchQuery);
-    }).toList();
-
-    if (filteredInternships.isEmpty) {
-      return const Center(child: Text('No results found.'));
-    }
-
-    return ListView.builder(
-      controller: _scrollController,
-      itemCount: filteredInternships.length,
-      padding: const EdgeInsets.all(16.0),
-      itemBuilder: (context, index) {
-        final internship = filteredInternships[index];
-        return GestureDetector(
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => InternshipDetailPage(
-                  internship: internship,
-                  studentId: widget.student.uid,
-                ),
-              ),
-            );
-          },
-          child: CustomTile(
-            title: internship.title,
-            params: [
-              internship.description,
-              "",
-              "",
-              'Start: ${formatDate(internship.startingDate)}',
-              'End: ${formatDate(internship.endingDate)}',
-            ],
-            image: 'images/default_icon.png',
-            footer: 'Internship',
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildStudentList(List<Student> students) {
-    final filteredStudents = students.where((student) {
-      final name = student.name.toLowerCase();
-      final email = student.email.toLowerCase();
-      return name.contains(_searchQuery) || email.contains(_searchQuery);
-    }).toList();
-
-    return ListView.builder(
-      itemCount: filteredStudents.length,
-      itemBuilder: (context, index) {
-        final student = filteredStudents[index];
-        return ListTile(
-          title: Text(student.name),
-          subtitle: Text(student.email),
-        );
-      },
-    );
-  }
-
-  Widget _buildUniversityList(List<University> universities) {
-    final filteredUniversities = universities.where((university) {
-      final name = university.name.toLowerCase();
-      final location = university.location.toLowerCase();
-      return name.contains(_searchQuery) || location.contains(_searchQuery);
-    }).toList();
-
-    return ListView.builder(
-      itemCount: filteredUniversities.length,
-      itemBuilder: (context, index) {
-        final university = filteredUniversities[index];
-        return ListTile(
-          title: Text(university.name),
-          subtitle: Text(university.location),
-        );
-      },
     );
   }
 }

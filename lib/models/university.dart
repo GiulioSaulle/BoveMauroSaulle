@@ -6,9 +6,9 @@ class University {
   late String name;
   late String email;
   late String webpage;
-  late String location; // GeoPoint type => latitude and longitude
+  late String location; // Location as a string
+  late List<String> students; // List of student IDs
 
-  final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   University({
@@ -17,17 +17,19 @@ class University {
     required this.email,
     required this.webpage,
     required this.location,
+    required this.students,
   });
 
-  //creates a University object from a Firestore document snapshot
+  // Create a University object from Firestore document
   factory University.fromDocument(DocumentSnapshot<Map<String, dynamic>> doc) {
     Map<String, dynamic> data = doc.data()!;
     return University(
-      uid: doc.id, // Use the document ID as UID
+      uid: doc.id,
       name: data['name'] ?? 'Unknown',
       email: data['email'] ?? 'Unknown',
       webpage: data['webpage'] ?? 'Unknown',
-      location: data['location'] ?? GeoPoint(0, 0),
+      location: data['location'] ?? 'Unknown',
+      students: List<String>.from(data['students'] ?? []),
     );
   }
 
@@ -50,22 +52,14 @@ class University {
       }
 
       // Parse the Firestore data to create a University object
-      Map<String, dynamic> data = snapshot.data()!;
-      return University(
-        uid: uid,
-        name: data['name'] ?? 'Unknown',
-        email: data['email'] ?? 'Unknown',
-        webpage: data['webpage'] ?? 'Unknown',
-        location: data['location'] ?? 'Unknown',
-      );
+      return University.fromDocument(snapshot);
     } catch (e) {
       throw Exception("Error fetching university data: $e");
     }
   }
 
   // Update Firestore with local data
-  // WARNING: this is field specific!
-  // Example of usage: await university.updateFirestore({'webpage': 'newwebpage.com'});
+  // Example usage: await university.updateFirestore({'webpage': 'newwebpage.com'});
   Future<void> updateFirestore(Map<String, dynamic> updatedData) async {
     try {
       await _firestore.collection('university').doc(uid).update(updatedData);
@@ -83,6 +77,9 @@ class University {
       if (updatedData.containsKey('location')) {
         location = updatedData['location'];
       }
+      if (updatedData.containsKey('students')) {
+        students = List<String>.from(updatedData['students']);
+      }
     } catch (e) {
       throw Exception("Error updating university data: $e");
     }
@@ -93,7 +90,8 @@ class University {
     name = '';
     email = '';
     webpage = '';
-    location = ''; // Reset location to default
+    location = '';
+    students = [];
     print("University data cleared");
   }
 }
