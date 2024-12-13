@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../models/internship.dart';
+import '../../services/notification.dart';
 
 class InternshipDetailPage extends StatefulWidget {
   final Internship internship; // Accept the Internship object
@@ -15,6 +16,7 @@ class InternshipDetailPage extends StatefulWidget {
 
 class _InternshipDetailPageState extends State<InternshipDetailPage> {
   bool _isApplied = false;
+  final NotificationService _notificationService = NotificationService();
 
   @override
   void initState() {
@@ -44,9 +46,11 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
 
   Future<void> _apply() async {
     try {
-      await FirebaseFirestore.instance.collection('internships').doc(widget.internship.id).update({
-        'applications': FieldValue.arrayUnion([widget.studentId]),
-      });
+      await _notificationService.notifyApplication(
+        internshipId: widget.internship.id,
+        studentId: widget.studentId,
+        internshipTitle: widget.internship.title,
+      );
 
       setState(() {
         _isApplied = true;
@@ -62,9 +66,11 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
 
   Future<void> _retire() async {
     try {
-      await FirebaseFirestore.instance.collection('internships').doc(widget.internship.id).update({
-        'applications': FieldValue.arrayRemove([widget.studentId]),
-      });
+      await _notificationService.notifyWithdrawal(
+        internshipId: widget.internship.id,
+        studentId: widget.studentId,
+        internshipTitle: widget.internship.title,
+      );
 
       setState(() {
         _isApplied = false;
@@ -77,6 +83,7 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
       print("Error retiring: $e");
     }
   }
+
 
   String _formatDate(DateTime date) {
     return DateFormat('dd/MM/yyyy \at HH:mm').format(date);

@@ -1,17 +1,20 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../decorators/drawers/student_drawer_mapper.dart';
+import '../../models/student.dart';
 import '../student_cv.dart';
 
 class StudentInfo extends StatefulWidget {
-  const StudentInfo({Key? key}) : super(key: key);
+  final Student student;
+
+  const StudentInfo({Key? key, required this.student}) : super(key: key);
 
   @override
   State<StudentInfo> createState() => _StudentInfoState();
 }
 
 class _StudentInfoState extends State<StudentInfo> {
-  final FirebaseAuth _auth = FirebaseAuth.instance;
   final _formKey = GlobalKey<FormState>();
 
   late TextEditingController _nameController;
@@ -20,56 +23,24 @@ class _StudentInfoState extends State<StudentInfo> {
   late TextEditingController _enrollmentYearController;
   late TextEditingController _linkToWebpageController;
 
-  bool _isLoading = false;
-
   @override
   void initState() {
     super.initState();
     _initializeStudentData();
   }
 
-  Future<void> _initializeStudentData() async {
-    User? user = _auth.currentUser;
-    if (user == null) return;
-
-    setState(() {
-      _isLoading = true;
-    });
-
-    try {
-      DocumentSnapshot<Map<String, dynamic>> snapshot =
-      await FirebaseFirestore.instance.collection('student').doc(user.uid).get();
-
-      if (snapshot.exists) {
-        Map<String, dynamic> data = snapshot.data()!;
-        _nameController = TextEditingController(text: data['name'] ?? '');
-        _surnameController = TextEditingController(text: data['surname'] ?? '');
-        _emailController = TextEditingController(text: data['email'] ?? '');
-        _enrollmentYearController =
-            TextEditingController(text: data['enrollmentYear']?.toString() ?? '');
-        _linkToWebpageController =
-            TextEditingController(text: data['linkToWebpage'] ?? '');
-      }
-    } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error loading student data: $e')),
-      );
-    } finally {
-      setState(() {
-        _isLoading = false;
-      });
-    }
+  void _initializeStudentData() {
+    _nameController = TextEditingController(text: widget.student.name);
+    _surnameController = TextEditingController(text: widget.student.surname);
+    _emailController = TextEditingController(text: widget.student.email);
+    _enrollmentYearController =
+        TextEditingController(text: widget.student.enrollmentYear ?? '');
+    _linkToWebpageController =
+        TextEditingController(text: widget.student.webpage ?? '');
   }
 
   Future<void> _updateStudentInfo() async {
     if (_formKey.currentState!.validate()) {
-      setState(() {
-        _isLoading = true;
-      });
-
-      User? user = _auth.currentUser;
-      if (user == null) return;
-
       Map<String, dynamic> updatedData = {
         'name': _nameController.text.trim(),
         'surname': _surnameController.text.trim(),
@@ -78,7 +49,10 @@ class _StudentInfoState extends State<StudentInfo> {
       };
 
       try {
-        await FirebaseFirestore.instance.collection('student').doc(user.uid).update(updatedData);
+        await FirebaseFirestore.instance
+            .collection('student')
+            .doc(widget.student.uid)
+            .update(updatedData);
 
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Student data updated successfully')),
@@ -87,10 +61,6 @@ class _StudentInfoState extends State<StudentInfo> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Error updating student data: $e')),
         );
-      } finally {
-        setState(() {
-          _isLoading = false;
-        });
       }
     }
   }
@@ -101,9 +71,8 @@ class _StudentInfoState extends State<StudentInfo> {
       appBar: AppBar(
         title: Text("Student Info"),
       ),
-      body: _isLoading
-          ? Center(child: CircularProgressIndicator())
-          : Padding(
+      drawer: customDrawer(context, widget.student),
+      body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Form(
           key: _formKey,
@@ -162,19 +131,9 @@ class _StudentInfoState extends State<StudentInfo> {
               TextFormField(
                 controller: _enrollmentYearController,
                 decoration: InputDecoration(hintText: 'Enter enrollment year'),
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Enrollment year cannot be empty';
-                  }
-                  if (!RegExp(r'^\d{4}$').hasMatch(value)) {
-                    return 'Enter a valid year (e.g., 2023)';
-                  }
-                  return null;
-                },
               ),
               SizedBox(height: 16),
 
-              // Link to Webpage
               Text(
                 'Link to Webpage:',
                 style: TextStyle(fontWeight: FontWeight.bold),
@@ -182,12 +141,6 @@ class _StudentInfoState extends State<StudentInfo> {
               TextFormField(
                 controller: _linkToWebpageController,
                 decoration: InputDecoration(hintText: 'Enter link to webpage'),
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Link to webpage cannot be empty';
-                  }
-                  return null;
-                },
               ),
               SizedBox(height: 32),
 
@@ -200,10 +153,13 @@ class _StudentInfoState extends State<StudentInfo> {
 
               // Navigate to Modify CV Page
               ElevatedButton(
-                onPressed: (){ Navigator.push(context,
-                  MaterialPageRoute(builder: (context) => StudentCVPage()), //Redirect to StudentCVPage
-                    );
-                  },
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) => StudentCVPage(student: widget.student)), //Redirect to StudentCVPage
+                  );
+                },
                 child: Text('Modify CV'),
               ),
             ],

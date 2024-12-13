@@ -3,9 +3,11 @@ import '../../models/internship.dart';
 import '../../models/student.dart';
 import '../../models/university.dart';
 import '../../decorators/tiles.dart';
+import '../screens/internship/internship_detail_student.dart';
 import '../screens/internship/internship_monitor_uni.dart';
+import '../screens/internship/internship_status_company.dart';
 
-Widget buildInternshipList({required List<Internship> internships, required String searchQuery, required ScrollController scrollController, required BuildContext context}) {
+Widget buildInternshipList({required List<Internship> internships, required String searchQuery, required ScrollController scrollController, required BuildContext context, required String source,  required String studentId}) {
   final filteredInternships = internships.where((internship) {
     final title = internship.title.toLowerCase();
     final description = internship.description.toLowerCase();
@@ -16,6 +18,10 @@ Widget buildInternshipList({required List<Internship> internships, required Stri
     return const Center(child: Text('No results found.'));
   }
 
+
+  print("eccolo1");
+  print(studentId);
+
   return ListView.builder(
     controller: scrollController,
     itemCount: filteredInternships.length,
@@ -25,14 +31,33 @@ Widget buildInternshipList({required List<Internship> internships, required Stri
       return InternshipTile(
         internship: internship,
         onTap: () {
-          Navigator.push(
+          if(source == "student_homepage"){
+            Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (context) => universityInternshipMonitor(
-                internship: internship,
+              builder: (context) => InternshipDetailPage(
+                internship: internship, studentId: studentId,
               ),
             ),
-          );
+          );}
+          else if(source == "university_homepage"){
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => universityInternshipMonitor(
+                  internship: internship,
+                ),
+              ),
+            );}
+          else {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => CompanyInternshipStatus(
+                  internship: internship,
+                ),
+              ),
+            );}
         },
       );
     },

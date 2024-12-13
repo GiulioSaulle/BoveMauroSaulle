@@ -300,6 +300,8 @@ class _CompanyHomePageState extends State<CompanyHomePage> with SingleTickerProv
                   searchQuery: _searchQuery,
                   scrollController: _scrollController,
                   context: context,
+                  source: "company_homepage",
+                  studentId: "none",
                 ),
                 buildStudentList(
                   students: _students,

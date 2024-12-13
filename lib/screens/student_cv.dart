@@ -4,9 +4,13 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
+import '../../decorators/drawers/student_drawer_mapper.dart';
+import '../../models/student.dart';
 
 class StudentCVPage extends StatefulWidget {
-  const StudentCVPage({Key? key}) : super(key: key);
+  final Student student;
+
+  const StudentCVPage({Key? key, required this.student}) : super(key: key);
 
   @override
   State<StudentCVPage> createState() => _StudentCVPageState();
@@ -28,45 +32,19 @@ class _StudentCVPageState extends State<StudentCVPage> {
   @override
   void initState() {
     super.initState();
-    _fetchCVData();
+    _initializeCVData();
   }
 
-  Future<void> _fetchCVData() async {
-    User? user = _auth.currentUser;
-    if (user == null) return;
-
+  void _initializeCVData() {
     setState(() {
-      _isLoading = true;
+      _experiences = List<String>.from(widget.student.cv['experience'] ?? []);
+      _skills = List<String>.from(widget.student.cv['skills'] ?? []);
+      _attitudes = List<String>.from(widget.student.cv['attitudes'] ?? []);
     });
-
-    try {
-      DocumentSnapshot<Map<String, dynamic>> snapshot =
-      await FirebaseFirestore.instance.collection('student').doc(user.uid).get();
-
-      if (snapshot.exists) {
-        Map<String, dynamic> data = snapshot.data()?['cv'] ?? {};
-        setState(() {
-          _experiences = List<String>.from(data['experience'] ?? []);
-          _skills = List<String>.from(data['skills'] ?? []);
-          _attitudes = List<String>.from(data['attitudes'] ?? []);
-        });
-      }
-    } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error fetching CV data: $e')),
-      );
-    } finally {
-      setState(() {
-        _isLoading = false;
-      });
-    }
   }
 
   Future<void> _updateCVData() async {
     if (_formKey.currentState!.validate()) {
-      User? user = _auth.currentUser;
-      if (user == null) return;
-
       setState(() {
         _isLoading = true;
       });
@@ -80,7 +58,7 @@ class _StudentCVPageState extends State<StudentCVPage> {
       try {
         await FirebaseFirestore.instance
             .collection('student')
-            .doc(user.uid)
+            .doc(widget.student.uid)
             .update({'cv': updatedCV});
 
         ScaffoldMessenger.of(context).showSnackBar(
@@ -111,9 +89,8 @@ class _StudentCVPageState extends State<StudentCVPage> {
 
       if (result != null) {
         String? path = result.files.single.path;
-        User? user = _auth.currentUser;
 
-        if (user == null || path == null) return;
+        if (path == null) return;
 
         File file = File(path);
         List<int> fileBytes = await file.readAsBytes();
@@ -121,7 +98,7 @@ class _StudentCVPageState extends State<StudentCVPage> {
 
         await FirebaseFirestore.instance
             .collection('student')
-            .doc(user.uid)
+            .doc(widget.student.uid)
             .update({'cv.curriculum': base64File});
 
         setState(() {
@@ -149,6 +126,7 @@ class _StudentCVPageState extends State<StudentCVPage> {
       appBar: AppBar(
         title: Text("Modify CV"),
       ),
+      drawer: customDrawer(context, widget.student),
       body: _isLoading
           ? Center(child: CircularProgressIndicator())
           : Padding(

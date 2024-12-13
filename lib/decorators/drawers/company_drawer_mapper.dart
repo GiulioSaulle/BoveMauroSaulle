@@ -4,12 +4,15 @@ import '../../screens/internship/internship_creation.dart';
 import '../../screens/authentication/signin.dart';
 import '../../screens/home/company_homepage.dart';
 import '../../screens/info/company_info.dart';
+import '../../screens/messages/company_notification.dart';
 import '../../models/company.dart';
 
 Widget getPageByIndex(int index, Company company) {
   switch (index) {
     case 0:
       return CompanyHomePage(company: company);
+    case 1:
+      return CompanyNotificationPage(); // Added Notifications Page
     default:
       return const SignIn();
   }
@@ -47,6 +50,11 @@ Widget customDrawer(BuildContext context, Company company) {
           leading: const Icon(Icons.home),
           title: const Text('Home'),
           onTap: () => _onDrawerItemTapped(0, context, company),
+        ),
+        ListTile(
+          leading: const Icon(Icons.notifications), // Notification Icon
+          title: const Text('Notifications'),
+          onTap: () => _onDrawerItemTapped(1, context, company), // Navigate to Notifications Page
         ),
         ListTile(
           leading: const Icon(Icons.info),

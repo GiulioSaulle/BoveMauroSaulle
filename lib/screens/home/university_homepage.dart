@@ -31,7 +31,7 @@ class _UniversityHomePageState extends State<UniversityHomePage>
   List<Internship> _internships = [];
   List<Student> _students = [];
   List<University> _universities = [];
-  final int _pageSize = 2;
+  final int _pageSize = 10;
   DocumentSnapshot? _lastInternshipDoc;
   DocumentSnapshot? _lastStudentDoc;
   DocumentSnapshot? _lastUniversityDoc;
@@ -42,7 +42,9 @@ class _UniversityHomePageState extends State<UniversityHomePage>
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
     _tabController.addListener(() {
-      setState(() {}); // Trigger a rebuild when the tab changes
+      //TODO adjust so that when returning to the other page the value of ismine is set to false
+      setState(() {
+      });
     });
     _scrollController = ScrollController();
     _scrollController.addListener(() => onScroll(
@@ -236,6 +238,8 @@ class _UniversityHomePageState extends State<UniversityHomePage>
                   searchQuery: _searchQuery,
                   scrollController: _scrollController,
                   context: context,
+                  source: "university_homepage",
+                  studentId: "none"
                 ),
                 buildStudentList(
                   students: _students,
