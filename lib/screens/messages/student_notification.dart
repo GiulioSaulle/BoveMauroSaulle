@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:intl/intl.dart';
 import '../../decorators/drawers/student_drawer_mapper.dart';
 import '../../models/student.dart';
 
@@ -28,7 +29,7 @@ class _StudentNotificationPageState extends State<StudentNotificationPage> {
         stream: FirebaseFirestore.instance
             .collection('messages')
             .doc(user?.uid)
-            .collection('studentMessages')
+            .collection('application')
             .orderBy('title', descending: true)
             .snapshots(),
         builder: (context, snapshot) {
@@ -52,6 +53,12 @@ class _StudentNotificationPageState extends State<StudentNotificationPage> {
             itemBuilder: (context, index) {
               final message = messages[index].data() as Map<String, dynamic>;
               final isRead = message['isRead'] ?? false;
+              final timestamp = message['timestamp'] != null
+                  ? (message['timestamp'] as Timestamp).toDate()
+                  : null;
+              final formattedDate = timestamp != null
+                  ? DateFormat('dd/MM/yyyy HH:mm').format(timestamp)
+                  : 'Unknown Date';
 
               return ListTile(
                 title: Text(
@@ -61,19 +68,29 @@ class _StudentNotificationPageState extends State<StudentNotificationPage> {
                     color: isRead ? Colors.grey : Colors.black,
                   ),
                 ),
-                subtitle: Text(
-                  message['message'] ?? '',
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                subtitle: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      message['message'] ?? '',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    SizedBox(height: 4),
+                    Text(
+                      'Date: $formattedDate',
+                      style: TextStyle(fontSize: 12, color: Colors.grey),
+                    ),
+                  ],
                 ),
                 trailing: Text(
-                  message['sender'] ?? '',
-                  style: TextStyle(fontSize: 12, color: Colors.grey),
-                ),
-                onTap: () {
-                  _markAsRead(messages[index].id);
-                  _showMessageDetails(context, message);
-                },
+                    'from:\n' + message['sender'] ?? '',
+                style: TextStyle(fontSize: 12, color: Colors.grey),
+              ),
+              onTap: () {
+              _markAsRead(messages[index].id);
+              _showMessageDetails(context, message);
+              },
               );
             },
           );
@@ -86,7 +103,7 @@ class _StudentNotificationPageState extends State<StudentNotificationPage> {
     await FirebaseFirestore.instance
         .collection('messages')
         .doc(user?.uid)
-        .collection('userMessages')
+        .collection('application')
         .doc(messageId)
         .update({'isRead': true});
   }

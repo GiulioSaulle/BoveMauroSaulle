@@ -18,10 +18,6 @@ Widget buildInternshipList({required List<Internship> internships, required Stri
     return const Center(child: Text('No results found.'));
   }
 
-
-  print("eccolo1");
-  print(studentId);
-
   return ListView.builder(
     controller: scrollController,
     itemCount: filteredInternships.length,

@@ -35,9 +35,11 @@ Widget customDrawer(BuildContext context, Student student) {
     child: StreamBuilder<QuerySnapshot>(
       stream: FirebaseFirestore.instance
           .collection('messages')
-          .where(FieldPath.documentId, isEqualTo: student.uid)
+          .doc(student.uid)
+          .collection('application')
           .where('isRead', isEqualTo: false)
           .snapshots(),
+
       builder: (context, snapshot) {
         bool hasUnreadMessages = snapshot.hasData && snapshot.data!.docs.isNotEmpty;
 

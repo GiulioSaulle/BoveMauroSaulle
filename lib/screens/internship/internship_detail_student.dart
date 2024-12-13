@@ -5,7 +5,7 @@ import '../../models/internship.dart';
 import '../../services/notification.dart';
 
 class InternshipDetailPage extends StatefulWidget {
-  final Internship internship; // Accept the Internship object
+  final Internship internship;
   final String studentId;
 
   InternshipDetailPage({required this.internship, required this.studentId});
@@ -52,6 +52,11 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
         internshipTitle: widget.internship.title,
       );
 
+      // Update the internship with the application
+      await FirebaseFirestore.instance.collection('internships').doc(widget.internship.id).update({
+        'applications': FieldValue.arrayUnion([widget.studentId]),
+      });
+
       setState(() {
         _isApplied = true;
       });
@@ -71,6 +76,11 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
         studentId: widget.studentId,
         internshipTitle: widget.internship.title,
       );
+
+      // Update the internship by removing the application
+      await FirebaseFirestore.instance.collection('internships').doc(widget.internship.id).update({
+        'applications': FieldValue.arrayRemove([widget.studentId]),
+      });
 
       setState(() {
         _isApplied = false;

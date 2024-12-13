@@ -3,55 +3,58 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 class NotificationService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
-  /// Sends a notification to a specific user or group
-  Future<void> sendNotification({
-    required String recipientId,
-    required String recipientType, // e.g., 'company', 'student', 'university'
-    required String title,
-    required String message,
-    Map<String, dynamic>? additionalData, // Optional extra data
-  }) async {
-    try {
-      // Save the notification to the recipient's notifications collection
-      await _firestore
-          .collection(recipientType)
-          .doc(recipientId)
-          .collection('notifications')
-          .add({
-        'title': title,
-        'message': message,
-        'timestamp': FieldValue.serverTimestamp(),
-        ...?additionalData, // Spread additional data if provided
-      });
-    } catch (e) {
-      print('Error sending notification: $e');
-    }
-  }
-
-  /// Sends a notification when a student applies for an internship
+  //sends a notification when a student applies for an internship
   Future<void> notifyApplication({
     required String internshipId,
     required String studentId,
     required String internshipTitle,
   }) async {
     try {
-      // Update the internship with the application
-      await _firestore.collection('internships').doc(internshipId).update({
-        'applications': FieldValue.arrayUnion([studentId]),
-      });
+      // Retrieve student info
+      DocumentSnapshot studentSnapshot = await FirebaseFirestore.instance
+          .collection('student')
+          .doc(studentId)
+          .get();
 
-      // Send a notification to the student
+      // Retrieve company info
+      QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+          .collection('company')
+          .where('internshipIds', arrayContains: internshipId)
+          .get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        String companyId = querySnapshot.docs.first.id;
+        String companyName = querySnapshot.docs.first['name'] ?? 'Unknown Company';
+        String studentName = studentSnapshot.exists
+            ? '${studentSnapshot['name']} ${studentSnapshot['surname']}'
+            : 'Unknown Student';
+
+        //send notification to student
       await _firestore
           .collection('messages')
           .doc(studentId)
-          .collection('studentMessages')
+          .collection('application')
           .add({
         'title': 'Application Submitted',
         'message': 'You have successfully applied for the internship: $internshipTitle',
-        'sender': 'System',
+        'sender': companyName,
         'isRead': false,
         'timestamp': FieldValue.serverTimestamp(),
       });
+
+        // Send notification to company
+        await FirebaseFirestore.instance
+            .collection('messages')
+            .doc(companyId)
+            .collection('companyMessages')
+            .add({
+          'title': 'New Application Received',
+          'message': 'A student has applied for the internship: $internshipTitle',
+          'sender': studentName,
+          'isRead': false,
+          'timestamp': FieldValue.serverTimestamp(),
+        });
+      }
     } catch (e) {
       print('Error notifying application: $e');
     }
@@ -64,23 +67,51 @@ class NotificationService {
     required String internshipTitle,
   }) async {
     try {
-      // Update the internship by removing the application
-      await _firestore.collection('internships').doc(internshipId).update({
-        'applications': FieldValue.arrayRemove([studentId]),
-      });
+      // Retrieve student info
+      DocumentSnapshot studentSnapshot = await FirebaseFirestore.instance
+          .collection('student')
+          .doc(studentId)
+          .get();
 
-      // Send a notification to the student
+      // Retrieve company info
+      QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+          .collection('company')
+          .where('internshipIds', arrayContains: internshipId)
+          .get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        String companyId = querySnapshot.docs.first.id;
+        String companyName = querySnapshot.docs.first['name'] ?? 'Unknown Company';
+        String studentName = studentSnapshot.exists
+            ? '${studentSnapshot['name']} ${studentSnapshot['surname']}'
+            : 'Unknown Student';
+
+        // Send a notification to the student
       await _firestore
           .collection('messages')
           .doc(studentId)
-          .collection('studentMessages')
+          .collection('application')
           .add({
         'title': 'Application Withdrawn',
         'message': 'You have successfully withdrawn your application for the internship: $internshipTitle',
-        'sender': 'System',
+        'sender': companyName,
         'isRead': false,
         'timestamp': FieldValue.serverTimestamp(),
       });
+
+        // Send notification to company
+        await FirebaseFirestore.instance
+            .collection('messages')
+            .doc(companyId)
+            .collection('companyMessages')
+            .add({
+          'title': 'Application Withdrawn',
+          'message': 'A student has retired from the internship: $internshipTitle',
+          'sender': studentName,
+          'isRead': false,
+          'timestamp': FieldValue.serverTimestamp(),
+        });
+      }
     } catch (e) {
       print('Error notifying withdrawal: $e');
     }

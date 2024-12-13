@@ -1,8 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:intl/intl.dart';
+import '../../decorators/drawers/company_drawer_mapper.dart';
+import '../../models/company.dart';
 
 class CompanyNotificationPage extends StatefulWidget {
+  final Company company;
+
+  const CompanyNotificationPage({Key? key, required this.company}) : super(key: key);
+
   @override
   _CompanyNotificationPageState createState() => _CompanyNotificationPageState();
 }
@@ -17,11 +24,12 @@ class _CompanyNotificationPageState extends State<CompanyNotificationPage> {
         title: Text('Company Notifications'),
         centerTitle: true,
       ),
+      drawer: customDrawer(context, widget.company),
       body: StreamBuilder<QuerySnapshot>(
         stream: FirebaseFirestore.instance
-            .collection('companyMessages')
+            .collection('messages')
             .doc(user?.uid)
-            .collection('notifications') // Assuming sub-collection structure
+            .collection('application')
             .orderBy('title', descending: true)
             .snapshots(),
         builder: (context, snapshot) {
@@ -32,40 +40,56 @@ class _CompanyNotificationPageState extends State<CompanyNotificationPage> {
           if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
             return Center(
               child: Text(
-                'You have no notifications',
+                'You have no messages',
                 style: TextStyle(fontSize: 18, color: Colors.grey),
               ),
             );
           }
 
-          final notifications = snapshot.data!.docs;
+          final messages = snapshot.data!.docs;
 
           return ListView.builder(
-            itemCount: notifications.length,
+            itemCount: messages.length,
             itemBuilder: (context, index) {
-              final notification = notifications[index].data() as Map<String, dynamic>;
-              final isRead = notification['isRead'] ?? false;
+              final message = messages[index].data() as Map<String, dynamic>;
+              final isRead = message['isRead'] ?? false;
+              final timestamp = message['timestamp'] != null
+                  ? (message['timestamp'] as Timestamp).toDate()
+                  : null;
+              final formattedDate = timestamp != null
+                  ? DateFormat('dd/MM/yyyy HH:mm').format(timestamp)
+                  : 'Unknown Date';
 
               return ListTile(
                 title: Text(
-                  notification['title'] ?? '',
+                  message['title'] ?? '',
                   style: TextStyle(
                     fontWeight: isRead ? FontWeight.normal : FontWeight.bold,
                     color: isRead ? Colors.grey : Colors.black,
                   ),
                 ),
-                subtitle: Text(
-                  notification['message'] ?? '',
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                subtitle: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      message['message'] ?? '',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    SizedBox(height: 4),
+                    Text(
+                      'Date: $formattedDate',
+                      style: TextStyle(fontSize: 12, color: Colors.grey),
+                    ),
+                  ],
                 ),
                 trailing: Text(
-                  notification['sender'] ?? '',
+                  'from:\n' + message['sender'] ?? '',
                   style: TextStyle(fontSize: 12, color: Colors.grey),
                 ),
                 onTap: () {
-                  _markAsRead(notifications[index].id);
-                  _showNotificationDetails(context, notification);
+                  _markAsRead(messages[index].id);
+                  _showMessageDetails(context, message);
                 },
               );
             },
@@ -75,21 +99,21 @@ class _CompanyNotificationPageState extends State<CompanyNotificationPage> {
     );
   }
 
-  void _markAsRead(String notificationId) async {
+  void _markAsRead(String messageId) async {
     await FirebaseFirestore.instance
-        .collection('companyMessages')
+        .collection('messages')
         .doc(user?.uid)
-        .collection('notifications')
-        .doc(notificationId)
+        .collection('application')
+        .doc(messageId)
         .update({'isRead': true});
   }
 
-  void _showNotificationDetails(BuildContext context, Map<String, dynamic> notification) {
+  void _showMessageDetails(BuildContext context, Map<String, dynamic> message) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(notification['title'] ?? ''),
-        content: Text(notification['message'] ?? ''),
+        title: Text(message['title'] ?? ''),
+        content: Text(message['message'] ?? ''),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
