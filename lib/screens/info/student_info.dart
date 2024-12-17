@@ -22,6 +22,9 @@ class _StudentInfoState extends State<StudentInfo> {
   late TextEditingController _emailController;
   late TextEditingController _enrollmentYearController;
   late TextEditingController _linkToWebpageController;
+  late TextEditingController _universityController;
+  late TextEditingController _phoneController;
+  late TextEditingController _bioController;
 
   @override
   void initState() {
@@ -37,6 +40,12 @@ class _StudentInfoState extends State<StudentInfo> {
         TextEditingController(text: widget.student.enrollmentYear ?? '');
     _linkToWebpageController =
         TextEditingController(text: widget.student.webpage ?? '');
+    _universityController =
+        TextEditingController(text: widget.student.university ?? '');
+    _phoneController =
+        TextEditingController(text: widget.student.phone ?? '');
+    _bioController =
+        TextEditingController(text: widget.student.bio ?? '');
   }
 
   Future<void> _updateStudentInfo() async {
@@ -143,6 +152,39 @@ class _StudentInfoState extends State<StudentInfo> {
                 decoration: InputDecoration(hintText: 'Enter link to webpage'),
               ),
               SizedBox(height: 32),
+
+              Text(
+                'University:',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              TextFormField(
+                controller: _universityController,
+                decoration: InputDecoration(hintText: 'Enter university name'),
+              ),
+              SizedBox(height: 16),
+
+              Text(
+                'Phone:',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              TextFormField(
+                controller: _phoneController,
+                decoration: InputDecoration(hintText: 'Enter phone number'),
+                keyboardType: TextInputType.phone,
+              ),
+              SizedBox(height: 16),
+
+              Text(
+                'Bio:',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              TextFormField(
+                controller: _bioController,
+                decoration: InputDecoration(hintText: 'Enter bio'),
+                maxLines: 3,
+              ),
+              SizedBox(height: 32),
+
 
               // Update Button
               ElevatedButton(

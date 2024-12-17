@@ -96,7 +96,7 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
 
 
   String _formatDate(DateTime date) {
-    return DateFormat('dd/MM/yyyy \at HH:mm').format(date);
+    return DateFormat('dd/MM/yyyy').format(date);
   }
 
   @override

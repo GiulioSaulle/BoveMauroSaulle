@@ -3,9 +3,9 @@ import '../../models/internship.dart';
 import '../../models/student.dart';
 import '../../models/university.dart';
 import '../../decorators/tiles.dart';
-import '../screens/internship/internship_detail_student.dart';
-import '../screens/internship/internship_monitor_uni.dart';
-import '../screens/internship/internship_status_company.dart';
+import '../screens/internship_student/internship_detail_student.dart';
+import '../screens/internship_student/internship_monitor_uni.dart';
+import '../screens/internship_student/internship_status_company.dart';
 
 Widget buildInternshipList({required List<Internship> internships, required String searchQuery, required ScrollController scrollController, required BuildContext context, required String source,  required String studentId}) {
   final filteredInternships = internships.where((internship) {

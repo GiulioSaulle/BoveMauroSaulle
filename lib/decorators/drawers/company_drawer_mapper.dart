@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import '../../screens/internship/internship_creation.dart';
+import '../../screens/internship_company/internship_creation.dart';
 import '../../screens/authentication/signin.dart';
 import '../../screens/home/company_homepage.dart';
 import '../../screens/info/company_info.dart';

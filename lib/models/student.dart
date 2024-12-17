@@ -10,6 +10,9 @@ class Student {
   late Map<String, dynamic> cv;
   late String enrollmentYear;
   late String webpage;
+  late String university;
+  late String phone;
+  late String bio;
 
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
@@ -22,6 +25,9 @@ class Student {
     required this.cv,
     required this.enrollmentYear,
     required this.webpage,
+    required this.university,
+    required this.phone,
+    required this.bio,
   });
 
   // Creates a Student object from a Firestore document snapshot
@@ -40,6 +46,9 @@ class Student {
       }, // Default values for CV
       enrollmentYear: data['enrollmentYear'] ?? '',
       webpage: data['linkToWebpage'] ?? '',
+      university: data['university'] ?? '',
+      phone: data['phone'] ?? '',
+      bio: data['bio'] ?? '',
     );
   }
 
@@ -75,6 +84,9 @@ class Student {
         },
         enrollmentYear: data['enrollmentYear'] ?? '',
         webpage: data['linkToWebpage'] ?? '',
+        university: data['university'] ?? '',
+        phone: data['phone'] ?? '',
+        bio: data['bio'] ?? '',
       );
     } catch (e) {
       throw Exception("Error fetching student data: $e");
@@ -103,6 +115,15 @@ class Student {
       }
       if (updatedData.containsKey('linkToWebpage')) {
         webpage = updatedData['linkToWebpage'];
+      }
+      if (updatedData.containsKey('university')) {
+        university = updatedData['university'];
+      }
+      if (updatedData.containsKey('phone')) {
+        phone = updatedData['phone'];
+      }
+      if (updatedData.containsKey('bio')) {
+        bio = updatedData['bio'];
       }
     } catch (e) {
       throw Exception("Error updating student data: $e");
@@ -156,6 +177,9 @@ class Student {
     email = '';
     enrollmentYear = '';
     webpage = '';
+    university = '';
+    phone = '';
+    bio = '';
     cv = {
       'experience': <String>{},
       'skills': <String>{},

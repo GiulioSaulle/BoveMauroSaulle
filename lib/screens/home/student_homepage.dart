@@ -9,6 +9,9 @@ import '../../models/student.dart';
 import '../../services//sorting_list.dart';
 import '../../services//fetch_logic.dart';
 
+//TODO IMPLEMENT THE INTERNSHIP SELECTION
+//YOU'LL NEED TO ADD A COLLECTION IN STUDENT WITH ALL ITS APPLICATIONS
+
 class studentHomePage extends StatefulWidget {
   final User? user;
   final Student student;
@@ -22,18 +25,11 @@ class studentHomePage extends StatefulWidget {
 class _studentHomePageState extends State<studentHomePage> with SingleTickerProviderStateMixin {
   late TabController _tabController;
   late ScrollController _scrollController;
-  bool _hasMoreData = true;
   String _searchQuery = '';
   String _sortOption = 'Name';
   List<Internship> _internships = [];
   List<Student> _students = [];
   List<University> _universities = [];
-  final int _pageSize = 10;
-  DocumentSnapshot? _lastInternshipDoc;
-  DocumentSnapshot? _lastStudentDoc;
-  DocumentSnapshot? _lastUniversityDoc;
-  bool _isFetchingMore = false;
-
   final FetchLogic _fetchLogic = FetchLogic();
 
   @override
@@ -41,14 +37,9 @@ class _studentHomePageState extends State<studentHomePage> with SingleTickerProv
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
     _scrollController = ScrollController();
-    _scrollController.addListener(() => onScroll(
-      scrollController: _scrollController,
-      isFetchingMore: _isFetchingMore,
-      hasMoreData: _hasMoreData,
-      fetchMoreData: _fetchMoreData,
-    ));
     _fetchData();
   }
+
 
   @override
   void dispose() {
@@ -63,30 +54,23 @@ class _studentHomePageState extends State<studentHomePage> with SingleTickerProv
     });
   }
 
-  Future<void> _fetchData() async {
-    await _fetchLogic.fetchData(
-      showMineOnly: false,
-      universityName: '',
-      pageSize: _pageSize,
-      setInternships: (data) => setState(() => _internships = data),
-      setStudents: (data) => setState(() => _students = data),
-      setUniversities: (data) => setState(() => _universities = data),
-    );
-  }
 
-  Future<void> _fetchMoreData() async {
-    await _fetchLogic.fetchMoreData(
-      tabIndex: _tabController.index,
-      showMineOnly: false,
-      universityName: '',
-      pageSize: _pageSize,
-      lastInternshipDoc: _lastInternshipDoc,
-      lastStudentDoc: _lastStudentDoc,
-      lastUniversityDoc: _lastUniversityDoc,
-      updateInternships: (data) => setState(() => _internships.addAll(data)),
-      updateStudents: (data) => setState(() => _students.addAll(data)),
-      updateUniversities: (data) => setState(() => _universities.addAll(data)),
-    );
+  Future<void> _fetchData() async {
+    setState(() {
+      _internships = []; //clear the internships list
+      _students = [];
+      _universities = [];
+    });
+
+    final fetchedInternships = await _fetchLogic.fetchInternships(showMineOnly: false, filterByField: '', filterValues: []);
+    final students = await _fetchLogic.fetchStudents(showMineOnly: false, universityName: '');
+    final universities = await _fetchLogic.fetchUniversities();
+
+    setState(() {
+      _internships = fetchedInternships;
+      _students = students;
+      _universities = universities;
+    });
   }
 
   @override

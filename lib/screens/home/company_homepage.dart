@@ -7,6 +7,7 @@ import '../../models/internship.dart';
 import '../../models/student.dart';
 import '../../models/university.dart';
 import '../../models/company.dart';
+import '../../services/sorting_list.dart';
 
 class CompanyHomePage extends StatefulWidget {
   final User? user;
@@ -20,28 +21,21 @@ class CompanyHomePage extends StatefulWidget {
 
 class _CompanyHomePageState extends State<CompanyHomePage> with SingleTickerProviderStateMixin {
   late TabController _tabController;
-  late ScrollController _scrollController;
-  bool _hasMoreData = true;
-  String _searchQuery = '';
+  late ScrollController _scrollController;String _searchQuery = '';
   String _sortOption = 'Name'; // Default sorting option
   bool _showMineOnly = true; // Show only current company's internships by default
   List<Internship> _internships = [];
   List<Student> _students = [];
   List<University> _universities = [];
-  final int _pageSize = 10;
-  DocumentSnapshot? _lastInternshipDoc;
-  DocumentSnapshot? _lastStudentDoc;
-  DocumentSnapshot? _lastUniversityDoc;
-  bool _isFetchingMore = false;
 
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
     _scrollController = ScrollController();
-    _scrollController.addListener(_onScroll);
     _fetchData();
   }
+
 
   @override
   void dispose() {
@@ -50,60 +44,18 @@ class _CompanyHomePageState extends State<CompanyHomePage> with SingleTickerProv
     super.dispose();
   }
 
-  void _onSortChanged(String? newValue) {
+  void _updateSortOption(String newValue) {
     setState(() {
-      _sortOption = newValue!;
-      _sortData();
+      _sortOption = newValue;
     });
   }
 
-  void _sortData() {
-    if (_tabController.index == 0) {
-      _internships.sort((a, b) {
-        switch (_sortOption) {
-          case 'Ending First':
-            return a.endingDate.compareTo(b.endingDate);
-          case 'First to Begin':
-            return a.startingDate.compareTo(b.startingDate);
-          default: // 'Name' defined at start
-            return a.title.toLowerCase().compareTo(b.title.toLowerCase());
-        }
-      });
-    } else if (_tabController.index == 1) {
-      _students.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
-    } else if (_tabController.index == 2) {
-      _universities.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
-    }
-  }
-
-  void _onScroll() {
-    if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent &&
-        !_isFetchingMore &&
-        _hasMoreData) {
-      _fetchMoreData();
-    }
-  }
-
-  Future<void> _fetchMoreData() async {
-    final moreInternships = await _fetchInternships(fetchMore: true);
-    if (moreInternships.isNotEmpty) {
-      setState(() {
-        _internships.addAll(moreInternships);
-      });
-    } else {
-      _hasMoreData = false;
-    }
-  }
 
   void _fetchData() async {
     setState(() {
       _internships = []; //clear the internships list
       _students = [];
       _universities = [];
-      _lastInternshipDoc = null;
-      _lastStudentDoc = null;
-      _lastUniversityDoc = null;
-      _hasMoreData = true; // Reset hasMoreData flag
     });
 
     final fetchedInternships = await _fetchInternships();
@@ -117,8 +69,7 @@ class _CompanyHomePageState extends State<CompanyHomePage> with SingleTickerProv
     });
   }
 
-  Future<List<Internship>> _fetchInternships({bool fetchMore = false}) async {
-    if (_isFetchingMore && fetchMore) return [];
+  Future<List<Internship>> _fetchInternships() async {
     try {
       Query<Map<String, dynamic>> query = FirebaseFirestore.instance.collection('internships');
 
@@ -130,18 +81,8 @@ class _CompanyHomePageState extends State<CompanyHomePage> with SingleTickerProv
         }
       }
 
-      query = query.orderBy('title').limit(_pageSize);
-
-      if (fetchMore && _lastInternshipDoc != null) {
-        query = query.startAfterDocument(_lastInternshipDoc!);
-      }
-
+      query = query.orderBy('title');
       QuerySnapshot<Map<String, dynamic>> snapshot = await query.get();
-
-      if (snapshot.docs.isNotEmpty) {
-        _lastInternshipDoc = snapshot.docs.last;
-      }
-
       return snapshot.docs.map((doc) => Internship.fromDocument(doc)).toList();
     } catch (e) {
       print('Error fetching internships: $e');
@@ -153,18 +94,9 @@ class _CompanyHomePageState extends State<CompanyHomePage> with SingleTickerProv
     try {
       Query<Map<String, dynamic>> query = FirebaseFirestore.instance
           .collection('student')
-          .orderBy('name')
-          .limit(_pageSize);
-
-      if (fetchMore && _lastStudentDoc != null) {
-        query = query.startAfterDocument(_lastStudentDoc!);
-      }
+          .orderBy('name');
 
       QuerySnapshot<Map<String, dynamic>> snapshot = await query.get();
-
-      if (snapshot.docs.isNotEmpty) {
-        _lastStudentDoc = snapshot.docs.last;
-      }
 
       return snapshot.docs.map((doc) => Student.fromDocument(doc)).toList();
     } catch (e) {
@@ -177,18 +109,9 @@ class _CompanyHomePageState extends State<CompanyHomePage> with SingleTickerProv
     try {
       Query<Map<String, dynamic>> query = FirebaseFirestore.instance
           .collection('university')
-          .orderBy('name')
-          .limit(_pageSize);
-
-      if (fetchMore && _lastUniversityDoc != null) {
-        query = query.startAfterDocument(_lastUniversityDoc!);
-      }
+          .orderBy('name');
 
       QuerySnapshot<Map<String, dynamic>> snapshot = await query.get();
-
-      if (snapshot.docs.isNotEmpty) {
-        _lastUniversityDoc = snapshot.docs.last;
-      }
 
       return snapshot.docs.map((doc) => University.fromDocument(doc)).toList();
     } catch (e) {
@@ -252,7 +175,13 @@ class _CompanyHomePageState extends State<CompanyHomePage> with SingleTickerProv
                                 DropdownMenuItem(value: 'Ending First', child: Text('Ending First')),
                                 DropdownMenuItem(value: 'First to Begin', child: Text('First to Begin')),
                               ],
-                              onChanged: _onSortChanged,
+                              onChanged: (newValue) => onSortChanged(newValue, () => sortData(
+                                tabIndex: _tabController.index,
+                                internships: _internships,
+                                students: _students,
+                                universities: _universities,
+                                sortOption: _sortOption,
+                              ), _updateSortOption),
                             ),
                           ),
                         ],

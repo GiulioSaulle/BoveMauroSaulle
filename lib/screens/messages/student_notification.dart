@@ -23,6 +23,14 @@ class _StudentNotificationPageState extends State<StudentNotificationPage> {
       appBar: AppBar(
         title: Text('Notifications'),
         centerTitle: true,
+        actions: [
+          IconButton(
+            icon: Icon(Icons.delete),
+            onPressed: _clearMessages,
+            tooltip: 'Clear Messages',
+          ),
+        ],
+
       ),
       drawer: customDrawer(context, widget.student),
       body: StreamBuilder<QuerySnapshot>(
@@ -121,6 +129,23 @@ class _StudentNotificationPageState extends State<StudentNotificationPage> {
           ),
         ],
       ),
+    );
+  }
+
+
+  void _clearMessages() async {
+    final messages = await FirebaseFirestore.instance
+        .collection('messages')
+        .doc(user?.uid)
+        .collection('application')
+        .get();
+
+    for (var doc in messages.docs) {
+      await doc.reference.delete();
+    }
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('All messages cleared')),
     );
   }
 }

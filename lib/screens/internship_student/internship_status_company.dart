@@ -17,13 +17,21 @@ class _CompanyInternshipStatusState extends State<CompanyInternshipStatus> {
   List<Map<String, String>> _applicants = [];
   String _currentStatus = 'Open';
   final List<String> _statuses = [
+    // old
     'Open',
     'Applied',
     'Interviewing',
     'Accepted',
     'Ongoing',
+    //new
+    'SavedAsDraft', //optional?? will see later
+    'CVcollection',
+    'ChangingTerms',
+    'Interviewing',
+    'OfferMade',
+    'ReconsiderCandidates',
+    'Ongoing',
     'Completed',
-    'Terminated',
     'Archived'
   ];
 

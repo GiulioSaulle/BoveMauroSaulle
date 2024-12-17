@@ -63,64 +63,35 @@ class _UniversityHomePageState extends State<UniversityHomePage>
     super.dispose();
   }
 
-  void _fetchMoreData() async {
-    await _fetchLogic.fetchMoreData(
-      tabIndex: _tabController.index,
-      showMineOnly: _showMineOnly,
-      universityName: widget.university.name,
-      pageSize: _pageSize,
-      lastInternshipDoc: _lastInternshipDoc,
-      lastStudentDoc: _lastStudentDoc,
-      lastUniversityDoc: _lastUniversityDoc,
-      updateInternships: (moreInternships) {
-        setState(() {
-          _internships.addAll(moreInternships);
-        });
-      },
-      updateStudents: (moreStudents) {
-        setState(() {
-          _students.addAll(moreStudents);
-        });
-      },
-      updateUniversities: (moreUniversities) {
-        setState(() {
-          _universities.addAll(moreUniversities);
-        });
-      },
-    );
-  }
 
-  void _fetchData() async {
+  Future<void> _fetchData() async {
     setState(() {
-      _internships = [];
+      _internships = []; //clear the internships list
       _students = [];
       _universities = [];
-      _lastInternshipDoc = null;
-      _lastStudentDoc = null;
-      _lastUniversityDoc = null;
-      _hasMoreData = true;
+      _hasMoreData = true; // Reset hasMoreData flag
     });
 
-    await _fetchLogic.fetchData(
-      showMineOnly: _showMineOnly,
-      universityName: widget.university.name,
-      pageSize: _pageSize,
-      setInternships: (fetchedInternships) {
-        setState(() {
-          _internships = fetchedInternships;
-        });
-      },
-      setStudents: (fetchedStudents) {
-        setState(() {
-          _students = fetchedStudents;
-        });
-      },
-      setUniversities: (fetchedUniversities) {
-        setState(() {
-          _universities = fetchedUniversities;
-        });
-      },
-    );
+    final fetchedInternships = await _fetchLogic.fetchInternships(showMineOnly: false, filterByField: '', filterValues: []);
+    final students = await _fetchLogic.fetchStudents(showMineOnly: false, universityName: '');
+    final universities = await _fetchLogic.fetchUniversities();
+
+    setState(() {
+      _internships = fetchedInternships;
+      _students = students;
+      _universities = universities;
+    });
+  }
+
+  Future<void> _fetchMoreData() async {
+    final moreInternships = await _fetchLogic.fetchInternships(showMineOnly: false, filterByField: '', filterValues: []);
+    if (moreInternships.isNotEmpty) {
+      setState(() {
+        _internships.addAll(moreInternships);
+      });
+    } else {
+      _hasMoreData = false;
+    }
   }
 
   void _onSortChanged(String? newValue) {
