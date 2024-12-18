@@ -2,7 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../models/internship.dart';
-import '../../services/notification.dart';
+import '../../services/notification_services/notification.dart';
 
 class InternshipDetailPage extends StatefulWidget {
   final Internship internship;

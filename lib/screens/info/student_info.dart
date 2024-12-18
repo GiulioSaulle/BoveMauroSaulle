@@ -55,6 +55,8 @@ class _StudentInfoState extends State<StudentInfo> {
         'surname': _surnameController.text.trim(),
         'enrollmentYear': _enrollmentYearController.text.trim(),
         'linkToWebpage': _linkToWebpageController.text.trim(),
+        'phone': _phoneController.text.trim(),
+        'bio': _bioController.text.trim(),
       };
 
       try {
@@ -157,9 +159,9 @@ class _StudentInfoState extends State<StudentInfo> {
                 'University:',
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
-              TextFormField(
-                controller: _universityController,
-                decoration: InputDecoration(hintText: 'Enter university name'),
+              Text(
+                _universityController.text,
+                style: TextStyle(fontSize: 16.0),
               ),
               SizedBox(height: 16),
 
