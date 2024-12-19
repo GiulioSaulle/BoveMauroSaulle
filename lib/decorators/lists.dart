@@ -3,11 +3,12 @@ import '../../models/internship.dart';
 import '../../models/student.dart';
 import '../../models/university.dart';
 import '../../decorators/tiles.dart';
+import '../screens/home/company_homepage.dart';
 import '../screens/internship_student/internship_status_student.dart';
 import '../screens/internship_university/internship_monitor_uni.dart';
 import '../screens/internship_company/internship_status_company.dart';
 
-Widget buildInternshipList({required List<Internship> internships, required String searchQuery, required ScrollController scrollController, required BuildContext context, required String source,  required String studentId}) {
+Widget buildInternshipList({required List<Internship> internships, required String searchQuery, required ScrollController scrollController, required BuildContext context, required String source,  required String studentId, VoidCallback? onRefresh}) {
   final filteredInternships = internships.where((internship) {
     final title = internship.title.toLowerCase();
     final description = internship.description.toLowerCase();
@@ -52,8 +53,13 @@ Widget buildInternshipList({required List<Internship> internships, required Stri
                 builder: (context) => CompanyInternshipStatus(
                   internship: internship,
                 ),
-              ),
-            );}
+              )
+            ).then((value){
+              if (value == true) {
+                onRefresh!();
+              }
+            })
+            ;}
         },
       );
     },

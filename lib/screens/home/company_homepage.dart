@@ -231,6 +231,7 @@ class _CompanyHomePageState extends State<CompanyHomePage> with SingleTickerProv
                   context: context,
                   source: "company_homepage",
                   studentId: "none",
+                  onRefresh: _fetchData,
                 ),
                 buildStudentList(
                   students: _students,

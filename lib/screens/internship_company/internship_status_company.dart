@@ -23,8 +23,8 @@ class _CompanyInternshipStatusState extends State<CompanyInternshipStatus> {
     'Interviewing',
     'Accepted',
     'Ongoing',
-    //new
-    'SavedAsDraft', //optional?? will see later
+    // new
+    'SavedAsDraft', // optional
     'CVcollection',
     'ChangingTerms',
     'Interviewing',
@@ -82,6 +82,25 @@ class _CompanyInternshipStatusState extends State<CompanyInternshipStatus> {
     return currentIndex / (_statuses.length - 1);
   }
 
+  Future<void> _deleteInternship() async {
+    try {
+      await FirebaseFirestore.instance
+          .collection('internships')
+          .doc(widget.internship.id)
+          .delete();
+
+      //TODO send notification to user
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Internship deleted successfully.')),
+      );
+      Navigator.pop(context, true);
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error deleting internship: $e')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     DateTime cvDeadline = widget.internship.cvCollectionDeadline;
@@ -93,6 +112,33 @@ class _CompanyInternshipStatusState extends State<CompanyInternshipStatus> {
         centerTitle: true,
         title: Text("Internship Details"),
         leading: BackButton(),
+        actions: [
+          IconButton(
+            icon: Icon(Icons.delete),
+            onPressed: () async {
+              bool confirm = await showDialog(
+                context: context,
+                builder: (context) => AlertDialog(
+                  title: Text("Delete Internship"),
+                  content: Text("Are you sure you want to delete this internship?"),
+                  actions: [
+                    TextButton(
+                      child: Text("Cancel"),
+                      onPressed: () => Navigator.of(context).pop(false),
+                    ),
+                    TextButton(
+                      child: Text("Delete"),
+                      onPressed: () => Navigator.of(context).pop(true),
+                    ),
+                  ],
+                ),
+              );
+              if (confirm) {
+                _deleteInternship();
+              }
+            },
+          ),
+        ],
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
