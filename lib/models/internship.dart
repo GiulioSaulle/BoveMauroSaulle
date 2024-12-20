@@ -17,7 +17,7 @@ class Internship {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   static const List<String> statuses = [
-    'Open',
+    'CVcollection',
     'Applied',
     'Interviewing',
     'Accepted',
@@ -68,7 +68,7 @@ class Internship {
       startingDate: (data['startingDate'] as Timestamp).toDate(),
       endingDate: (data['endingDate'] as Timestamp).toDate(),
       cvCollectionDeadline: (data['cvCollectionDeadline'] as Timestamp).toDate(),
-      status: data['status'] ?? 'Open',
+      status: data['status'] ?? 'CVcollection',
       companyId: data['companyId'] ?? '',
       applications: List<String>.from(data['applications'] ?? []),
     );

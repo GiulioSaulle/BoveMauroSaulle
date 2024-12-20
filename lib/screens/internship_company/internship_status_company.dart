@@ -17,10 +17,9 @@ class CompanyInternshipStatus extends StatefulWidget {
 class _CompanyInternshipStatusState extends State<CompanyInternshipStatus> {
   late Internship _currentInternship;
   List<Map<String, String>> _applicants = [];
-  String _currentStatus = 'Open';
+  String _currentStatus = 'CVcollection';
   final List<String> _statuses = [
     // old
-    'Open',
     'Applied',
     'Interviewing',
     'Accepted',
@@ -102,10 +101,30 @@ class _CompanyInternshipStatusState extends State<CompanyInternshipStatus> {
     }
   }
 
-  double _getProgressValue() {
-    int currentIndex = _statuses.indexOf(_currentStatus);
-    return currentIndex / (_statuses.length - 1);
+  double _getProgressValue(DateTime cvDeadline) {
+    final DateTime now = DateTime.now();
+    final totalDays = 14.0; // The total range we are considering (14 days)
+    final remainingDays = cvDeadline.difference(now).inDays.toDouble();
+
+    // Ensure the value is clamped between 0 and 1
+    return ((totalDays - remainingDays) / totalDays).clamp(0.0, 1.0);
   }
+
+  Color _getBarColor(double progress) {
+    // Convert progress back to days for color decision
+    final remainingDays = (1 - progress) * 14; // Map progress to remaining days
+
+    print("Remaining days: $remainingDays, Progress: $progress");
+
+    if (remainingDays >= 14) {
+      return Colors.green;
+    } else if (remainingDays < 14 && remainingDays > 7) {
+      return Colors.yellow;
+    } else {
+      return Colors.red;
+    }
+  }
+
 
   Future<void> _deleteInternship() async {
     try {
@@ -132,6 +151,7 @@ class _CompanyInternshipStatusState extends State<CompanyInternshipStatus> {
     DateTime startDate = widget.internship.startingDate;
     DateTime endDate = widget.internship.endingDate;
     List<String> tasks = widget.internship.tasks;
+    final progress = _getProgressValue(cvDeadline);
 
     return Scaffold(
       appBar: AppBar(
@@ -281,24 +301,16 @@ class _CompanyInternshipStatusState extends State<CompanyInternshipStatus> {
         padding: const EdgeInsets.all(16.0),
         child: LinearPercentIndicator(
           lineHeight: 30.0,
-          percent: _getProgressValue(),
+          percent: progress,
           backgroundColor: Colors.grey.shade300,
-          linearGradient: LinearGradient(
-            colors: [
-              Colors.redAccent,
-              Colors.yellow,
-              Colors.green,
-            ],
-            stops: [0.0, 0.5, 1.0],
-          ),
-          barRadius: Radius.circular(10),
+          progressColor: _getBarColor(progress),
+          barRadius: const Radius.circular(10),
           center: Text(
-            _currentStatus,
-            style: TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold, color: Colors.black),
+            "Can submit CV until: ${DateFormat('dd/MM/yyyy').format(cvDeadline)}",
+            style: const TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold, color: Colors.black),
           ),
           animation: true,
           animationDuration: 1500,
         ),
-      ),
-    );  }
+      ),    );  }
 }

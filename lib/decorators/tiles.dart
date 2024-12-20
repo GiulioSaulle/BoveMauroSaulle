@@ -23,27 +23,53 @@ class InternshipTile extends StatelessWidget {
               color: Colors.grey.withOpacity(0.5),
               blurRadius: 5,
               spreadRadius: 2,
-              offset: const Offset(0, 3), // Shadow position
+              offset: const Offset(0, 3),
             ),
           ],
         ),
-        child: ListTile(
-          contentPadding: const EdgeInsets.all(16.0),
-          leading: const Icon(Icons.work, size: 40.0),
-          title: Text(
-            internship.title,
-            style: const TextStyle(fontWeight: FontWeight.bold),
-          ),
-          subtitle: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(internship.description),
-              const SizedBox(height: 8),
-              Text('Start: ${_formatDate(internship.startingDate)}'),
-              Text('End: ${_formatDate(internship.endingDate)}'),
-            ],
-          ),
-          trailing: const Icon(Icons.arrow_forward_ios),
+        child: Stack(
+          children: [
+            ListTile(
+              contentPadding: const EdgeInsets.all(16.0),
+              leading: const Icon(Icons.work, size: 40.0),
+              title: Text(
+                internship.title,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              subtitle: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(internship.description),
+                  const SizedBox(height: 8),
+                  Text('Start: ${_formatDate(internship.startingDate)}'),
+                  Text('End: ${_formatDate(internship.endingDate)}'),
+                ],
+              ),
+              trailing: const Icon(Icons.arrow_forward_ios),
+            ),
+            Positioned(
+              top: 10,
+              right: 10,
+              child: Row(
+                children: [
+                  Text(
+                  internship.status,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black,
+                  ),
+                ),
+                  const SizedBox(width: 5),
+                  CircleAvatar(
+                    radius: 5,
+                    backgroundColor: _getStatusColor(internship.status),
+                  ),
+                  const SizedBox(width: 25),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -53,6 +79,29 @@ class InternshipTile extends StatelessWidget {
     String month = date.month.toString().padLeft(2, '0');
     String year = date.year.toString();
     return '$month/$year';
+  }
+
+  Color _getStatusColor(String status) {
+    switch (status) {
+      case 'CVcollection':
+        return Colors.green;
+      case 'Applied':
+        return Colors.blue;
+      case 'Interviewing':
+        return Colors.orange;
+      case 'Accepted':
+        return Colors.purple;
+      case 'Ongoing':
+        return Colors.teal;
+      case 'Completed':
+        return Colors.grey;
+      case 'Terminated':
+        return Colors.red;
+      case 'Archived':
+        return Colors.brown;
+      default:
+        return Colors.black;
+    }
   }
 }
 

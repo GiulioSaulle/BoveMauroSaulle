@@ -15,9 +15,9 @@ class universityInternshipMonitor extends StatefulWidget {
 
 class _universityInternshipMonitorState extends State<universityInternshipMonitor> {
   List<Map<String, String>> _applicants = [];
-  String _currentStatus = 'Open';
+  String _currentStatus = 'CVcollection';
   final List<String> _statuses = [
-    'Open',
+    'CVcollection',
     'Applied',
     'Interviewing',
     'Accepted',
