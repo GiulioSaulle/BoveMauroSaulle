@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:percent_indicator/linear_percent_indicator.dart';
 import 'package:intl/intl.dart';
 import '../../models/internship.dart';
+import 'internship_edit.dart';
 
 class CompanyInternshipStatus extends StatefulWidget {
   final Internship internship;
@@ -14,6 +15,7 @@ class CompanyInternshipStatus extends StatefulWidget {
 }
 
 class _CompanyInternshipStatusState extends State<CompanyInternshipStatus> {
+  late Internship _currentInternship;
   List<Map<String, String>> _applicants = [];
   String _currentStatus = 'Open';
   final List<String> _statuses = [
@@ -38,15 +40,17 @@ class _CompanyInternshipStatusState extends State<CompanyInternshipStatus> {
   @override
   void initState() {
     super.initState();
+    //parsing is necessary to propagate correctly on page pop
+    _currentInternship = widget.internship;
     _fetchApplicants();
-    _currentStatus = widget.internship.status;
+    _currentStatus =  _currentInternship.status;
   }
 
   Future<void> _fetchApplicants() async {
     try {
       DocumentSnapshot<Map<String, dynamic>> internshipDoc = await FirebaseFirestore.instance
           .collection('internships')
-          .doc(widget.internship.id)
+          .doc(_currentInternship.id)
           .get();
 
       if (internshipDoc.exists) {
@@ -86,7 +90,7 @@ class _CompanyInternshipStatusState extends State<CompanyInternshipStatus> {
     try {
       await FirebaseFirestore.instance
           .collection('internships')
-          .doc(widget.internship.id)
+          .doc(_currentInternship.id)
           .delete();
 
       //TODO send notification to user
@@ -106,6 +110,7 @@ class _CompanyInternshipStatusState extends State<CompanyInternshipStatus> {
     DateTime cvDeadline = widget.internship.cvCollectionDeadline;
     DateTime startDate = widget.internship.startingDate;
     DateTime endDate = widget.internship.endingDate;
+    List<String> tasks = widget.internship.tasks;
 
     return Scaffold(
       appBar: AppBar(
@@ -114,6 +119,27 @@ class _CompanyInternshipStatusState extends State<CompanyInternshipStatus> {
         leading: BackButton(),
         actions: [
           IconButton(
+            icon: Icon(Icons.edit),
+            onPressed: () async {
+              // Navigate to the edit page and await updated internship
+              final updatedInternship = await Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => EditInternshipPage(internship: _currentInternship),
+                ),
+              );
+
+              // If the internship is updated, reload the current page
+              if (updatedInternship != null) {
+                setState(() {
+                  _currentInternship = updatedInternship;
+                  _currentStatus = updatedInternship.status;
+                  _applicants = []; // Clear applicants to refetch updated data
+                  _fetchApplicants();
+                });
+              }
+            },
+          ),          IconButton(
             icon: Icon(Icons.delete),
             onPressed: () async {
               bool confirm = await showDialog(
@@ -151,6 +177,17 @@ class _CompanyInternshipStatusState extends State<CompanyInternshipStatus> {
                 style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                 textAlign: TextAlign.center,
               ),
+            ),
+            SizedBox(height: 8),
+            Wrap(
+              spacing: 8.0,
+              runSpacing: 4.0,
+              children: tasks.map((task) {
+                return Chip(
+                  label: Text(task),
+                  backgroundColor: Colors.blue.shade100,
+                );
+              }).toList(),
             ),
             SizedBox(height: 16),
             Text(
@@ -211,6 +248,5 @@ class _CompanyInternshipStatusState extends State<CompanyInternshipStatus> {
           animationDuration: 1500,
         ),
       ),
-    );
-  }
+    );  }
 }

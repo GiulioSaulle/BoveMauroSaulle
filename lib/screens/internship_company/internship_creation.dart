@@ -42,6 +42,8 @@
             endingDate: endingDate!,
             cvCollectionDeadline: _cvCollectionDeadline,
             status: _selectedStatus,
+            companyId: widget.companyId,
+            applications: [],
           );
   
           await internship.create(widget.companyId); // Pass companyId here

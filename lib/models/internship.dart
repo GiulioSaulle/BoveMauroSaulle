@@ -10,6 +10,9 @@ class Internship {
   DateTime endingDate;
   DateTime cvCollectionDeadline;
   String status;
+  String companyId;
+  List<String> applications;
+
 
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
@@ -34,6 +37,8 @@ class Internship {
     required this.endingDate,
     required this.cvCollectionDeadline,
     required this.status,
+    required this.companyId,
+    required this.applications,
   });
 
   Map<String, dynamic> toMap() {
@@ -46,6 +51,8 @@ class Internship {
       'endingDate': Timestamp.fromDate(endingDate),
       'cvCollectionDeadline': Timestamp.fromDate(cvCollectionDeadline),
       'status': status,
+      'companyId': companyId,
+      'applications': applications,
     };
   }
 
@@ -62,6 +69,8 @@ class Internship {
       endingDate: (data['endingDate'] as Timestamp).toDate(),
       cvCollectionDeadline: (data['cvCollectionDeadline'] as Timestamp).toDate(),
       status: data['status'] ?? 'Open',
+      companyId: data['companyId'] ?? '',
+      applications: List<String>.from(data['applications'] ?? []),
     );
   }
 
@@ -82,9 +91,10 @@ class Internship {
 
   Future<void> update(Map<String, dynamic> updatedData) async {
     try {
+      //update database
       await _firestore.collection('internships').doc(id).update(updatedData);
 
-      // Update local fields if present in updatedData
+      //update local fields if present in updatedData
       if (updatedData.containsKey('title')) title = updatedData['title'];
       if (updatedData.containsKey('description')) description = updatedData['description'];
       if (updatedData.containsKey('applicationDomain')) applicationDomain = updatedData['applicationDomain'];
@@ -99,6 +109,10 @@ class Internship {
         cvCollectionDeadline = (updatedData['cvCollectionDeadline'] as Timestamp).toDate();
       }
       if (updatedData.containsKey('status')) status = updatedData['status'];
+      if (updatedData.containsKey('companyId')) companyId = updatedData['companyId'];
+      if (updatedData.containsKey('applications')) {
+        applications = List<String>.from(updatedData['applications']);
+      }
     } catch (e) {
       throw Exception("Error updating internship: $e");
     }
