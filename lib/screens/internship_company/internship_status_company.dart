@@ -66,6 +66,7 @@ class _CompanyInternshipStatusState extends State<CompanyInternshipStatus> {
           if (studentDoc.exists) {
             Map<String, dynamic> studentData = studentDoc.data()!;
             applicants.add({
+              'id': studentId,
               'name': studentData['name'] ?? 'Unknown',
               'surname': studentData['surname'] ?? 'Unknown',
             });
@@ -78,6 +79,26 @@ class _CompanyInternshipStatusState extends State<CompanyInternshipStatus> {
       }
     } catch (e) {
       print("Error fetching applicants: $e");
+    }
+  }
+
+  Future<void> _rejectApplicant(String applicantId) async {
+    try {
+      await FirebaseFirestore.instance.collection('internships').doc(_currentInternship.id).update({
+        'applications': FieldValue.arrayRemove([applicantId]),
+      });
+
+      setState(() {
+        _applicants.removeWhere((applicant) => applicant['id'] == applicantId);
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Applicant rejected successfully.')),
+      );
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error rejecting applicant: $e')),
+      );
     }
   }
 
@@ -219,9 +240,40 @@ class _CompanyInternshipStatusState extends State<CompanyInternshipStatus> {
                 final applicant = _applicants[index];
                 return ListTile(
                   title: Text("${applicant['name']} ${applicant['surname']}"),
+                  trailing: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      foregroundColor: Colors.white, backgroundColor: Colors.red, // Text color
+                    ),
+                    child: Text("Reject"),
+                    onPressed: () async {
+                      bool confirm = await showDialog(
+                        context: context,
+                        builder: (context) => AlertDialog(
+                          title: Text("Reject Applicant"),
+                          content: Text(
+                              "Are you sure you want to reject ${applicant['name']} ${applicant['surname']}?"),
+                          actions: [
+                            TextButton(
+                              child: Text("Cancel"),
+                              onPressed: () => Navigator.of(context).pop(false),
+                            ),
+                            TextButton(
+                              child: Text("Reject"),
+                              onPressed: () => Navigator.of(context).pop(true),
+                            ),
+                          ],
+                        ),
+                      );
+
+                      if (confirm) {
+                        _rejectApplicant(applicant['id']!);
+                      }
+                    },
+                  ),
                 );
               },
             ),
+
           ],
         ),
       ),
