@@ -170,6 +170,26 @@ class Student {
     }
   }
 
+  // Fetches a student by a specific field and its value
+  static Future<Student> getStudentByField(String fieldName, dynamic value) async {
+    try {
+      QuerySnapshot<Map<String, dynamic>> querySnapshot = await FirebaseFirestore.instance
+          .collection('student')
+          .where(fieldName, isEqualTo: value)
+          .limit(1)
+          .get();
+
+      if (querySnapshot.docs.isEmpty) {
+        throw Exception("No student found with $fieldName equal to $value");
+      }
+
+      DocumentSnapshot<Map<String, dynamic>> doc = querySnapshot.docs.first;
+      return Student.fromDocument(doc);
+    } catch (e) {
+      throw Exception("Error fetching student by field: $e");
+    }
+  }
+
   // Clear all data locally
   void clearData() {
     name = '';

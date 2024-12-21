@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:swe2/screens/internship_company/student_detail.dart';
 import '../../models/internship.dart';
 import '../../models/student.dart';
 import '../../models/university.dart';
@@ -66,7 +67,7 @@ Widget buildInternshipList({required List<Internship> internships, required Stri
   );
 }
 
-Widget buildStudentList({ required List<Student> students, required String searchQuery}) {
+Widget buildStudentList({ required List<Student> students, required String searchQuery, required String source}) {
   final filteredStudents = students.where((student) {
     final name = student.name.toLowerCase();
     final email = student.email.toLowerCase();
@@ -84,7 +85,15 @@ Widget buildStudentList({ required List<Student> students, required String searc
       return StudentTile(
         student: student,
         onTap: () {
-          // Navigate to student details if needed
+          if(source == "company_homepage"){
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => StudentDetailPage(
+                  studentName: student.name,
+                ),
+              ),
+            );}
         },
       );
     },

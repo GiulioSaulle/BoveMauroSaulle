@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:percent_indicator/linear_percent_indicator.dart';
 import 'package:intl/intl.dart';
+import '../../models/student.dart';
+import 'student_detail.dart';
 import '../../models/internship.dart';
 import 'internship_edit.dart';
 
@@ -113,9 +115,6 @@ class _CompanyInternshipStatusState extends State<CompanyInternshipStatus> {
   Color _getBarColor(double progress) {
     // Convert progress back to days for color decision
     final remainingDays = (1 - progress) * 14; // Map progress to remaining days
-
-    print("Remaining days: $remainingDays, Progress: $progress");
-
     if (remainingDays >= 14) {
       return Colors.green;
     } else if (remainingDays < 14 && remainingDays > 7) {
@@ -260,7 +259,26 @@ class _CompanyInternshipStatusState extends State<CompanyInternshipStatus> {
                 final applicant = _applicants[index];
                 return ListTile(
                   title: Text("${applicant['name']} ${applicant['surname']}"),
-                  trailing: ElevatedButton(
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          foregroundColor: Colors.white, backgroundColor: Colors.blue, // Text color
+                        ),
+                        child: Text("Review"),
+                        onPressed: () {
+                          // Navigate to the StudentDetailPage
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => StudentDetailPage(studentName: applicant['name']!),
+                              ),
+                            );
+                        },
+                      ),
+                      SizedBox(width: 8), // Add spacing between buttons
+                    ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       foregroundColor: Colors.white, backgroundColor: Colors.red, // Text color
                     ),
@@ -289,6 +307,8 @@ class _CompanyInternshipStatusState extends State<CompanyInternshipStatus> {
                         _rejectApplicant(applicant['id']!);
                       }
                     },
+                  ),
+                    ]
                   ),
                 );
               },

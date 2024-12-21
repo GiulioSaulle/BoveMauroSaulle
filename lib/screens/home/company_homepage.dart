@@ -236,6 +236,7 @@ class _CompanyHomePageState extends State<CompanyHomePage> with SingleTickerProv
                 buildStudentList(
                   students: _students,
                   searchQuery: _searchQuery,
+                  source: "company_homepage",
                 ),
                 buildUniversityList(
                   universities: _universities,
