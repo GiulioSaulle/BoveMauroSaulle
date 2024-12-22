@@ -1,52 +1,51 @@
 UC1 :
 @startuml
-actor User
+actor "User" as User
 participant "S&C System" as System
 
-User -> System : OpenApplication()
+User -> System : Open Application()
 activate System
-System --> User : ShowLoginView
+System --> User : Show Login View
 deactivate System
 
-User -> System : ClickLoginButton()
+User -> System : Click Login Button()
 activate System
-System --> User : DisplayLoginFields
+System --> User : Display Login Fields
 deactivate System
 
-User -> System : EnterCredentials(email, password)
+User -> System : Enter Credentials (Email, Password)
 activate System
-System --> User : CredentialsReceived
+System --> User : Credentials Received
 deactivate System
 
-User -> System : ClickLoginButton()
+User -> System : Click Login Button()
 activate System
-System --> User : ProcessingLogin
-System -> System : ValidateCredentials()
-
-alt [Login riuscito]
-    System --> User : ShowDashboard
-else [Password errata]
-    System --> User : DisplayError("Password errata")
-    System -> System : ClearPasswordField()
-    System --> User : PromptRetry()
-    ' Il sistema rimane attivo durante queste operazioni
-    deactivate System
-    User -> System : RetryLogin()
-    ' Torna all'inserimento delle credenziali
-else [Account non esistente]
-    System --> User : DisplayError("Account not found")
+System --> User : Processing Login
+System -> System : Validate Credentials()
+activate System
+alt "Login Successful"
+    System --> User : Show Dashboard
+deactivate System
+else "Incorrect Password"
+    System --> User : Error message
+    System -> System : Clear Password Field()
+activate System
+    System --> User : Prompt Retry Password()
+deactivate System
+deactivate System
+    ' The system remains active during these operations
+    
+    ' Returns to credential entry
+else "Account does not exist"
+    System --> User : Error message
     activate System
-    System --> User : SuggestRegistration()
+    
+    System --> User : Suggest Registration()
+    
     deactivate System
-    alt [L'Utente sceglie di RiprovaLogin]
-        User -> System : RetryLogin()
-        ' Torna all'inserimento delle credenziali
-    else [L'Utente sceglie di Registrarsi]
-        User -> System : Register()
-        ' Procedi al processo di registrazione
-    end
 end
 @enduml
+
 
 
 UC2 :
@@ -240,11 +239,16 @@ participant "S&C System" as System
 
 System -> Student : Send Interview Reminder (Date)
 activate System
-
+opt Company cancel or reschedule the interview
+ Company -> System : Cancel or Reschedule Interview   
+end
+opt Student cancel or reschedule the interview
+  Student -> System : Cancel or Reschedule Interview  
+end
 
 alt Interview Cancelled or Rescheduled
-    Company -> System : Cancel or Reschedule Interview
-
+    
+    System --> Company : Display Notification: Interview Cancelled or Rescheduled
     System --> Student : Display Notification: Interview Cancelled or Rescheduled
     deactivate System
 else Interview Proceeds as Scheduled
@@ -278,11 +282,7 @@ deactivate System
 
 Company -> System : Select Candidate
 activate System
-System --> Company : Candidate Selected
-deactivate System
 
-Company -> System : Click "Message" Button
-activate System
 System --> Company : Display Message Section
 deactivate System
 
@@ -298,7 +298,9 @@ alt Offer Accepted
     activate System
     System --> Student : Offer Accepted Confirmation
     System -> System : Update Candidate Status to "Hired"
+activate System
     System --> Company : Notify Hiring Process Complete
+deactivate System
     System --> Student : Notify Hiring Process Complete
     deactivate System
 else Offer Expired
@@ -306,17 +308,15 @@ else Offer Expired
     System -> System : Detect Offer Expiry
     activate System
     System -> System : Update Candidate Status to "Offer Expired"
-  
+  activate System
     System --> Company : Offer Expired Notification
-activate System
+
     System --> Student : Offer Expired Notification
     deactivate System
 deactivate System
-end
-alt Offer Declined
+else Offer Declined
     Student -> System : Decline Job Offer
     activate System
-    System --> Student : Offer Declined Confirmation
     System --> Company : Notify Student Decline
     System --> Student : Notify Student Decline
     deactivate System
@@ -378,7 +378,7 @@ UC9 :
 actor Company
 participant "S&C System" as System
 actor Student
-participant University
+actor University
 
 Company -> System : Login()
 activate System
@@ -392,14 +392,9 @@ deactivate System
 
 Company -> System : FillOutPerformanceForm(evaluationDetails)
 activate System
-System --> Company : PerformanceFormSubmitted
-deactivate System
 
-' Company submits the performance form
-Company -> System : SubmitPerformanceForm()
-activate System
 
-alt [Missing Data]
+alt "Missing Data"
     System -> System : GeneratePerformanceReport()
 activate System
 deactivate System
@@ -407,7 +402,7 @@ deactivate System
     deactivate System
 
     
-else [Report Generated]
+else "Report Generated"
     System -> System : GeneratePerformanceReport()
 activate System
     System --> Student : PerformanceReportAvailable
@@ -419,24 +414,24 @@ end
 @enduml
 
 
-UC10 (o1):
+UC10 :
 @startuml
 actor Company
 participant "S&C System" as System
 
-alt [New Applications Available]
+System -> System : CheckNewApplications()
+activate System
+
+alt "New Applications Available"
     System -> Company : SendDailyNotification("New students have applied")
-    activate System
+deactivate System
+    
     Company -> System : OpenNotification()
     System --> Company : DisplayStudentListRankedByMatching
     deactivate System
-else [ q No Applications]
-    System -> Company : SendDailyNotification("No applications today")
-    activate System
-    System --> Company : NotificationSent
-    deactivate System
 end
 @enduml
+
 
 
 UC11 :
@@ -444,7 +439,7 @@ UC11 :
 actor Student
 actor Company
 participant "S&C System" as System
-participant University
+actor University
 
 alt "Termination Initiated By Student"
     Student -> System : InitiateTerminationRequest()
@@ -454,9 +449,11 @@ alt "Termination Initiated By Student"
 
     Student -> System : SubmitTerminationReason(reason)
     activate System
-        System --> Student : ReasonSubmitted
+     
         System -> System : UpdateInternshipStatus("terminated")
+activate System
         System --> Student : NotificationTerminationConfirmed
+deactivate System
         System --> Company : NotificationTerminationConfirmed
         System --> University : NotificationTerminationConfirmed
         deactivate System
@@ -471,14 +468,15 @@ else "Termination Initiated By Company"
     
 
         deactivate System
-        System --> Company : ReasonSubmitted
-        activate System
         System -> System : UpdateInternshipStatus("terminated")
+activate System
         System --> Company : NotificationTerminationConfirmed
+activate System
         System --> Student : NotificationTerminationConfirmed
         
         System --> University : NotificationTerminationConfirmed
         deactivate System
+deactivate System
     end
 
 @enduml
@@ -497,12 +495,7 @@ deactivate System
 
 Student -> System : ProvideInternshipFeedback(feedbackText)
 activate System
-System --> Student : InternshipFeedbackReceived
-deactivate System
 
-Student -> System : ClickSubmitFeedbackButton()
-activate System
-System --> Student : ProcessingFeedback
 System -> System : ValidateFeedbackData()
 activate System
 deactivate System
