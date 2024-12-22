@@ -9,11 +9,13 @@
 \usepackage{xcolor}
 \usepackage{array}
 \usepackage{longtable}
+\usepackage{amssymb} % to add checkmark
 \usepackage{pdflscape}
 \usepackage[utf8x]{inputenc}
 \usepackage{fullpage}
 \usepackage{plantuml}
 \usepackage{float}
+\usepackage{tabularx}
 \usepackage{fancyhdr}
 \geometry{top=3cm, bottom=3cm, left=2.5cm, right=2.5cm} % Set page margins
 \usepackage{comment}
@@ -257,18 +259,19 @@ The \textbf{App} and \textbf{Webapp} maintain their roles as the primary user in
 {\color{darkgreen} \textbf{Business Logic Components (Green)}} \\
 The \textbf{S\&C System} is broken into modular subcomponents, each handling a specific function:
 \begin{itemize}
-    \item \textbf{Notification Manager}: Delivers real-time alerts to the App for example reminding an imminent interview. 
+    \item \textbf{Notification Manager}: Delivers real-time alerts to the App for example reminding an imminent interview. It is the only component to directly communicate with the firebase we have other than the model to guarantee notification are sent without delay. Moreover the kind of notification are diverse so having a lot of different model seemed unnecessary 
     \item \textbf{Dashboard Manager}: Manages dashboard functionalities for both the App and Webapp.
     \item \textbf{Recommendation Manager}: Implements recommendation logic based on user profile and internship data.
     \item \textbf{Auth Service}: Handles authentication tasks in coordination with Firebase auth.
     \item \textbf{Profile Manager}: Manages user profiles and integrates with the \textbf{CV Improver}.
     \item \textbf{Submission Improver}: Provides suggestions for enhancing company internship description.
     \item \textbf{CV improver}: Provides suggestions for enhancing student CV, in particular suggesting to add specific related skills needed for the targetted job.
-    \item \textbf{Internship Manager}: Oversees all internship-related operations, including tracking and modifications.
-    \item \textbf{Feedback Manager}: Collects and organizes feedback from students and companies.
-    \item \textbf{Selection Process Manager}: provide a dedicated interface to the company that could have the need to write some consideration in the interview process. It will retrieve then this consideration and rating ranked from best to worst interviewer helping the selection of the best candidate
-    \item \textbf{Internship Search Engine}: Enables users to search for internships based on various criteria.
-    \item \textbf{Model}: Encapsulates the system's data structures and manages communication with the external data layer.
+    \item \textbf{Internship Manager}: Oversees all internship-related operations, including tracking and modifications.In our implementation should be divided into some really small sub components like internship\_creation internship\_status\_company student\_detail
+
+    \item \textbf{Feedback Manager}: Collects and organizes feedback from students and companies for bothe the internship and the app. 
+    \item \textbf{Selection Process Manager}: provide a dedicated interface to the company that could have the need to write some consideration in the interview process. It will retrieve then this consideration and rating ranked from best to worst interviewer helping the selection of the best candidate. 
+    \item \textbf{Search Engine}: Enables users to search for internships, company or student based on various criteria.
+    \item \textbf{Model}: Encapsulates the system's data structures and manages communication with the external data layer. It is slightly different for every kind of user (so there would be a model named student, a model named company and another one for the university). So to be more precise it should be divided into 3 small subcomponents but here we decided to be a little bit more general. 
 \end{itemize} 
 \vspace{0.5cm}
 {\color{goldenrod} \textbf{  External Services and Data Layer (Yellow)}} \\
@@ -286,9 +289,69 @@ The \textbf{S\&C System} is broken into modular subcomponents, each handling a s
 
 \subsection{Deployment View}
 \subsection{Runtime View}
+
+\begin{landscape}
+\subsubsection{SD3}\label{subsubsec:use_cases}
+\pagestyle{empty}
+
+\includegraphics[width=1.5\textwidth]{}
+
+\end{landscape}
+\pagestyle{plain}%
+
 % Use sequence diagrams to describe how components interact for specific tasks related to use cases
 
 \subsection{Component Interfaces}
+\subsubsection*{Notification Interface}
+The Notification Interface connects the App with the Notification Manager, enabling the system to send notifications to users.
+
+\subsubsection*{Dashboard Interface}
+The Dashboard Interface serves as a connection between the WebApp and the app with the Dashboard Manager, enabling users to engage with the systems and submit requests when necessary.
+
+\subsubsection*{Recommendation Manager Interface}
+This interface links with the Recommendation Manager and the Notification Manager to relay relevant information to both students and companies about potential matches of interest.
+
+\subsubsection*{Auth Interface}
+The Auth Interface connects the dashboard manager to the Auth Service, handling authentication tasks such as login and registration.
+
+\subsubsection*{Submission Improver Interface}
+This interface enables interactions with the Submission Improver to enhance internship postings.
+
+\subsubsection*{CV Improver Interface}
+The CV Improver Interface connects to the CV Improver for enhancing student CVs.
+
+\subsubsection*{Submission Improver Interface}
+This interface enables enhancements to internship submission descriptions for improved matching.
+
+\subsubsection*{Profile Interface}
+The Profile Interface connects the dashboard manager to the Profile Manager to manage user profiles and their related data.
+
+\subsubsection*{Internship Modification Interface}
+This interface allows interactions from the profile manager with the Internship Manager to modify internship-related data. For example if a student apply to a internship his acccount will be linked to this manager. 
+
+\subsubsection*{Internship Modification Interface}
+This interface links the internship manager with the notification manager. By doing so we let for example students see updates regarding the state of their submission. 
+
+\subsubsection*{Feedback Interface}
+The Feedback Interface links the Internship Manager with the Feedback Manager, facilitating the collection and oversight of feedback while ensuring that only authorized users can make modifications. Specifically, the Internship Manager grants publication rights solely to students and companies directly participating in the specific internship. Furthermore, it allows the university to review the feedback pertaining to the internships they oversee. 
+
+\subsubsection*{Selection Process Interface}
+The Selection Process Interface connects to the Selection Process Manager for managing and tracking internship selection workflows like possible comments on interviewed from the company parts.
+
+\subsubsection*{Search Interface}
+This interface links to the Search Engine to facilitate the search for specific internship, student or company.
+
+\subsubsection*{Model Interface}
+The Model Interface connects most of the system components to the Model, acting as the intermediary for data operations.
+
+\subsubsection*{Firebase Interface}
+The Firebase Interface connects the Model to the Firebase Cloud, handling data storage and retrieval.
+
+\subsubsection*{Email API}
+The Email API connects the system to the Mail Server, enabling email-based functionality such as Two-Factor Authentication (2FA).
+
+
+
 \subsection{Selected Architectural Styles and Patterns}
 % Explain styles/patterns used, why, and how
 
@@ -297,16 +360,184 @@ The \textbf{S\&C System} is broken into modular subcomponents, each handling a s
 
 \section{User Interface Design}
 % Overview of the system's UI; refer to RASD if already included
-\newpage
-
+\newpage 
 \section{Requirements Traceability}
-% Explain mapping of RASD requirements to design elements
+\subsubsection*{Requirement traceability by type}
+This section will cover which components meet each requirement, along with brief explanations when necessary. Additionally, we will highlight in blue the components that are unique and exclusive to that specific context.
+
+\vspace{0.5cm}
+\noindent
+\begin{tabularx}{\textwidth}{|c X|X|}
+    \hline
+    \multicolumn{3}{|p{\dimexpr\textwidth-2\tabcolsep-2\arrayrulewidth}|}{\centering \textbf{PROFILE CREATION AND MODIFICATION}} \\ \hline
+    \textbf{R1} & Allow students to create a profile, upload their CVs into the system, and log in after the profile is created. & \textbf{(App or Webapp) and Dashboard manager}: to access to the platform and intract with it.  \\ 
+    \textbf{R2} & Allow companies to create their profile, manage internship offers (including position descriptions and terms), and log in after the profile is created. & \textbf{Internship Manager, Profile Manager}: essential componets of our application that manage the interaction between . \\ 
+    \textbf{R3} & Allow students to update their profile and their CV using also the CV improver we offer in the system. &  \textbf{AuthService}: Allow all users to log in. \\ 
+    \textbf{R4} & Provide an analyzer tool to help companies improve the descriptions of their internship offers. & \textbf{Model and Firestore}: are naturally required to modify the system if necessary. \\ 
+    \textbf{R5} & Allow companies to update the terms of their internship offers after posting them. & \textbf{{\color{darkblue} CV Improver}} \\ 
+    & & \textbf{{\color{darkblue}Submission Improver}} \\
+    \hline
+\end{tabularx}
+
+\vspace{1cm}
+\noindent
+\begin{tabularx}{\textwidth}{|c X|X|}
+    \hline
+    \multicolumn{3}{|p{\dimexpr\textwidth-2\tabcolsep-2\arrayrulewidth}|}{\centering \textbf{MATCHING AND NOTIFICATION SYSTEM}} \\ \hline 
+    \textbf{R6} & Match student CVs with relevant internship offers using an automated recommendation system. & \textbf{(App or Webapp) and Dashboard manager}: to access to the platform and intract with it. \\ 
+    \textbf{R7} & Notify students when an internship that matches their profiles becomes available. & \textbf{Notification Manager}\\ 
+    \textbf{R8} & Notify companies when suitable student CVs corresponding to their internship requirements are available. & \textbf{Internship Manager and Profile Manager}: are necessary tools required by the recommendation manager to perform their duties effectively \\ 
+    \textbf{R9} & Offer a search tool to enable students and companies to find appealing internships or profiles &   \\ 
+    \textbf{R10} & Enable students to submit applications for internships directly through the platform. & \textbf{Model and Firestore}: To retrieve data for recommendation. \\ 
+    \textbf{R11} & Allow companies to review student profiles and download CVs through the system. & \textbf{{\color{darkblue} recommendation manager}} \\ 
+    \textbf{R12} & Enable students to withdraw their application for an internship. &  \textbf{{\color{darkblue} Search engine}}\\ 
+    \textbf{R13} & Notify students about relevant upcoming internships and changes in the status of their applications. & \\ 
+    \textbf{R14} & Ensure companies are notified when students submit or withdraw internship applications. & \\ 
+    \hline
+\end{tabularx}
+
+\vspace{1cm}
+\noindent
+\begin{tabularx}{\textwidth}{|c X|X|}
+    \hline
+    \multicolumn{3}{|p{\dimexpr\textwidth-2\tabcolsep-2\arrayrulewidth}|}{\centering \textbf{INTERVIEWS AND SELECTION}} \\ \hline
+    \textbf{R15} & Allow companies to arrange interviews with students by offering a range of date options for students to choose their preferred slot. & \textbf{(App or Webapp) and Dashboard manager}: to access to the platform and intract with it. \\ 
+    \textbf{R16} &  Permit students to choose their preferred date for the interview from the available options & \textbf{Notification Manager, Profile Manager and Internship manager}: to receive the notification for a request of scheduling an interview for the student. \\ 
+    \textbf{R17} & Allow company to take notes about each candidate during the interview &  \textbf{Model and Firestore}: To update the model and the DB. \\ 
+    \textbf{R18} & Enable companies to review their candidate notes and rank them, ensuring the most suitable interviewers appear at the top. &  \textbf{{\color{darkblue} Selection process manager}}: to let company write notes about interviewer.\\ \hline
+\end{tabularx}
+
+\vspace{1cm}
+
+\noindent
+\begin{tabularx}{\textwidth}{|c X|X|}
+    \hline
+    \multicolumn{3}{|p{\dimexpr\textwidth-2\tabcolsep-2\arrayrulewidth}|}{\centering \textbf{FEEDBACK, MONITORING, AND RECORDS}} \\ \hline
+    \textbf{R19} & Enable companies to provide feedback on the students’ performance during the internship. & \textbf{(App or Webapp) and Dashboard manager}: to access to the platform and intract with it. \\ 
+    \textbf{R20} & Enable students to provide feedback on their internship experience. & \textbf{Profile manager, internship manager}: to modify and post comment about an internship experience. \\ 
+    \textbf{R21} & Allow universities to monitor the internship process and handle complaints from both students and companies. &  \textbf{Model and Firestore}: To update the model and the DB and to maintain records of student internship\\ 
+    \textbf{R22} & Provide mechanisms for both students and companies to offer suggestions for improving the platform. & textbf{{\color{darkblue} Feedback manager}}\\ 
+    \textbf{R23} & Support termination of internships by either the student, company, or university, and notify all relevant parties. & \\ 
+    \textbf{R24} & Maintain records of student internship histories for feedback and statistical analysis. & \\ 
+    \textbf{R25} & Provide a dashboard for universities to monitor ongoing internships and intervene when necessary. & \\ \hline
+\end{tabularx}
+
+\subsubsection*{Table of Requirement traceability}
+\begin{landscape}
+\pagestyle{empty}
+
+%IMPORTANT: if you desire to modify the table it is probably convinent to modify it from the excel file and then use https://www.latex-tables.com/ with Ignore LaTeX commands in text command on to then copy and paste the newly modified table in the document. to add all border there is a command up on the right. 
+\begin{table}
+\centering
+\begin{tabular}{|l|l|l|l|l|l|l|l|l|l|l|l|l|l|l|l|} 
+\hline
+R   & APP        & WEB        & NOT        & DASH       & REC        & AUTH       & PROF       & SUB        & CV         & INT        & FB         & SEL        & SEARCH     & MODEL      & FIRE        \\ 
+\hline
+R1  & \checkmark & \checkmark &            & \checkmark &            & \checkmark & \checkmark &            &            &            &            &            &            & \checkmark & \checkmark  \\ 
+\hline
+R2  & \checkmark & \checkmark &            & \checkmark &            & \checkmark & \checkmark & \checkmark &            & \checkmark &            &            &            & \checkmark & \checkmark  \\ 
+\hline
+R3  & \checkmark & \checkmark &            & \checkmark &            &            & \checkmark &            & \checkmark &            &            &            &            & \checkmark & \checkmark  \\ 
+\hline
+R4  & \checkmark & \checkmark &            & \checkmark &            &            &            & \checkmark &            &            &            &            &            & \checkmark & \checkmark  \\ 
+\hline
+R5  & \checkmark & \checkmark &            &            &            &            &            &            &            & \checkmark &            &            &            & \checkmark & \checkmark  \\ 
+\hline
+R6  & \checkmark & \checkmark & \checkmark &            & \checkmark &            & \checkmark &            &            & \checkmark &            &            &            & \checkmark & \checkmark  \\ 
+\hline
+R7  & \checkmark &            & \checkmark &            & \checkmark &            &            &            &            &            &            &            &            & \checkmark & \checkmark  \\ 
+\hline
+R8  & \checkmark &            & \checkmark &            & \checkmark &            &            &            &            &            &            &            &            & \checkmark & \checkmark  \\ 
+\hline
+R9  & \checkmark & \checkmark &            &            & \checkmark &            & \checkmark &            &            & \checkmark &            &            & \checkmark & \checkmark & \checkmark  \\ 
+\hline
+R10 & \checkmark & \checkmark &            & \checkmark &            &            & \checkmark &            &            & \checkmark &            &            &            & \checkmark & \checkmark  \\ 
+\hline
+R11 & \checkmark & \checkmark & \checkmark & \checkmark &            &            & \checkmark &            &            & \checkmark &            &            &            & \checkmark & \checkmark  \\ 
+\hline
+R12 & \checkmark & \checkmark &            & \checkmark &            &            & \checkmark &            &            & \checkmark &            &            &            & \checkmark & \checkmark  \\ 
+\hline
+R13 & \checkmark &            & \checkmark &            &            &            &            &            &            & \checkmark &            &            &            & \checkmark & \checkmark  \\ 
+\hline
+R14 & \checkmark &            & \checkmark & \checkmark &            &            &            &            &            & \checkmark &            &            &            & \checkmark & \checkmark  \\ 
+\hline
+R15 & \checkmark & \checkmark &            & \checkmark &            &            &            &            &            &            &            & \checkmark &            & \checkmark & \checkmark  \\ 
+\hline
+R16 & \checkmark & \checkmark &            & \checkmark &            &            &            &            &            &            &            & \checkmark &            & \checkmark & \checkmark  \\ 
+\hline
+R17 & \checkmark & \checkmark &            &            &            &            &            &            &            &            &            & \checkmark &            & \checkmark & \checkmark  \\ 
+\hline
+R18 & \checkmark & \checkmark &            &            &            &            &            &            &            &            &            & \checkmark &            & \checkmark & \checkmark  \\ 
+\hline
+R19 & \checkmark & \checkmark &            &            &            &            & \checkmark &            &            & \checkmark & \checkmark &            &            & \checkmark & \checkmark  \\ 
+\hline
+R20 & \checkmark & \checkmark &            &            &            &            & \checkmark &            &            & \checkmark & \checkmark &            &            & \checkmark & \checkmark  \\ 
+\hline
+R21 & \checkmark & \checkmark &            &            &            &            &            &            &            & \checkmark & \checkmark &            &            & \checkmark & \checkmark  \\ 
+\hline
+R22 & \checkmark &            &            &            &            &            &            &            &            &            &            &            &            & \checkmark & \checkmark  \\ 
+\hline
+R23 &            &            &            &            &            &            &            &            &            &            &            &            &            & \checkmark & \checkmark  \\ 
+\hline
+R24 & \checkmark & \checkmark &            &            &            &            & \checkmark &            &            & \checkmark & \checkmark &            &            & \checkmark & \checkmark  \\ 
+\hline
+R25 & \checkmark & \checkmark &            & \checkmark &            &            & \checkmark & \checkmark &            & \checkmark &            &            &            & \checkmark & \checkmark  \\
+\hline
+\end{tabular}
+\end{table}
+
+\end{landscape}
+\pagestyle{plain}%
+
+
+
+Legend:
+
+\begin{itemize}
+    \item \textbf{App (APP):} The mobile application providing access to notifications and dashboards.
+    \item \textbf{Webapp (WEB):} The web-based platform for dashboard functionalities without notifications.
+    \item \textbf{Notification Manager (NOT):} Delivers real-time alerts to the App.
+    \item \textbf{Dashboard Manager (DASH):} Manages dashboard functionalities for both App and Webapp.
+    \item \textbf{Recommendation Manager (REC):} Implements logic for matching users with internships.
+    \item \textbf{Auth Service (AUTH):} Handles authentication tasks with Firebase Auth.
+    \item \textbf{Profile Manager (PROF):} Manages user profiles and integrates with the CV Improver.
+    \item \textbf{Submission Improver (SUB):} Enhances company internship descriptions.
+    \item \textbf{CV Improver (CV):} Provides suggestions for improving student CVs.
+    \item \textbf{Internship Manager (INT):} Oversees internship operations, including tracking and modifications.
+    \item \textbf{Feedback Manager (FB):} Collects and organizes feedback on internships and the app.
+    \item \textbf{Selection Process Manager (SEL):} Manages the interview process and ranks candidates.
+    \item \textbf{Search Engine (SEARCH):} Enables searching for internships, companies, or students.
+    \item \textbf{Model (MODEL):} Manages data structures and communication with external layers.
+    \item \textbf{Firestore Cloud (FIRE):} Provides backend services for authentication and real-time data synchronization.
+\end{itemize}
+
+
+
+
+
+
 \newpage
 
 \section{Implementation, Integration and Test Plan}
 % Order for implementing and integrating subcomponents
 
 \subsection{Overview and Implementation Plan}
+
+This section outlines the implementation plan for the S\&C platform, combining the advantages of the \textbf{bottom-up} and \textbf{threads strategies} to ensure a robust and efficient development process.\\\\
+The \textbf{bottom-up strategy} begins by developing the foundational components at the "leaves" of the system's "uses" hierarchy, such as authentication, user management, and basic profile functionalities. These are self-contained modules that do not depend on higher-level components, avoiding the need for stubs. Instead, simple drivers are used to test these modules independently. As more modules are developed, they can replace drivers or require new ones. This approach allows for the creation of several working subsystems early in the process, which are progressively integrated into the final system, ensuring stability and a strong architectural foundation.\\\\
+The \textbf{threads strategy} focuses on delivering user-visible features by integrating portions of several modules that work together to provide a complete functionality, such as the recommendation system or internship search. This approach maximizes visible progress for users and stakeholders by delivering tangible results early in the development cycle. It reduces the reliance on drivers and stubs but can make the integration plan more complex, as the interdependencies between modules need to be carefully managed.\\\\
+By combining these strategies, the implementation process will:
+\begin{itemize}
+    \item Build a stable architecture by starting with bottom-up development.
+    \item Deliver functional features incrementally through the threads strategy, ensuring that visible progress is made early and continuously.
+    \item Gradually replace test drivers with actual components to minimize rework and streamline integration.
+    \item Balance stability and feature delivery, addressing dependencies as they arise and enabling parallel development.
+\end{itemize}
+
+This hybrid approach ensures iterative evolution, scalability, and alignment with user needs. The plan prioritizes core features such as login and registration, advances to critical functionalities like internship management and recommendations, and concludes with advanced tools such as CV and internship submission improvements.
+
+
+
 \subsection{Feature Identification}
 The following are the key features of the S\&C platform, categorized and ordered by implementation:
 
@@ -314,29 +545,32 @@ The following are the key features of the S\&C platform, categorized and ordered
     \item \textbf{Login and Registration Features} \\
     These features include secure login and registration for all users (students, companies, and universities). They encompass authentication methods such as \textit{Two-Factor Authentication (2FA)} via email and role-based access control to ensure that only authorized users can access specific functionalities. These are foundational to the app and will be implemented first to support the workflow of other features.
     
-    \item \textbf{Profile and Internship Management Features} \\
-    This feature includes the creation and management of user profiles and internships while excluding tools for improving CVs and internship submissions (that will be covered in a future point):
+    \item \textbf{Profile and Internship posting} \\
+    This feature includes the creation and management of user profiles finishing the work initiated in the previous feature. 
     \begin{itemize}
         \item \textbf{Profile Management}: Users (students, companies, and universities) can update their profiles with relevant details (e.g., skills, project postings).
-        \item \textbf{Internship Posting and Browsing}: 
-        \begin{itemize}
-            \item Companies can post internships, specifying terms, benefits, and requirements.
-            \item Students can browse internships using basic filtering options (e.g., domain, skills, or technologies).
-            \item Universities can monitor and oversee posted and active internships.
-        \end{itemize}
+        \item \textbf{Internship Posting}: Company can post on their profile internship specifying each details
     \end{itemize}
+    Things that will not be included here: 
+    \begin{itemize}
+        \item Tools for improving CVs and internship submissions.
+        \item Matching of students and internship. 
+    \end{itemize}
+    
+
     
     \item \textbf{Recommendation and Search Features} \\
     These features include the automated matching of students with internships based on skills, experiences, and preferences:
     \begin{itemize}
         \item \textbf{Recommendation System}: Uses basic statistical algorithms to suggest relevant internships to students.
-        \item \textbf{Search Engine}: Enables students to search internships by domain, company, or other criteria.
+        \item \textbf{Search Engine}: Enables students to search internships by domain, company, filtering out for example for the one offering a particular benefit etc... 
     \end{itemize}
 
     \item \textbf{Selection and Interview Management Features} \\
     This set includes all functionalities related to the selection process, such as:
     \begin{itemize}
-        \item \textbf{Questionnaires}: Pre-interview forms to streamline the evaluation process.
+        \item \textbf{Sending CV}: with particular focus on the fact the app will accept a submission of a CV only in a determined period of time before the interview process. (to know more look at the state diagram of the RASD document). 
+        \item \textbf{Psycho attitudinal tests}: Pre-interview forms to streamline the evaluation process.
         \item \textbf{Interview Scheduling}: Companies can schedule and manage interviews with students.
         \item \textbf{Candidate evaluation form}: Form provided to the company to streamline the interview process. The comments collected will then be processed to help the company rank students based on their interview performance to assist in the hiring process.
     \end{itemize}
@@ -351,10 +585,15 @@ The following are the key features of the S\&C platform, categorized and ordered
     \item \textbf{Notification Features} \\
     Real-time notifications and email alerts to keep users updated:
     \begin{itemize}
-        \item \textbf{App Notifications}: Alerts sent to students about internships and application statuses.
+        \item \textbf{App Notifications}: Alerts sent to students about: 
+        \begin{itemize}
+            \item New internships that matches the student profile
+            \item Whenever the Psycho attitudinal test is available
+            \item Whenever a new feedback for the interested part is available
+            \item As a reminder for a possible interview
+        \end{itemize}
         \item \textbf{Email Integration}: Sends updates about interviews, feedback, and 2FA codes via email.
     \end{itemize}
-    This set of features ensures seamless communication and depends on the proper functioning of all preceding features.
 
     \item \textbf{CV and Internship Submission Improver} \\
     This feature provides tools for improving user submissions:
@@ -365,13 +604,267 @@ The following are the key features of the S\&C platform, categorized and ordered
     This feature is highly advanced and optional. It will be implemented only after the core functionalities ([F1]–[F6]) are fully operational, as the app can function in a basic way without it.
 \end{enumerate}
 \subsection{Component Integration}
+ Here we will discuss what components will be implemented when we will create a new feature. In the following component diagrams we will not repeat the component that are already implemented but that don't massively participates in the feature we are implementing for clarity sake (for example in F7 that regards the improver we will not redraw the internship engine because it is not involved in this feature)
+
+\begin{enumerate}[label=\custombullet, leftmargin=*]
+
+\item \textbf{Login and Registration Features} \\
+First step is to set up correctly firebase cloud and the model. In this stage we set up just the function of the DB of firebase. 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\linewidth]{images/0TestPlan.png}
+\end{figure}
+% PlantUML code
+
+\begin{comment}
+@startuml
+component [<<component>> Driver] #palegreen
+component [<<component>> Model]
+component [<<component>> Firebase Cloud]
+
+[<<component>> Driver] -- [<<component>> Model]
+[<<component>> Model] -- [<<component>> Firebase Cloud]
+@enduml
+
+\end{comment}
+
+Once we are sure that the DB function in the correct way we proceed also in integrating in the firebase cloud the script and developing also the authorization component in order to make possible the login.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{images/1TestPlan.png}
+\end{figure}
+
+\begin{comment}
+@startuml
+' [F1] 
+component [<<component>> Driver] #palegreen
+component [<<component>> Auth Service]
+component [<<component>> Profile Manager]
+component [<<component>> Model]
+component [<<component>> Firebase Cloud]
+component [<<component>> Email Server]
+
+[<<component>> Driver] -- [<<component>> Auth Service]
+[<<component>> Driver] -- [<<component>> Profile Manager]
+[<<component>> Auth Service] -- [<<component>> Model]
+[<<component>> Profile Manager] -- [<<component>> Model]
+[<<component>> Model] -- [<<component>> Firebase Cloud]
+[<<component>> Firebase Cloud] -- [<<component>> Email Server]
+@enduml
+\end{comment}
+
+We did not expand further the Firebase cloud to keep diagrams simple. 
+
+    
+\item \textbf{Profile and Internship posting} \\
+
+In this stage we will basically finish the work done on the first feature. In particular while in the first feature we just made sure the authentication worked as expected here we will finish the model by detailing what there is in every user profile with particular attention given to the fact for example that just companies can posts internship, or that universities can see just the feedback provided or given by their students.  
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\linewidth]{images/2TestPlan.png}
+\end{figure}
+\begin{comment}
+@startuml
+' [F2] 
+component [<<component>> Driver] #palegreen
+component [<<component>> Profile Manager]
+component [<<component>> Internship Manager]
+component [<<component>> Model]
+component [<<component>> Firebase Cloud]
+
+[<<component>> Driver] -- [<<component>> Profile Manager]
+[<<component>> Profile Manager] -- [<<component>> Internship Manager]
+[<<component>> Internship Manager] -- [<<component>> Model]
+[<<component>> Model] -- [<<component>> Firebase Cloud]
+@enduml
+\end{comment}
+
+\item \textbf{Recommendation and Search Features} \\
+With the implementation of this feature we aim at developing a good search engine able to filter out internship offering based on the user preference and recommend to a student a specific internship based on his preferences
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{images/3TestPlan.png}
+\end{figure}
+\begin{comment}
+@startuml
+' [F3] 
+component [<<component>> Driver] #palegreen
+component [<<component>> Recommendation Manager]
+component [<<component>> Search Engine]
+component [<<component>> Profile Manager]
+component [<<component>> Model]
+component [<<component>> Firebase Cloud]
+
+[<<component>> Driver] -- [<<component>> Recommendation Manager]
+[<<component>> Driver] -- [<<component>> Search Engine]
+[<<component>> Recommendation Manager] -- [<<component>> Profile Manager]
+[<<component>> Recommendation Manager] -- [<<component>> Model]
+[<<component>> Search Engine] -- [<<component>> Model]
+[<<component>> Model] -- [<<component>> Firebase Cloud]
+@enduml
+\end{comment}
+
+
+\item \textbf{Selection and Interview Management Features} \\
+With this newly added feature we add the possibility for a student to be in an internship, for an internship to have statuses and we create the selection process manager so that the company can write comments on student. We will ensure that certain action can be done only in a particular stage of the internship for example that the comments can be added only when the status of the internship is in the selection process.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{images/4TestPlan.png}
+\end{figure}
+\begin{comment}
+@startuml
+' [F4] 
+component [<<component>> Driver] #palegreen
+component [<<component>> Profile Manager]
+component [<<component>> Internship Manager]
+component [<<component>> Selection Process Manager]
+component [<<component>> Model]
+component [<<component>> Firebase Cloud]
+
+[<<component>> Driver] -- [<<component>> Profile Manager]
+[<<component>> Profile Manager] -- [<<component>> Internship Manager]
+[<<component>> Driver] -- [<<component>> Selection Process Manager]
+[<<component>> Internship Manager] -- [<<component>> Model]
+[<<component>> Selection Process Manager] -- [<<component>> Model]
+[<<component>> Model] -- [<<component>> Firebase Cloud]
+@enduml
+\end{comment}
+
+\item \textbf{Feedback and Monitoring Features} \\
+With this new feature we will test that the feedback are correctly inserted in the db, in the right internship experience and only the authorized user can view them. 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{images/5TestPlan.png}
+\end{figure}
+\begin{comment}
+@startuml
+' [F5] 
+component [<<component>> Dashboard Manager] #palegreen
+component [<<component>> Profile Manager]
+component [<<component>> Internship Manager]
+component [<<component>> Feedback Manager]
+component [<<component>> Model]
+component [<<component>> Firebase Cloud]
+
+[<<component>> Dashboard Manager] -- [<<component>> Profile Manager]
+[<<component>> Profile Manager] -- [<<component>> Internship Manager]
+[<<component>> Internship Manager] -- [<<component>> Feedback Manager]
+[<<component>> Internship Manager] -- [<<component>> Model] 
+[<<component>> Feedback Manager] -- [<<component>> Model]
+[<<component>> Model] -- [<<component>> Firebase Cloud]
+@enduml
+\end{comment}
+
+\item \textbf{Notification Features} \\
+With this feature we aim at testing artificially that by modifying the model other interested user gets their notification as intended
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{images/6TestPlan.png}
+\end{figure}
+\begin{comment}
+@startuml
+' [F6] 
+component [<<component>> Dashboard Manager] #palegreen
+component [<<component>> Notification Manager]
+component [<<component>> Recommendation Manager]
+component [<<component>> Internship Manager]
+component [<<component>> Model]
+component [<<component>> Firebase Cloud]
+
+[<<component>> Dashboard Manager] -- [<<component>> Notification Manager]
+[<<component>> Notification Manager] -- [<<component>> Recommendation Manager]
+[<<component>> Notification Manager] -- [<<component>> Internship Manager]
+[<<component>> Recommendation Manager] -- [<<component>> Model]
+[<<component>> Internship Manager] -- [<<component>> Model]
+[<<component>> Model] -- [<<component>> Firebase Cloud]
+@enduml
+\end{comment}
+
+\item \textbf{CV and Internship Submission Improver} \\
+We will test that the tools works as intended and improve correctly the CV and the submission providing nice suggestion based on the database we have inserted and common sense.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{images/7TestPlan.png}
+\end{figure}
+\begin{comment}
+@startuml
+' [F7] 
+component [<<component>> Driver] #palegreen
+component [<<component>> Profile Manager]
+component [<<component>> CV Improver]
+component [<<component>> Submission Improver]
+component [<<component>> Model]
+component [<<component>> Firebase Cloud]
+
+[<<component>> Driver] -- [<<component>> Profile Manager]
+[<<component>> Profile Manager] -- [<<component>> CV Improver]
+[<<component>> Profile Manager] -- [<<component>> Submission Improver]
+[<<component>> CV Improver] -- [<<component>> Model]
+[<<component>> Submission Improver] -- [<<component>> Model]
+[<<component>> Model] -- [<<component>> Firebase Cloud]
+@enduml
+\end{comment}
+\end{enumerate}
+\textbf{View Layer}\\
+At the very last we will incorporate everything with the app for android and the webapp for other devices, we will build the Dashboard manager to communicate with it. Below there is one last diagrams where for practical reasons we omitted writing every managers summarizing it with the simple but effective "managers" component. Every managers is usually connected to the model so this is also a way to see our component view with an higher level of abstraction\\
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{images/FinalTestPlan.png}
+\end{figure}
+
+\begin{comment}
+@startuml
+component [<<component>> App]
+component [<<component>> WebApp]
+
+package "S&C System" {
+    component [<<component>> Notification Manager]
+    component [<<component>> Dashboard Manager]
+    component [<<component>> Managers]
+    component [<<component>> Model]
+
+    [<<component>> Notification Manager] -- [<<component>> Managers]
+    [<<component>> Dashboard Manager] -- [<<component>> Managers]
+    [<<component>> Managers] -- [<<component>> Model]
+}
+
+component [<<component>> Firebase Cloud]
+component [<<component>> Email Server]
+
+[<<component>> Model] -- [<<component>> Firebase Cloud]
+[<<component>> Firebase Cloud] -- [<<component>> Email Server]
+
+[<<component>> App] -- [<<component>> Dashboard Manager]
+[<<component>> App] -- [<<component>> Notification Manager]
+[<<component>> WebApp] -- [<<component>> Dashboard Manager]
+@enduml
+\end{comment}
+
+
+
 \subsection{System Testing strategy}
+
+Testing will help us see if everything works well together and if the introduction of a new feature did not bring other bugs into the system. To do so here are the main tests we will do:
+
+\begin{itemize}
+    \item \textbf{Functional Testing:} We will test if the features like internship creation, profile management, and recommendations work as expected and as described in the RASD document each time we implement a new feature, 
+
+    \item \textbf{Load Testing:} We will check for memory issues like leaks, buffer overflow and overall bad management of memory. 
+
+    \item \textbf{Performance Testing:} In this test, we will measure how fast the system responds under normal and heavy load. We will focus on parts like the \textit{Recommendation Manager} and the 2 improver to make sure there are no bottlenecks and the system can perform well.
+
+    \item \textbf{Stress Testing:} We will test what happens when the system is pushed to its limits, like when too many users connect at once or when resources are low. This is to check if the system can recover from failures.
+
+    \item \textbf{User Interface Testing:} We will check if the \textit{App} and \textit{WebApp} work on different devices and browsers. It is also important to test if the interface is easy to use for students, companies, and universities.
+\end{itemize}
 \newpage
 
 \section{Effort Spent}
 % Information on hours worked by each group member
 
-vspace{1cm}
 
 \begin{center}
 
@@ -386,9 +879,9 @@ vspace{1cm}
         \hline
         2 & 3\\
         \hline
-        3 & \\
+        3 & 1\\
         \hline
-        4 & \\
+        4 & 5\\
         \hline
         5 & 8\\
         \hline
@@ -447,5 +940,20 @@ vspace{1cm}
 
 \section{References}
 % List of reference documents
+
+\begin{itemize}
+    \item The Requirement Engineering and Design Project specification document A.Y. 2024/2025.
+    \item IEEE Standard 1016:2009 System design - Software design descriptions
+    \item Elisabetta Di Nitto - Software Engineering 2 PoliMi Slides (AY 2024/2025)
+\end{itemize}
+
+\subsection{Used tools}
+\begin{itemize}
+    \item Visual Paradigms for component view diagrams.
+    \item PlantUML for other UML diagrams including sequence diagrams. 
+    \item Flutter for the User interfaces.
+    \item Overleaf for writing this document.
+    \item Google documents for the group organization with deadlines for the completion of the various parts. 
+\end{itemize}
 
 \end{document}
