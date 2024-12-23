@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import '../../models/student.dart';
+import '../../models/internship.dart';
 
 class StudentDetailPage extends StatefulWidget {
   final String studentName;
+  final String? source;
+  final String companyId;
 
-  StudentDetailPage({Key? key, required this.studentName}) : super(key: key);
+  StudentDetailPage({Key? key, required this.studentName, this.source, required this.companyId}) : super(key: key);
 
   @override
   _StudentDetailPageState createState() => _StudentDetailPageState();
@@ -18,6 +21,35 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
     super.initState();
     // Fetch the student by name asynchronously
     student = Student.getStudentByField('name', widget.studentName);
+  }
+
+  Future<void> _showInternshipList(BuildContext context) async {
+    List<Internship> internships = await Internship.getByCompany(widget.companyId);
+
+    List<Internship> filteredInternships = internships
+        .where((internship) =>
+    internship.status == 'CVcollection' || internship.status == 'Interviewing')
+        .toList();
+
+    showModalBottomSheet(
+      context: context,
+      builder: (BuildContext context) {
+        return ListView.builder(
+          itemCount: filteredInternships.length,
+          itemBuilder: (context, index) {
+            final internship = filteredInternships[index];
+            return ListTile(
+              title: Text(internship.title),
+              subtitle: Text(internship.status),
+              onTap: () {
+                // Handle internship selection logic here
+                Navigator.pop(context);
+              },
+            );
+          },
+        );
+      },
+    );
   }
 
   @override
@@ -63,34 +95,26 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
                   'Phone: ${student.phone.isNotEmpty ? student.phone : 'Not provided'}',
                   style: TextStyle(fontSize: 16),
                 ),
-                SizedBox(height: 10),
-                Text(
-                  'Skills:',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                ),
-                SizedBox(height: 5),
-                student.cv['skills'] != null && (student.cv['skills']).isNotEmpty
-                    ? Wrap(
-                  spacing: 8.0,
-                  runSpacing: 4.0,
-                  children: (student.cv['skills'])
-                      .map((skill) => Chip(label: Text(skill)))
-                      .toList(),
-                )
-                    : Text(
-                  'No skills listed',
-                  style: TextStyle(fontSize: 14, color: Colors.grey),
-                ),
                 SizedBox(height: 20),
-                Text(
-                  'Bio:',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                ),
-                SizedBox(height: 5),
-                Text(
-                  student.bio.isNotEmpty ? student.bio : 'No bio provided',
-                  style: TextStyle(fontSize: 14, color: Colors.grey),
-                ),
+                Expanded(child: Container()), // Push the button to the bottom
+                if (widget.source == 'company_homepage') // Conditionally show the button
+                  Align(
+                    alignment: Alignment.bottomCenter,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.green, // Set the button color to green
+                        padding: EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      onPressed: () => _showInternshipList(context),
+                      child: Text(
+                        'Invite',
+                        style: TextStyle(fontSize: 18, color: Colors.white),
+                      ),
+                    ),
+                  ),
               ],
             ),
           );

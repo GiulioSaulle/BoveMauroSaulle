@@ -161,4 +161,31 @@ class Internship {
       throw Exception("Error fetching internships by tasks: $e");
     }
   }
+
+  // Retrieves internships for a specific company
+  static Future<List<Internship>> getByCompany(String companyId) async {
+    try {
+      QuerySnapshot snapshot = await FirebaseFirestore.instance
+          .collection('internships')
+          .where('companyId', isEqualTo: companyId)
+          .get();
+
+      return snapshot.docs.map((doc) => Internship.fromDocument(doc)).toList();
+    } catch (e) {
+      throw Exception("Error fetching internships for company: $e");
+    }
+  }
+
+  Future<void> addFeedback(String studentId, String note) async {
+    try {
+      print(studentId);
+
+      await _firestore.collection('feedback').doc(studentId).update({
+        'note': note});
+      print('Feedback added successfully for student $studentId.');
+    } catch (e) {
+      throw Exception('Error adding feedback: $e');
+    }
+  }
+
 }

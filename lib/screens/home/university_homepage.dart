@@ -216,6 +216,7 @@ class _UniversityHomePageState extends State<UniversityHomePage>
                   students: _students,
                   searchQuery: _searchQuery,
                   source: "university_homepage",
+                  companyId: "",
                 ),
                 buildUniversityList(
                   universities: _universities,

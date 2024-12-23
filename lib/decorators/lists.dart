@@ -5,6 +5,7 @@ import '../../models/student.dart';
 import '../../models/university.dart';
 import '../../decorators/tiles.dart';
 import '../screens/home/company_homepage.dart';
+import '../screens/internship_company/internship_interview.dart';
 import '../screens/internship_student/internship_status_student.dart';
 import '../screens/internship_university/internship_monitor_uni.dart';
 import '../screens/internship_company/internship_status_company.dart';
@@ -48,6 +49,7 @@ Widget buildInternshipList({required List<Internship> internships, required Stri
               ),
             );}
           else {
+            if(internship.status=='CVcollection'){
             Navigator.push(
               context,
               MaterialPageRoute(
@@ -58,16 +60,28 @@ Widget buildInternshipList({required List<Internship> internships, required Stri
             ).then((value){
               if (value == true) {
                 onRefresh!();
-              }
-            })
-            ;}
-        },
+              }});}
+            else if (internship.status=='Interviewing'){
+              Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => CompanyInternshipInterview(
+                      internship: internship,
+                    ),
+                  )
+              ).then((value){
+                if (value == true) {
+                  onRefresh!();
+                }
+              });}
+            }
+          }
       );
     },
   );
 }
 
-Widget buildStudentList({ required List<Student> students, required String searchQuery, required String source}) {
+Widget buildStudentList({ required List<Student> students, required String searchQuery, required String source, required String companyId}) {
   final filteredStudents = students.where((student) {
     final name = student.name.toLowerCase();
     final email = student.email.toLowerCase();
@@ -91,6 +105,8 @@ Widget buildStudentList({ required List<Student> students, required String searc
               MaterialPageRoute(
                 builder: (context) => StudentDetailPage(
                   studentName: student.name,
+                  source: source,
+                  companyId: companyId,
                 ),
               ),
             );}

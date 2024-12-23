@@ -272,7 +272,7 @@ class _CompanyInternshipStatusState extends State<CompanyInternshipStatus> {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => StudentDetailPage(studentName: applicant['name']!),
+                              builder: (context) => StudentDetailPage(studentName: applicant['name']!, companyId: "",),
                               ),
                             );
                         },

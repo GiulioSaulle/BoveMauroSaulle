@@ -237,6 +237,7 @@ class _CompanyHomePageState extends State<CompanyHomePage> with SingleTickerProv
                   students: _students,
                   searchQuery: _searchQuery,
                   source: "company_homepage",
+                  companyId: widget.company.uid,
                 ),
                 buildUniversityList(
                   universities: _universities,
