@@ -2,11 +2,13 @@
   import 'package:cloud_firestore/cloud_firestore.dart';
   import 'package:intl/intl.dart';
   import '../../models/internship.dart';
+  import '../../models/company.dart';
+  import '../home/company_homepage.dart';
   
   class CreateInternshipPage extends StatefulWidget {
-    final String companyId; // Accept companyId as an argument
-  
-    const CreateInternshipPage({Key? key, required this.companyId}) : super(key: key);
+    final Company company;
+
+    const CreateInternshipPage({Key? key, required this.company}) : super(key: key);
   
     @override
     State<CreateInternshipPage> createState() => _CreateInternshipPageState();
@@ -26,6 +28,16 @@
     DateTime _cvCollectionDeadline = DateTime.now();
 
     Future<void> _submitInternship() async {
+      if (_cvCollectionDeadline.isAfter(_startingDate)) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('CV Collection Deadline cannot be after the Starting Date!'),
+            backgroundColor: Colors.red,
+          ),
+        );
+        return; // Stop the submission process
+      }
+
       if (_formKey.currentState!.validate()) {
         try {
           final endingDate = _monthsToAdd != null
@@ -42,17 +54,27 @@
             endingDate: endingDate!,
             cvCollectionDeadline: _cvCollectionDeadline,
             status: _selectedStatus,
-            companyId: widget.companyId,
+            companyId: widget.company.uid,
+            companyName: widget.company.name,
             applications: [],
+            employee: '',
           );
-  
-          await internship.create(widget.companyId); // Pass companyId here
-  
+
+          await internship.create(widget.company.uid);
+
+          //TODO refetch the internships to the homepage after updating it
+
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text('Internship created successfully!')),
           );
-  
-          Navigator.pop(context);
+
+
+
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (context) => CompanyHomePage(company: widget.company,)),
+          );
+
         } catch (e) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text('Error creating internship: $e')),
@@ -184,7 +206,7 @@
                   },
                 ),
                 SizedBox(height: 16),
-  
+
                 ListTile(
                   title: Text('CV Collection Deadline: ${DateFormat.yMMMd().format(_cvCollectionDeadline)}'),
                   trailing: Icon(Icons.calendar_today),
@@ -202,6 +224,7 @@
                     }
                   },
                 ),
+
                 SizedBox(height: 16),
   
                 DropdownButtonFormField<String>(

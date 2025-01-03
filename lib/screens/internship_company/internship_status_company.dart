@@ -85,9 +85,7 @@ class _CompanyInternshipStatusState extends State<CompanyInternshipStatus> {
 
   Future<void> _rejectApplicant(String applicantId) async {
     try {
-      await FirebaseFirestore.instance.collection('internships').doc(_currentInternship.id).update({
-        'applications': FieldValue.arrayRemove([applicantId]),
-      });
+      widget.internship.rejectApplicant(applicantId, widget.internship.id);
 
       setState(() {
         _applicants.removeWhere((applicant) => applicant['id'] == applicantId);
@@ -228,6 +226,11 @@ class _CompanyInternshipStatusState extends State<CompanyInternshipStatus> {
                   backgroundColor: Colors.blue.shade100,
                 );
               }).toList(),
+            ),
+            SizedBox(height: 16),
+            Text(
+              "Company: ${widget.internship.companyName}",
+              style: TextStyle(fontWeight: FontWeight.bold),
             ),
             SizedBox(height: 16),
             Text(

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../models/internship.dart';
 import '../../services/notification_services/notification.dart';
+import '../feedback/feedback_student.dart';
 
 class InternshipDetailPage extends StatefulWidget {
   final Internship internship;
@@ -137,6 +138,11 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
             ),
             SizedBox(height: 16),
             Text(
+              "Company: ${widget.internship.companyName}",
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+            SizedBox(height: 16),
+            Text(
               "Start Date: ${_formatDate(startDate)}",
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
@@ -153,10 +159,12 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Padding(
+          if (widget.internship.status == "CVcollection")
+            Padding(
             padding: const EdgeInsets.symmetric(vertical: 8.0),
-            child: Text(
-              "Application Deadline: ${_formatDate(cvDeadline)}",
+            child: Text( !_isApplied ?
+              "Application Deadline: ${_formatDate(cvDeadline)}" :
+              "You applied for this internship!",
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
           ),
@@ -166,7 +174,7 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  if (_isApplied)
+                  if (_isApplied && widget.internship.status == "CVcollection")
                     ElevatedButton(
                       onPressed: _retire,
                       style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
@@ -175,13 +183,37 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
                         style: TextStyle(color: Colors.white),
                       ),
                     ),
-                  if (!_isApplied && DateTime.now().isBefore(cvDeadline))
+                  if (!_isApplied && DateTime.now().isBefore(cvDeadline) && widget.internship.status == "CVcollection")
                     ElevatedButton(
                       onPressed: _apply,
                       style: ElevatedButton.styleFrom(backgroundColor: Colors.blue),
                       child: Text(
                         "Apply",
                         style: TextStyle(color: Colors.white),
+                      ),
+                    ),
+                  if (widget.internship.status == "Ongoing")
+                    Padding(
+                      padding: const EdgeInsets.only(top: 16.0),
+                      child: ElevatedButton(
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => FeedbackStudent(
+                                internshipId: widget.internship.id,
+                                studentId: widget.studentId,
+                              ),
+                            ),
+                          );
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.green,
+                        ),
+                        child: Text(
+                          "Give Feedback",
+                          style: TextStyle(color: Colors.white),
+                        ),
                       ),
                     ),
                 ],

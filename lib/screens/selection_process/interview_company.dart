@@ -1,16 +1,18 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 //import 'package:jitsi_meet_wrapper/jitsi_meet_wrapper.dart';
 import '../../models/student.dart';
 import '../../models/internship.dart';
+import '../internship_company/student_detail.dart';
 
 class InterviewCompanyPage extends StatefulWidget {
   final String studentName;
-  final String internshipId;
+  final Internship internship;
 
   const InterviewCompanyPage({
     Key? key,
     required this.studentName,
-    required this.internshipId,
+    required this.internship,
   }) : super(key: key);
 
   @override
@@ -51,17 +53,6 @@ class _InterviewCompanyPageState extends State<InterviewCompanyPage> {
     }
 
     try {
-      /*await JitsiMeetWrapper.joinMeeting(
-        options: JitsiMeetingOptions(
-          roomNameOrUrl: widget.studentName + widget.internshipId,
-          userDisplayName: "Company Interviewer",
-          userEmail: student?.email, // Optional
-          isAudioMuted: false,
-          isVideoMuted: false,
-        ),
-      );
-
-       */
     } catch (e) {
       print('Error starting video call: $e');
       ScaffoldMessenger.of(context).showSnackBar(
@@ -87,7 +78,17 @@ class _InterviewCompanyPageState extends State<InterviewCompanyPage> {
     }
 
     try {
-      await internship?.addFeedback(student!.uid, note);
+      print(widget.internship.id);
+      print(student!.uid);
+      print(_noteController.text);
+      /*await FirebaseFirestore.instance.collection('feedback').add({
+        'studentId': student!.uid,
+        'internshipId': widget.internshipId,
+        'note': note,
+      });
+
+       */
+      await widget.internship.addFeedback(student!.uid, widget.internship.id, _noteController.text);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Feedback saved successfully!')),
       );
@@ -100,6 +101,12 @@ class _InterviewCompanyPageState extends State<InterviewCompanyPage> {
     }
   }
 
+  Future<void> _handleHiring() async {
+
+  }
+
+
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -108,10 +115,6 @@ class _InterviewCompanyPageState extends State<InterviewCompanyPage> {
           ? const Center(child: CircularProgressIndicator())
           : Column(
         children: [
-          ElevatedButton(
-            onPressed: _startVideoCall,
-            child: const Text('Start Video Call'),
-          ),
           Padding(
             padding: const EdgeInsets.all(16.0),
             child: Column(
@@ -139,11 +142,7 @@ class _InterviewCompanyPageState extends State<InterviewCompanyPage> {
                   children: [
                     ElevatedButton(
                       onPressed: () {
-                        Navigator.pushReplacementNamed(
-                          context,
-                          '/CompanyInternshipInterview',
-                          arguments: {'internshipId': widget.internshipId},
-                        );
+                        Navigator.pop(context);
                       },
                       child: const Text('Close'),
                     ),

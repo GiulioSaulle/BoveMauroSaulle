@@ -11,7 +11,9 @@ class Internship {
   DateTime cvCollectionDeadline;
   String status;
   String companyId;
+  String companyName;
   List<String> applications;
+  String employee;
 
 
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
@@ -38,7 +40,9 @@ class Internship {
     required this.cvCollectionDeadline,
     required this.status,
     required this.companyId,
+    required this.companyName,
     required this.applications,
+    required this.employee,
   });
 
   Map<String, dynamic> toMap() {
@@ -52,7 +56,9 @@ class Internship {
       'cvCollectionDeadline': Timestamp.fromDate(cvCollectionDeadline),
       'status': status,
       'companyId': companyId,
+      'companyName': companyName,
       'applications': applications,
+      'employee': employee,
     };
   }
 
@@ -70,7 +76,9 @@ class Internship {
       cvCollectionDeadline: (data['cvCollectionDeadline'] as Timestamp).toDate(),
       status: data['status'] ?? 'CVcollection',
       companyId: data['companyId'] ?? '',
+      companyName: data['companyName'] ?? 'Unknown',
       applications: List<String>.from(data['applications'] ?? []),
+      employee: data['employee'] ?? '',
     );
   }
 
@@ -110,9 +118,12 @@ class Internship {
       }
       if (updatedData.containsKey('status')) status = updatedData['status'];
       if (updatedData.containsKey('companyId')) companyId = updatedData['companyId'];
+      //this shouldn't be used
+      //if (updatedData.containsKey('companyName')) companyName = updatedData['companyName'];
       if (updatedData.containsKey('applications')) {
         applications = List<String>.from(updatedData['applications']);
       }
+      if (updatedData.containsKey('employee')) employee = updatedData['employee'];
     } catch (e) {
       throw Exception("Error updating internship: $e");
     }
@@ -176,16 +187,109 @@ class Internship {
     }
   }
 
-  Future<void> addFeedback(String studentId, String note) async {
-    try {
-      print(studentId);
 
-      await _firestore.collection('feedback').doc(studentId).update({
-        'note': note});
-      print('Feedback added successfully for student $studentId.');
+  Future<void> addFeedback(String studentId, String internshipId, String note) async {
+    try {
+      print(internshipId);
+      print(studentId);
+      print(note);
+      // Add a new feedback document to the 'feedback' collection
+      await _firestore.collection('feedback').add({
+        'studentId': studentId,
+        'internshipId': internshipId,
+        'note': note,
+        'timestamp': Timestamp.now(),
+      });
+
+      print('Feedback added successfully for student $studentId on internship $internshipId.');
     } catch (e) {
+      print('Error adding feedback: $e'); // Log the error
       throw Exception('Error adding feedback: $e');
     }
   }
 
+  Future<QuerySnapshot> getFeedback(String studentId, String internshipId) async {
+    try {
+      QuerySnapshot snapshot = await _firestore
+          .collection('feedback')
+          .where('studentId', isEqualTo: studentId)
+          .where('internshipId', isEqualTo: internshipId)
+          .get();
+
+      return snapshot; // Contains documents matching the query
+    } catch (e) {
+      print('Error retrieving feedback: $e');
+      throw Exception('Error retrieving feedback: $e');
+    }
+  }
+
+  Future<QuerySnapshot> getPreviousFeedback(String studentId) async {
+    try {
+      QuerySnapshot snapshot = await _firestore
+          .collection('feedback')
+          .where('studentId', isEqualTo: studentId)
+          .get();
+
+      return snapshot; // Contains documents matching the query
+    } catch (e) {
+      print('Error retrieving feedback: $e');
+      throw Exception('Error retrieving feedback: $e');
+    }
+  }
+
+  //to check if there is a feedback
+  Future<bool> _checkFeedback(String studentId, String internshipId) async {
+    try {
+      QuerySnapshot feedbackSnapshot = await FirebaseFirestore.instance
+          .collection('feedback')
+          .where('internshipId', isEqualTo: internshipId)
+          .where('studentId', isEqualTo: studentId)
+          .get();
+
+      if (feedbackSnapshot.docs.isNotEmpty) {
+        return true;
+      }
+    } catch (e) {
+      print('Error checking feedback: $e');
+    }
+    return false;
+  }
+
+  Future<void> rejectApplicant(String applicantId, String internshipId) async {
+    try {
+      await FirebaseFirestore.instance.collection('internships').doc(internshipId).update({
+        'applications': FieldValue.arrayRemove([applicantId]),
+      });
+    } catch (e) {
+        print('Error rejecting applicant: $e');
+    }
+  }
+
+  void hireAppliant(String studentId, String internshipName, String internshipId) async {
+    try {
+      // Construct the notification message
+      final message = {
+        'title': 'Internship Acceptation',
+        'message': 'Congratulations! You have been accepted for the internship $internshipName.',
+        'timestamp': Timestamp.now(),
+        'sender': companyName,
+        'isRead': false,
+        'internshipId' : internshipId,
+        'companyId' : companyId,
+      };
+
+      // Save the notification in the student's Firestore messages collection
+      await FirebaseFirestore.instance
+          .collection('messages')
+          .doc(studentId)
+          .collection('application')
+          .add(message);
+
+    } catch (e) {
+      print('Error sending notification: $e');
+    }
+  }
+
+
+//TODO handle the deletion of the internship id
 }

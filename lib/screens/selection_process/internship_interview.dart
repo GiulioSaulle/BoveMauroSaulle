@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:percent_indicator/linear_percent_indicator.dart';
 import 'package:intl/intl.dart';
+import 'package:swe2/screens/selection_process/student_detail_feedback.dart';
 import '../../models/student.dart';
 import '../../models/status.dart';
-import '../selection_process/interview_company.dart';
-import 'student_detail.dart';
+import 'interview_company.dart';
+import '../internship_company/student_detail.dart';
 import '../../models/internship.dart';
-import 'internship_edit.dart';
+import '../internship_company/internship_edit.dart';
 
 class CompanyInternshipInterview extends StatefulWidget {
   final Internship internship;
@@ -22,6 +23,7 @@ class _CompanyInternshipInterviewState extends State<CompanyInternshipInterview>
   late Internship _currentInternship;
   List<Map<String, String>> _applicants = [];
   late String _currentStatus;
+  bool hasFeedback = false;
 
   @override
   void initState() {
@@ -68,26 +70,27 @@ class _CompanyInternshipInterviewState extends State<CompanyInternshipInterview>
     }
   }
 
-  double _getProgressValue(DateTime startDate) {
-    final DateTime now = DateTime.now();
-    final totalDays = 14.0; // The total range we are considering (14 days)
-    final remainingDays = startDate.difference(now).inDays.toDouble();
 
-    // Ensure the value is clamped between 0 and 1
-    return ((totalDays - remainingDays) / totalDays).clamp(0.0, 1.0);
+  double _getProgressValue(DateTime startDate, DateTime collectionDate) {
+    final DateTime now = DateTime.now();
+    final int progress = startDate.difference(DateTime.now()).inDays;
+    final int total = startDate.difference(collectionDate).inDays;
+
+    return 1 - progress/total;
   }
 
   Color _getBarColor(double progress) {
-    // Convert progress back to days for color decision
-    final remainingDays = (1 - progress) * 14; // Map progress to remaining days
-    if (remainingDays >= 14) {
-      return Colors.green;
-    } else if (remainingDays < 14 && remainingDays > 7) {
-      return Colors.yellow;
-    } else {
-      return Colors.red;
-    }
+    // Assuming progress is a value between 0.0 and 1.0
+    print(progress);
+      if (progress > 0.5) {
+        // Interpolate between red and yellow
+        return Color.lerp(Colors.red, Colors.yellow, progress * 2)!;
+      } else {
+        // Interpolate between yellow and green
+        return Color.lerp(Colors.yellow, Colors.green, (progress - 0.5) * 2)!;
+      }
   }
+
 
 
   Future<void> _deleteInternship() async {
@@ -113,8 +116,9 @@ class _CompanyInternshipInterviewState extends State<CompanyInternshipInterview>
   Widget build(BuildContext context) {
     DateTime startDate = widget.internship.startingDate;
     DateTime endDate = widget.internship.endingDate;
+    DateTime collectionDate = widget.internship.cvCollectionDeadline;
     List<String> tasks = widget.internship.tasks;
-    final progress = _getProgressValue(startDate);
+    final progress = _getProgressValue(startDate, collectionDate);
 
     return Scaffold(
       appBar: AppBar(
@@ -207,6 +211,24 @@ class _CompanyInternshipInterviewState extends State<CompanyInternshipInterview>
                       children: [
                         ElevatedButton(
                           style: ElevatedButton.styleFrom(
+                            foregroundColor: Colors.white, backgroundColor: Colors.green,
+                          ),
+                          child: Text("Review"),
+                          onPressed: () async {
+                            // Navigate to the StudentDetailPage
+                            Student? student = await Student.getStudentByField("name", applicant['name']!);
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => StudentDetailFeedback(student: student, companyId: widget.internship.companyId, internship: widget.internship),
+                              ),
+                            );
+                          },
+                        ),
+                        SizedBox(width: 8), // Add spacing between buttons
+
+                        ElevatedButton(
+                          style: ElevatedButton.styleFrom(
                             foregroundColor: Colors.white, backgroundColor: Colors.blue, // Text color
                           ),
                           child: Text("Interview"),
@@ -215,7 +237,7 @@ class _CompanyInternshipInterviewState extends State<CompanyInternshipInterview>
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => InterviewCompanyPage(studentName: applicant['name']!, internshipId: widget.internship.id,),
+                                builder: (context) => InterviewCompanyPage(studentName: applicant['name']!, internship: widget.internship,),
                               ),
                             );
                           },
@@ -238,7 +260,7 @@ class _CompanyInternshipInterviewState extends State<CompanyInternshipInterview>
           progressColor: _getBarColor(progress),
           barRadius: const Radius.circular(10),
           center: Text(
-            "Internship starts in: ${DateTime.now().difference(startDate).inDays} days",
+            "Internship starts in: ${-DateTime.now().difference(startDate).inDays} days",
             style: const TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold, color: Colors.black),
           ),
           animation: true,
