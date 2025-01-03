@@ -1,0 +1,131 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_rating_bar/flutter_rating_bar.dart';
+import 'package:intl/intl.dart';
+
+class FeedbackCompany extends StatefulWidget {
+  final String internshipId;
+  final String companyId;
+
+  FeedbackCompany({required this.internshipId, required this.companyId});
+
+  @override
+  _FeedbackCompanyState createState() => _FeedbackCompanyState();
+}
+
+class _FeedbackCompanyState extends State<FeedbackCompany> {
+  final TextEditingController _commentController = TextEditingController();
+  double _punctualityRating = 0;
+  double _skillLevelRating = 0;
+  double _workEthicRating = 0;
+
+  Future<void> _submitFeedback() async {
+    try {
+      // Replace with actual Firebase save logic
+      print('Feedback submitted:');
+      print('Comments: ${_commentController.text}');
+      print('Punctuality: $_punctualityRating');
+      print('Skill Level: $_skillLevelRating');
+      print('Work Ethic: $_workEthicRating');
+      print('Date: ${DateFormat('yyyy-MM-dd').format(DateTime.now())}');
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Feedback submitted successfully.')),
+      );
+
+      Navigator.pop(context);
+    } catch (e) {
+      print('Error submitting feedback: $e');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error submitting feedback. Please try again.')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Give Company Feedback'),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TextField(
+                controller: _commentController,
+                maxLines: 3,
+                decoration: InputDecoration(
+                  labelText: 'Comments',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              SizedBox(height: 16),
+              Text('Punctuality'),
+              RatingBar.builder(
+                initialRating: 0,
+                minRating: 1,
+                direction: Axis.horizontal,
+                allowHalfRating: true,
+                itemCount: 5,
+                itemBuilder: (context, _) => Icon(
+                  Icons.star,
+                  color: Colors.amber,
+                ),
+                onRatingUpdate: (rating) {
+                  setState(() {
+                    _punctualityRating = rating;
+                  });
+                },
+              ),
+              SizedBox(height: 16),
+              Text('Skill Level'),
+              RatingBar.builder(
+                initialRating: 0,
+                minRating: 1,
+                direction: Axis.horizontal,
+                allowHalfRating: true,
+                itemCount: 5,
+                itemBuilder: (context, _) => Icon(
+                  Icons.star,
+                  color: Colors.amber,
+                ),
+                onRatingUpdate: (rating) {
+                  setState(() {
+                    _skillLevelRating = rating;
+                  });
+                },
+              ),
+              SizedBox(height: 16),
+              Text('Work Ethic'),
+              RatingBar.builder(
+                initialRating: 0,
+                minRating: 1,
+                direction: Axis.horizontal,
+                allowHalfRating: true,
+                itemCount: 5,
+                itemBuilder: (context, _) => Icon(
+                  Icons.star,
+                  color: Colors.amber,
+                ),
+                onRatingUpdate: (rating) {
+                  setState(() {
+                    _workEthicRating = rating;
+                  });
+                },
+              ),
+              SizedBox(height: 32),
+              Center(
+                child: ElevatedButton(
+                  onPressed: _submitFeedback,
+                  child: Text('Submit Feedback'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
