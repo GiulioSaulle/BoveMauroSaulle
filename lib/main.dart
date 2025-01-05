@@ -1,8 +1,10 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:cloud_firestore/cloud_firestore.dart'; // Per Firestore
 import 'package:swe2/loading_page.dart';
-import 'screens/home/student_homepage.dart';
 import 'screens/authentication/signin.dart';
 import 'firebase_options.dart';
 
@@ -11,78 +13,83 @@ void main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
-  User? user = FirebaseAuth.instance.currentUser;
+
+  FirebaseAuth auth = FirebaseAuth.instance;
+  User? user = auth.currentUser;
+
+  // Obtain push notification permissions
+  final messaging = FirebaseMessaging.instance;
+  final settings = await messaging.requestPermission(
+    alert: true,
+    announcement: false,
+    badge: true,
+    carPlay: false,
+    criticalAlert: false,
+    provisional: false,
+    sound: true,
+  );
+
+  //to debug purpose on authorization
+  if (kDebugMode) {
+    print('Permission granted: ${settings.authorizationStatus}');
+  }
+
+  // Handle token asynchronously while running the app
+  //debug print of user
+  print("user is:");
+  print(user);
+
+  if (user != null) {
+    handleFCMToken(user.uid);
+  }
+
+  //call app method
   runApp(MyApp(user: user));
 }
 
+//handle token and save it on DB, used for notifications badge
+//takes note of creation date and platform
+Future<void> handleFCMToken(String uid) async {
+  try {
+    String? token = await FirebaseMessaging.instance.getToken();
+    if (token != null) {
+      await FirebaseFirestore.instance.collection('tokens').doc(uid).set({
+        'token': token,
+        'createdAt': FieldValue.serverTimestamp(),
+        'platform': defaultTargetPlatform.toString(),
+      });
+      if (kDebugMode) {
+        print('Token saved for user $uid');
+      }
+    }
+  } catch (e) {
+    if (kDebugMode) {
+      print('Error saving FCM token: $e');
+    }
+  }
+}
+
+//App initialization with current user param
 class MyApp extends StatelessWidget {
   User? user;
 
-  MyApp({super.key,  required this.user});
+  MyApp({super.key, required this.user});
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-        debugShowCheckedModeBanner: false,
-        title: 'Students & Companies',
-        theme: ThemeData(
-          primarySwatch: Colors.orange,
-          primaryColor: Colors.white,
-        ),
-        home:  user!=null? LoadingPage(user:user!): const SignIn(),
-        routes: {
-          //'/registration': (context) => const RegistrationPage(authService: AuthService(),),
-          '/signIn' : (context) => const SignIn(),
-        }
-    );
-  }
-}
-
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
-
-  final String title;
-
-  @override
-  State<MyHomePage> createState() => _MyHomePageState();
-}
-
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
-
-  void _incrementCounter() {
-    setState(() {
-      _counter++;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        title: Text(widget.title),
+      debugShowCheckedModeBanner: false,
+      title: 'Students & Companies',
+      theme: ThemeData(
+        primarySwatch: Colors.orange,
+        primaryColor: Colors.white,
       ),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            const Text(
-              'You have pushed the button this many times:',
-            ),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-          ],
-        ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
-      ), // This trailing comma makes auto-formatting nicer for build methods.
+      //charge loading page if user is not null => if user is already logged in
+      //charge sign in page if user has logged out or is his first time
+      home: user != null ? LoadingPage(user: user!) : const SignIn(),
+      routes: {
+        '/signIn': (context) => const SignIn(),
+      },
     );
   }
 }
