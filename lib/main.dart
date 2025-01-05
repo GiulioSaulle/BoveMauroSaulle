@@ -3,7 +3,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:cloud_firestore/cloud_firestore.dart'; // Per Firestore
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:swe2/loading_page.dart';
 import 'screens/authentication/signin.dart';
 import 'firebase_options.dart';
@@ -39,34 +39,8 @@ void main() async {
   print("user is:");
   print(user);
 
-  if (user != null) {
-    handleFCMToken(user.uid);
-  }
-
   //call app method
   runApp(MyApp(user: user));
-}
-
-//handle token and save it on DB, used for notifications badge
-//takes note of creation date and platform
-Future<void> handleFCMToken(String uid) async {
-  try {
-    String? token = await FirebaseMessaging.instance.getToken();
-    if (token != null) {
-      await FirebaseFirestore.instance.collection('tokens').doc(uid).set({
-        'token': token,
-        'createdAt': FieldValue.serverTimestamp(),
-        'platform': defaultTargetPlatform.toString(),
-      });
-      if (kDebugMode) {
-        print('Token saved for user $uid');
-      }
-    }
-  } catch (e) {
-    if (kDebugMode) {
-      print('Error saving FCM token: $e');
-    }
-  }
 }
 
 //App initialization with current user param
