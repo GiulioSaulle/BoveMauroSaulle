@@ -190,6 +190,42 @@ class Student {
     }
   }
 
+  //fetch the notification that are not yet read
+  Stream<QuerySnapshot> getUnreadMessagesStream(String studentId) {
+    return _firestore
+        .collection('messages')
+        .doc(studentId)
+        .collection('application')
+        .where('isRead', isEqualTo: false)
+        .snapshots();
+  }
+
+  //fetch the notification from db
+  Stream<QuerySnapshot> getMessagesStream(String studentId) {
+    return _firestore
+        .collection('messages')
+        .doc(studentId)
+        .collection('application')
+        .orderBy('timestamp', descending: true)
+        .snapshots();
+  }
+
+  //mark as read a message (update the field on db)
+  Future<void> markMessageAsRead(String messageId) async {
+    try {
+      await _firestore
+          .collection('messages')
+          .doc(uid)
+          .collection('application')
+          .doc(messageId)
+          .update({'isRead': true});
+      print("Message $messageId marked as read.");
+    } catch (e) {
+      print("Error marking message as read: $e");
+      throw Exception("Could not mark message as read.");
+    }
+  }
+
   // Clear all data locally
   void clearData() {
     name = '';

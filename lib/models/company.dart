@@ -72,6 +72,37 @@ class Company {
     }
   }
 
+  // Fetches a company by a specific field and its value
+  static Future<Company> getCompanyByField(String fieldName, dynamic value) async {
+    try {
+      // Query Firestore collection 'company' by field
+      QuerySnapshot<Map<String, dynamic>> querySnapshot = await FirebaseFirestore.instance
+          .collection('company')
+          .where(fieldName, isEqualTo: value)
+          .limit(1)
+          .get();
+
+      // Check if any documents match the query
+      if (querySnapshot.docs.isEmpty) {
+        throw Exception("No company found with $fieldName equal to $value");
+      }
+
+      // Get the first document and map it to a Company object
+      DocumentSnapshot<Map<String, dynamic>> doc = querySnapshot.docs.first;
+      Map<String, dynamic> data = doc.data()!;
+      return Company(
+        uid: doc.id,
+        name: data['name'] ?? 'Unknown',
+        email: data['email'] ?? 'Unknown',
+        webpage: data['webpage'] ?? 'Unknown',
+        internshipIds: List<String>.from(data['internshipIds'] ?? []),
+      );
+    } catch (e) {
+      throw Exception("Error fetching company by field: $e");
+    }
+  }
+
+
   // Add a new internship ID to the list and update Firestore
   Future<void> addInternshipId(String internshipId) async {
     try {
@@ -94,6 +125,16 @@ class Company {
     } catch (e) {
       throw Exception("Error removing internship ID: $e");
     }
+  }
+
+  //used to fetch the notification that are not yet read
+  Stream<QuerySnapshot> getUnreadMessagesStream(String companyId) {
+    return FirebaseFirestore.instance
+        .collection('messages')
+        .doc(companyId)
+        .collection('application')
+        .where('isRead', isEqualTo: false)
+        .snapshots();
   }
 
   // Clears all data locally

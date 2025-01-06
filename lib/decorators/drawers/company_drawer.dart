@@ -1,51 +1,35 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import '../../screens/internship_company/internship_creation.dart';
+import '../../screens/internship/internship_company/internship_creation.dart';
 import '../../screens/authentication/signin.dart';
 import '../../screens/home/company_homepage.dart';
 import '../../screens/info/company_info.dart';
-import '../../screens/messages/company_notification.dart';
+import '../../screens/notification/company_notification.dart';
 import '../../models/company.dart';
 
-Widget getPageByIndex(int index, Company company) {
-  switch (index) {
-    case 0:
-      return CompanyHomePage(company: company);
-    case 1:
-      return CompanyNotificationPage(company: company); // Added Notifications Page
-    default:
-      return const SignIn();
-  }
-}
-
-void _onDrawerItemTapped(int index, BuildContext context, Company company) {
-  Navigator.pushReplacement(
-    context,
-    MaterialPageRoute(builder: (context) => getPageByIndex(index, company)),
-  );
-}
-
+//definition of the custom drawer for the company user
+//this fetch the messages from the db
+//the time complexity is O(n), where n is the number of matching documents.
 Widget customDrawer(BuildContext context, Company company) {
   return Drawer(
       child: StreamBuilder<QuerySnapshot>(
-      stream: FirebaseFirestore.instance
-          .collection('messages')
-          .doc(company.uid)
-          .collection('application')
-          .where('isRead', isEqualTo: false)
-          .snapshots(),
-
-          builder: (context, snapshot) {
+        //call the stream fetch from model file
+        stream: company.getUnreadMessagesStream(company.uid),
+        builder: (context, snapshot) {
+          //check if there are unread messages
           bool hasUnreadMessages = snapshot.hasData && snapshot.data!.docs.isNotEmpty;
+
             return ListView(
               padding: EdgeInsets.zero,
               children: <Widget>[
+                //header of the drawer
+                //image can be implemented for user
                 DrawerHeader(
                   decoration: const BoxDecoration(
                     image: DecorationImage(
-                      image: AssetImage("images/default_company_icon.png"),
-                      fit: BoxFit.cover,
+                      image: AssetImage("images/company_logo.jpg"),
+                      fit: BoxFit.scaleDown,
                     ),
                     color: Colors.white,
                   ),
@@ -57,11 +41,13 @@ Widget customDrawer(BuildContext context, Company company) {
                     ),
                   ),
                 ),
+                //homepage
                 ListTile(
                   leading: const Icon(Icons.home),
                   title: const Text('Home'),
-                  onTap: () => _onDrawerItemTapped(0, context, company),
+                  onTap: () => CompanyHomePage(company: company),
                 ),
+                //notification page
                 ListTile(
                   leading: Stack(
                     children: [
@@ -84,7 +70,7 @@ Widget customDrawer(BuildContext context, Company company) {
                     ),
                   ),
                 ),
-
+                //company info page
                 ListTile(
                   leading: const Icon(Icons.info),
                   title: const Text('Company Info'),
@@ -95,24 +81,27 @@ Widget customDrawer(BuildContext context, Company company) {
                     );
                   },
                 ),
+                //internship creation page
                 ListTile(
                   leading: const Icon(Icons.work),
                   title: const Text('Create Internship'),
                   onTap: () {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (context) => CreateInternshipPage(companyId: company.uid)),
+                      MaterialPageRoute(builder: (context) => CreateInternshipPage(company: company)),
                     );
                   },
                 ),
+                //logout
                 ListTile(
                   leading: const Icon(Icons.logout),
                   title: const Text('Logout'),
                   onTap: () async {
                     await FirebaseAuth.instance.signOut();
-                    Navigator.pushReplacement(
+                    Navigator.pushAndRemoveUntil(
                       context,
                       MaterialPageRoute(builder: (context) => const SignIn()),
+                          (Route<dynamic> route) => false,
                     );
                   },
                 ),

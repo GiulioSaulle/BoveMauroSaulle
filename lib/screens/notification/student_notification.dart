@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:intl/intl.dart';
-import '../../decorators/drawers/student_drawer_mapper.dart';
+import '../../decorators/drawers/student_drawer.dart';
 import '../../models/student.dart';
 
 class StudentNotificationPage extends StatefulWidget {
@@ -34,12 +34,7 @@ class _StudentNotificationPageState extends State<StudentNotificationPage> {
       ),
       drawer: customDrawer(context, widget.student),
       body: StreamBuilder<QuerySnapshot>(
-        stream: FirebaseFirestore.instance
-            .collection('messages')
-            .doc(user?.uid)
-            .collection('application')
-            .orderBy('title', descending: true)
-            .snapshots(),
+        stream: widget.student.getMessagesStream(widget.student.uid),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return Center(child: CircularProgressIndicator());
@@ -96,9 +91,9 @@ class _StudentNotificationPageState extends State<StudentNotificationPage> {
                 style: TextStyle(fontSize: 12, color: Colors.grey),
               ),
               onTap: () {
-              _markAsRead(messages[index].id);
-              _showMessageDetails(context, message);
-              },
+                  widget.student.markMessageAsRead(messages[index].id);
+                  _showMessageDetails(context, message);
+                  },
               );
             },
           );
@@ -107,22 +102,95 @@ class _StudentNotificationPageState extends State<StudentNotificationPage> {
     );
   }
 
-  void _markAsRead(String messageId) async {
-    await FirebaseFirestore.instance
-        .collection('messages')
-        .doc(user?.uid)
-        .collection('application')
-        .doc(messageId)
-        .update({'isRead': true});
+
+  Future<void> _acceptPosition(Map<String, dynamic> message) async {
+    try {
+      String internshipId = message['internshipId'];
+      String companyId = message['companyId'];
+
+      // Update the internship status to 'Ongoing'
+      await FirebaseFirestore.instance
+          .collection('internships')
+          .doc(internshipId)
+          .update({'status': 'Ongoing'});
+
+      print(message['title']);
+      // Notify the company of acceptance
+      await FirebaseFirestore.instance
+          .collection('messages')
+          .doc(companyId)
+          .collection('notifications')
+          .add({
+        'title': 'Position Accepted',
+        'message': '${widget.student.name} ${widget.student.surname} has accepted the position for internship ${message['title']}.',
+        'timestamp': Timestamp.now(),
+        'isRead': false,
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('You have accepted the position.')),
+      );
+    } catch (e) {
+      print('Error accepting position: $e');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error accepting the position.')),
+      );
+    }
+  }
+
+  Future<void> _rejectPosition(Map<String, dynamic> message) async {
+    try {
+      String internshipId = message['internshipId'];
+      String companyId = message['companyId'];
+
+      // Notify the company of rejection
+      await FirebaseFirestore.instance
+          .collection('messages')
+          .doc(companyId)
+          .collection('notifications')
+          .add({
+        'title': 'Position Rejected',
+        'message': '${widget.student.name} ${widget.student.surname} has rejected the position for internship ${message['title']}.',
+        'timestamp': Timestamp.now(),
+        'isRead': false,
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('You have rejected the position.')),
+      );
+    } catch (e) {
+      print('Error rejecting position: $e');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error rejecting the position.')),
+      );
+    }
   }
 
   void _showMessageDetails(BuildContext context, Map<String, dynamic> message) {
+    bool isAcceptance = message['title']?.contains('Acceptation') ?? false;
+
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(message['title'] ?? ''),
         content: Text(message['message'] ?? ''),
         actions: [
+          if (isAcceptance) ...[
+            TextButton(
+              onPressed: () {
+                _acceptPosition(message);
+                Navigator.pop(context);
+              },
+              child: Text('Accept', style: TextStyle(color: Colors.green)),
+            ),
+            TextButton(
+              onPressed: () {
+                _rejectPosition(message);
+                Navigator.pop(context);
+              },
+              child: Text('Reject', style: TextStyle(color: Colors.red)),
+            ),
+          ],
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: Text('Close'),
@@ -131,7 +199,6 @@ class _StudentNotificationPageState extends State<StudentNotificationPage> {
       ),
     );
   }
-
 
   void _clearMessages() async {
     final messages = await FirebaseFirestore.instance
