@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:swe2/loading_page.dart';
-import '../home/student_homepage.dart';
 import '../registration/signup.dart';
 
-//TODO implement a more secure approach for password check
-
+//regulates the sign in of the user, permitting to access via mail and password
+//permits also to access the sign up selection page for different type of user
 class SignIn extends StatefulWidget {
   const SignIn({super.key});
 
@@ -17,47 +16,55 @@ class _SignInState extends State<SignIn> {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
+  //check if is loading already
   bool _isLoading = false;
-  String _errorMessage = ''; // Variable to store error message
+  //stores error message
+  String _errorMessage = '';
 
+  //manage the signin process with firebase
   Future<void> _signIn() async {
     setState(() {
       _isLoading = true;
       _errorMessage = '';
     });
 
+
     try {
+      //firebase auth function to sign in a user with email and password
       UserCredential userCredential = await _auth.signInWithEmailAndPassword(
         email: _emailController.text.trim(),
         password: _passwordController.text.trim(),
       );
+
       print("Login successful: ${userCredential.user?.email}");
       // Navigate to the next screen
-    } on FirebaseAuthException catch (e) {
-      setState(() {
-        if (e.code == 'user-not-found') {
-          _errorMessage = 'No user found for that email.';
-        } else if (e.code == 'wrong-password') {
-          _errorMessage = 'Wrong password provided.';
-        } else if (e.code == 'invalid-email') {
-          _errorMessage = 'The email address is badly formatted.';
-        } else {
-          _errorMessage = 'An unexpected error occurred. Please try again.';
-        }
-      });
-    } finally {
-      setState(() {
-        _isLoading = false;
-      });
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (context) => LoadingPage()),
       );
+    } on FirebaseAuthException catch (e) {
+      //error handling from firebase auth function
+      //if an error is caught, clear the textfields for email and password
+      print(e.code);
+        if (e.code == 'invalid-credential') {
+          _errorMessage = 'Email or password is incorrect, please retry with correct credentials.';
+          _emailController.clear();
+          _passwordController.clear();
+        } else {
+          _errorMessage = 'An unexpected error occurred. Please try again.';
+          _emailController.clear();
+          _passwordController.clear();
+        }
+    } finally {
+      setState(() {
+        _isLoading = false;
+      });
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    //dimensions of the screen dynamically instantiated
     double deviceHeight = MediaQuery.of(context).size.height;
     double deviceWidth = MediaQuery.of(context).size.width;
 
@@ -69,12 +76,23 @@ class _SignInState extends State<SignIn> {
       ),
       backgroundColor: Colors.white,
       body: Padding(
+        //center image padded
         padding: EdgeInsets.symmetric(horizontal: deviceWidth*0.2),
+        //used to scroll the page up and down
         child: SingleChildScrollView(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Image(image: AssetImage("images/S&Clogo.jpeg")),
+              Container(
+                //screen sizes responsive
+                width: MediaQuery.of(context).size.width * 0.5,
+                height: MediaQuery.of(context).size.height * 0.5,
+                child: Image(
+                  image: AssetImage("images/S&Clogo.jpeg"),
+                  fit: BoxFit.contain,
+                ),
+              ),
+              //email textfield
               TextField(
                 style: const TextStyle(color: Colors.black),
                 cursorColor: Colors.black,
@@ -82,6 +100,7 @@ class _SignInState extends State<SignIn> {
                 decoration: const InputDecoration(labelText: 'Email', labelStyle: TextStyle(color: Colors.black), fillColor: Colors.white),
               ),
               Padding(padding: EdgeInsets.only(top: deviceHeight*0.05)),
+              //password textfield
               TextField(
                 style: const TextStyle(color: Colors.black),
                 cursorColor: Colors.black,
@@ -90,6 +109,8 @@ class _SignInState extends State<SignIn> {
                 obscureText: true,
               ),
               const SizedBox(height: 20),
+              //handle loading if button is not pressed (useful for errors)
+              //if not => loading button
               _isLoading
                   ? const CircularProgressIndicator()
                   : ElevatedButton(
@@ -97,6 +118,7 @@ class _SignInState extends State<SignIn> {
                     child: const Text('Login', style: TextStyle(color: Colors.black),),
               ),
               const SizedBox(height: 20),
+              //sign up button
               TextButton(
                 onPressed: () {
                   Navigator.push(
@@ -106,7 +128,8 @@ class _SignInState extends State<SignIn> {
                 },
                 child: const Text("Not registered yet? Sign up!", style: TextStyle(color: Colors.black),),
               ),
-              if (_errorMessage.isNotEmpty) // Display error message if it exists
+              //display error message if it exists
+              if (_errorMessage.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 20),
                   child: Text(
