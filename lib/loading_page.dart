@@ -56,6 +56,17 @@ class _LoadingPageState extends State<LoadingPage> {
     }
   }
 
+  //check the existence of a document in a given collection
+  Future<bool> checkExistence(String collection, String uid) async {
+    try {
+      DocumentSnapshot doc = await _firestore.collection(collection).doc(uid).get();
+      return doc.exists;
+    } catch (e) {
+      print("Error checking existence in $collection: $e");
+      return false;
+    }
+  }
+
   //check user role if it is already authenticated
   Future<void> _checkUserRole() async {
     User? user = _auth.currentUser;
@@ -70,32 +81,30 @@ class _LoadingPageState extends State<LoadingPage> {
       String uid = user.uid;
 
       //check user role and navigate, if it exist, login
-      //student case
-      DocumentSnapshot studentDoc = await _firestore.collection('student').doc(uid).get();
-      if (studentDoc.exists) {
-        Student student = await Student.createStudent();
-        _redirectTo(studentHomePage(student: student));
+      //student
+      if (await checkExistence('student', uid)) {
+        Student student = await Student.fetchStudent(uid);
+        _redirectTo(StudentHomePage(student: student));
         return;
       }
 
-      //university case
-      DocumentSnapshot universityDoc = await _firestore.collection('university').doc(uid).get();
-      if (universityDoc.exists) {
-        University university = await University.createUniversity();
+      //university
+      if (await checkExistence('university', uid)) {
+        University university = await University.fetchUniversity(uid);
         _redirectTo(UniversityHomePage(university: university));
         return;
       }
 
-      //company case
-      DocumentSnapshot companyDoc = await _firestore.collection('company').doc(uid).get();
-      if (companyDoc.exists) {
-        Company company = await Company.createCompany();
+      //company
+      if (await checkExistence('company', uid)) {
+        Company company = await Company.fetchCompany(uid);
         _redirectTo(CompanyHomePage(company: company));
         return;
       }
 
       //sign out if the previous if are all false, and redirect to correct page
       await _auth.signOut();
+      print("Error saving user document");
       _redirectTo(const SignIn());
     } catch (e) {
       print("Error checking user role: $e");
