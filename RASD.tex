@@ -131,7 +131,7 @@
     \vspace{0.5 cm}
 
     % Version number
-    \textbf{Version 1.0}
+    \textbf{Version 1.1}
 
     \vspace{0.5 cm}
       \noindent\makebox[\textwidth][c]{\textcolor{gray}{\rule{7cm}{0.35mm}}}
@@ -275,7 +275,7 @@ The Students\&Companies (S\&C) platform is designed to simplify  the process of 
 \noindent\textbf{4. Internship Management}
 
 \begin{enumerate}[label={[SP\arabic*]}, labelindent=0pt, itemsep=0.5em, align=left, left=0pt, labelsep=1em, labelwidth=2.5cm, resume]
-    \itemSP{darkblue} The student, the company and the university could provide a feedback on the internship experience through the system
+    \itemSP{darkblue} The student and the company could provide a feedback on the internship experience through the system
     \itemSP{darkblue} Student, company and the university could provide feedback and suggestions about possible improvement of the system.
     \itemSP{darkblue} The student or the company can decides to terminate the internship early.
     \itemSP{forestgreen} The system notifies the university when a feedback about its student's internship gets published.
@@ -296,8 +296,8 @@ The Students\&Companies (S\&C) platform is designed to simplify  the process of 
     Recommendation System & Automated logic to match student profiles with internship offers based on skills and preferences. \\
     \hline
     Internship & A temporary position offered by a company to train students in a real work environment. \\
-    Search Engine & A component of our application that has the task to find the most relevant match of internship, student or university based on what you type. \\
     \hline
+    Search Engine & A component of our application that has the task to find the most relevant match of internship, student or university based on what you type. \\
     \hline
 \end{longtable}
 
@@ -312,9 +312,9 @@ The Students\&Companies (S\&C) platform is designed to simplify  the process of 
     \begin{tabular}{|m{2cm}|m{14cm}|}
         \hline
         \textbf{Acronym} & \textbf{Description} \\
+        \hline
          S\&C & 
 Students \& Companies platform, designed to connect university students seeking internships with companies offering them. \\
-    \hline
         \hline
         CV & Curriculum Vitae \\
         \hline
@@ -365,8 +365,12 @@ Students \& Companies platform, designed to connect university students seeking 
 
 
 \subsection{Revision History}\label{subsec:revision_history}
-\subsection{Reference Documents}\label{subsec:reference_documents}
+\begin{itemize}
+    \item Version 1.0, 22/12/2024
+    \item Version 1.1, 7/1/2025: Fixed some graphical issue in the acronyms table and removed in alloy the possibility of university to leave feedback. 
+\end{itemize}
 
+\subsection{Reference Documents}\label{subsec:reference_documents}
 % List of reference documents
 \begin{itemize}
     \item The Requirement Engineering and Design Project specification document A.Y. 2024/2025.
@@ -483,6 +487,135 @@ At the end of her internship, Martina logs into the S\&C platform to share her f
 
 
 \begin{landscape}
+% PlantUML code
+\begin{comment}
+@startuml
+skinparam class { 
+FontSize 10 
+AttributeFontSize 10 
+Padding 8
+BackgroundColor<<core>> AliceBlue 
+BorderColor<<core>> MidnightBlue
+
+} 
+
+
+
+scale 2.5
+
+class Student { 
+    + studentId: 
+    + name: String 
+    + email: String 
+    + linkToWebPage  : String
+    + enrollmentYear: Integer
+} 
+
+class CV { 
+    + experiences: List<String> 
+    + skills: List<String> 
+    + attitudes: List<String> 
+    + pdfFile: File
+} 
+
+class Company { 
+    + name: String 
+    + email: String 
+    + linkToWebPage  : String
+    + industry: String 
+} 
+
+class Internship <<core>> { 
+    + title: String 
+    + description: String 
+    + applicationDomain: String 
+    + tasks: List<String> 
+    + startingDate  : Date
+    + endingDate : Date
+    + lengthInMonths : Integer
+} 
+
+class InterviewEvaluation {
+    + communicationSkills: StarRating
+    + technicalKnowledge: StarRating
+    + problemSolving: StarRating
+    + culturalFit: StarRating
+    + PersonalComments: Text
+}
+
+class Terms { 
+    + isPaid: Boolean 
+    + paymentAmount  : Double 
+    + providesMentorship: Boolean 
+    + providesTraining: Boolean 
+} 
+
+class Benefits { 
+    + healthInsurance: Boolean 
+    + transportationAllowance: Boolean 
+    + remoteWorkOption: Boolean 
+    + gymMembership: Boolean
+    + others: List<String> 
+} 
+
+class Interview { 
+    + date: Date 
+} 
+
+
+
+class StudentFeedback { 
+    + flexibility: StarRating 
+    + learningExperience: StarRating 
+    + managementSupport: StarRating 
+    + comments: Text 
+    + date: Date 
+} 
+
+class CompanyFeedback { 
+    + punctuality: StarRating 
+    + skillLevel: StarRating 
+    + workEthic: StarRating 
+    + comments: Text 
+    + date: Date 
+} 
+
+
+
+enum StarRating { 
+    One_Star 
+    Two_Star 
+    Three_Star 
+    Four_Star 
+    Five_Star 
+} 
+
+class University { 
+    + name: String 
+    + email: String 
+    + linkToWebPage  : String
+    + location: String 
+} 
+
+Student *-- "0..1" CV 
+Student "0..*" -- "1" University : belongs to 
+Student "1" -- "0..*" Internship : applies to 
+Company "1" <-- "0..*" Internship : offered by 
+Student "1" <-- "0..*" Interview : participants 
+Company "1" <-- "0..*" Interview : conducted by 
+Internship "0..*" -- "0..*" Student : matched with 
+Internship o-- "1" Terms 
+Terms o-- "1" Benefits 
+Interview  *--  InterviewEvaluation
+Student "1" <-- "0..*" StudentFeedback : written by 
+Company "1" <-- "0..*" CompanyFeedback : written by
+Internship "1" <-- "0..*" StudentFeedback : evaluated by 
+Internship "1" <-- "0..*" CompanyFeedback : evaluated by
+University "1" -- "0..*" Internship : monitors 
+Interview "0..*" --> "1" Internship : isForPosition
+Company "1" <-- "0..*" InterviewEvaluation : compiled by
+@enduml
+\end{comment}
 \subsubsection{Class diagram}\label{subsec:Class diagram}
 \pagestyle{empty}
 
@@ -1022,7 +1155,7 @@ opportunities offered align with the candidates’ skills and interests}} \\ \hl
     \textbf{R11} & Allow companies to review student profiles and download CVs through the system.(to ensure that the student's specific skills align with their needs.) & & \\ 
     \textbf{R12} & Enable students to withdraw their application for an internship. & & \\ 
     \textbf{R13} & Notify students about relevant upcoming internships and changes in the status of their applications. & & \\ 
-    \textbf{R14} & Ensure companies are notified when students submit or withdraw internship applications.(to avoid overlooking potential candidates) && \\ 
+    \textbf{R14} & Ensure companies are notified when students submit or withdraw internship applications.(to avoid overlooking potential candidates) & & \\ 
     \hline
 \end{tabularx}
 
@@ -1546,7 +1679,6 @@ var sig University{}
 var sig Feedback {
 	// below the series of person/entity that could have written this Feedback.
     var givenByStudent: lone Student, 
-    var givenByUniversity: lone University,
     var givenByCompany: lone Company,
 }
 
@@ -1866,9 +1998,8 @@ A couple of relevant assertions regarding this part can also be found at the end
 fact feedbackExclusivity {
 	always(
    	 all f: Feedback |
-	        ((f.givenByUniversity != none) <=> (f.givenByStudent=none and f.givenByCompany=none)) and 
-			((f.givenByStudent != none) <=> (f.givenByUniversity=none and f.givenByCompany=none)) and 
-			((f.givenByCompany != none) <=> (f.givenByStudent=none and f.givenByUniversity=none))  
+			((f.givenByStudent != none) <=> ( f.givenByCompany=none)) and 
+			((f.givenByCompany != none) <=> (f.givenByStudent=none and ))  
 	) 
 }
 
@@ -1876,8 +2007,6 @@ fact feedbackExclusivity {
 fact feedbackPermission {
     always (
         all f: Feedback | 
-            ((f.givenByUniversity != none) => 
-                (one i: Internship | (f in i.feedbacks) and i.monitoredBy = f.givenByUniversity)) and 
             ((f.givenByStudent != none) => 
                 (one i: Internship | (f in i.feedbacks) and i.student = f.givenByStudent)) and 
             ((f.givenByCompany != none) => 
@@ -1913,8 +2042,7 @@ fact NofeedbackChanges {
     always {
         all f: Feedback |
             f'=f and 
-			f.givenByStudent'=f.givenByStudent and
-			f.givenByUniversity'=f.givenByUniversity and
+			f.givenByStudent'=f.givenByStudent an
 			f.givenByCompany'=f.givenByCompany
     }
 }
@@ -2163,7 +2291,7 @@ Note: We decided to add a row specifically for the time spent setting up Overlea
     \item Flutter for the User interfaces.
     \item Overleaf for writing this document.
     \item Google documents for the group organization with deadlines for the completion of the various parts. 
-\item The specification document “Assignment RDD AY 2024-2025.pdf”
+    \item Reference documents present in section 1.5
 \end{itemize}
 
 \end{document}
