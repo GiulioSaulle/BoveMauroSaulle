@@ -509,6 +509,531 @@ end
 @enduml
 
 
+SD1:
+
+SD2:
+@startuml
+actor User
+participant "GUImanager" as GUImanager
+participant "AuthService" as AuthService
+participant "Firebase" as Firebase
+participant "EmailServer" as EmailServer
+
+User -> GUImanager: submitRegistrationData(username, password, email)
+activate GUImanager
+GUImanager -> AuthService: signUp()
+activate AuthService
+
+    AuthService -> Firebase: createUserWithEmailAndPassword(email,password)
+    activate Firebase
+    Firebase -> EmailServer: sendVerificationEmail(email, verificationCode)
+    activate EmailServer
+    EmailServer --> Firebase: EmailSent
+    deactivate EmailServer
+    Firebase --> AuthService: requestVerificationCode
+    deactivate Firebase
+
+    AuthService --> GUImanager: requestVerificationCode
+    GUImanager --> User: requestVerificationCode
+
+    User -> GUImanager: submitVerificationCode(verificationCode)
+    GUImanager -> AuthService: validateVerificationCode(verificationCode)
+    AuthService -> Firebase: checkVerificationCode(verificationCode)
+    activate Firebase
+    alt Code valid
+        Firebase --> AuthService: codeValid
+        AuthService --> GUImanager: registrationSuccessful
+        GUImanager --> User: displaySuccessMessage("Registration successful")
+    else Code invalid
+        Firebase --> AuthService: codeInvalid
+        AuthService --> GUImanager: displayErrorMessage("Invalid verification code")
+        GUImanager --> User: "Try again"
+   deactivate GUImanager
+    end
+    deactivate Firebase
+
+deactivate AuthService
+@enduml
+SD3:
+@startuml
+actor Company
+participant "GUI Manager" as GUIManager
+participant "Profile Manager" as ProfileManager
+participant "Internship Manager" as InternshipManager
+participant "Model" as Model
+participant "Firestore Cloud" as FirestoreCloud
+
+Company -> GUIManager: addNewInternshipOffer()
+activate GUIManager
+GUIManager -> ProfileManager: addinternship()
+activate ProfileManager
+
+GUIManager -> InternshipManager: openInternshipForm()
+activate InternshipManager
+InternshipManager --> GUIManager: internship form opened
+
+GUIManager --> Company: display form
+
+Company -> GUIManager: fillJobDetails(title, description, skills, duration)
+
+GUIManager -> ProfileManager: validateFormat()
+
+alt missingOrIncompleteFields()
+    ProfileManager --> GUIManager: InvalidOrMissingData
+
+    GUIManager --> Company: InvalidOrMissingData
+else Correct Data
+ProfileManager --> GUIManager: ok
+deactivate ProfileManager
+GUIManager -> InternshipManager: submitInternship()
+InternshipManager --> GUIManager:success
+GUIManager --> Company: success message
+InternshipManager -> Model: update()
+deactivate InternshipManager
+activate Model
+Model -> FirestoreCloud: updateFirestore()
+activate FirestoreCloud
+deactivate FirestoreCloud
+deactivate Model
+deactivate GUIManager
+
+
+end
+@enduml
+
+SD4:
+@startuml
+actor Student
+
+participant "GUI Manager" as GUIManager
+participant "Search Engine" as SearchEngine
+participant "Internship Manager" as InternshipManager
+participant "Model" as Model
+participant "Firestore Cloud" as FirestoreCloud
+
+Student -> GUIManager: browseInternships()
+activate GUIManager
+GUIManager -> SearchEngine: fetchInternships(filter)
+
+activate SearchEngine
+SearchEngine -> Model: getAll()
+activate Model
+Model -> FirestoreCloud: fetchData()
+activate FirestoreCloud
+FirestoreCloud --> Model: internshipslist
+deactivate FirestoreCloud
+Model -->SearchEngine : internshipslist
+deactivate Model
+SearchEngine --> GUIManager: internships list
+deactivate SearchEngine
+
+GUIManager --> Student: display job offers
+
+Student -> GUIManager: submitApplication(coverLetter)
+GUIManager -> InternshipManager: apply()
+activate InternshipManager
+alt invalidFormat
+  InternshipManager --> GUIManager: ivalidFormat
+    GUIManager --> Student: ivalidFormat
+else Valid Format
+    InternshipManager -> Model: update()
+    activate Model
+    Model -> FirestoreCloud: updateFirestore()
+    activate FirestoreCloud
+    FirestoreCloud --> Model: confirmation
+    deactivate FirestoreCloud
+    Model --> InternshipManager: confirmation
+    deactivate Model
+    InternshipManager --> GUIManager: confirmation
+    GUIManager --> Student: displaySuccessMessage
+end
+
+deactivate GUIManager
+@enduml
+SD5:
+@startuml
+actor Company
+actor Student
+participant "GUI Manager" as GUIManager
+participant "Selection Process Manager" as SelectionManager
+participant "Notification Manager" as NotificationManager
+participant "Model" as Model
+participant "Firestore Cloud" as FirestoreCloud
+
+Company -> GUIManager: select (candidate)
+activate GUIManager
+GUIManager -> SelectionManager: select (candidate)
+activate SelectionManager
+
+SelectionManager -> Model: getStudentByField(candidate)
+activate Model
+Model -> FirestoreCloud: fetchData()
+activate FirestoreCloud
+
+deactivate Model
+
+
+ FirestoreCloud-> NotificationManager: notify()
+deactivate FirestoreCloud
+activate NotificationManager
+NotificationManager --> GUIManager: invitationsSent
+deactivate NotificationManager
+
+GUIManager--> Student: displayInvitation
+Student -> GUIManager: chooseSlot()
+GUIManager -> SelectionManager: manageSlotSelection()
+
+
+SelectionManager -> Model: updateFirestore(slotDetails)
+deactivate SelectionManager
+activate Model
+Model -> FirestoreCloud: updateFirestore(slotDetails)
+activate FirestoreCloud
+deactivate Model
+
+FirestoreCloud -> NotificationManager: notify()
+activate NotificationManager
+NotificationManager --> GUIManager: interviewConfirmed
+deactivate NotificationManager
+GUIManager --> Student: interviewConfirmed
+GUIManager --> Company: interviewConfirmed
+
+deactivate GUIManager
+@enduml
+
+SD6:
+@startuml
+actor Student
+actor Company
+participant "GUImanager" as GUImanager
+participant "NotificationManager" as NotificationManager
+participant "SelectionProcessManager" as SelectionManager
+participant "Model" as Model
+participant "FirestoreCloud" as FirestoreCloud
+
+activate NotificationManager
+NotificationManager -> GUImanager: ReminderNotification()
+activate GUImanager
+GUImanager --> Student: displayReminderNotification
+
+alt companyCancelsOrReschedulesInterview()
+    Company -> GUImanager: cancelOrRescheduleInterview()
+    
+    GUImanager -> NotificationManager: cancelOrRescheduleInterview()
+    NotificationManager --> GUImanager: CancellationOrRescheduleNotification
+    GUImanager --> Student: displayCancellationOrRescheduleNotification
+    
+end
+
+alt studentCancelsOrReschedulesInterview()
+    Student -> GUImanager: cancelOrRescheduleInterview()
+    GUImanager -> NotificationManager: cancelOrRescheduleInterview()
+  
+    NotificationManager --> GUImanager: CancellationOrRescheduleNotification
+    GUImanager --> Company: displayCancellationOrRescheduleNotification
+end
+
+Company -> GUImanager: clickNotesButton()
+
+GUImanager --> Company: displayNotesForm()
+
+Company -> GUImanager: takeNotes()
+GUImanager -> SelectionManager: processNotes()
+
+activate SelectionManager
+SelectionManager -> Model: update()
+deactivate SelectionManager
+activate Model
+Model -> FirestoreCloud: updateFirestore()
+activate FirestoreCloud
+FirestoreCloud -> NotificationManager: notify()
+
+NotificationManager--> GUImanager: notesSaved
+deactivate NotificationManager
+GUImanager --> Company: displayNotesConfirmation()
+deactivate FirestoreCloud
+deactivate GUImanager
+deactivate Model
+@enduml
+
+
+SD7:
+@startuml
+
+actor Company
+actor Student
+participant "GUImanager" as GUImanager
+participant "NotificationManager" as NotificationManager
+participant "SelectionProcessManager" as SelectionProcessManager
+participant "Model" as Model
+participant "FirestoreCloud" as FirestoreCloud
+
+activate GUImanager
+
+activate SelectionProcessManager
+activate Model
+activate FirestoreCloud
+
+Company -> GUImanager: selectStudentFromList()
+GUImanager -> SelectionProcessManager: fetchApplicants()
+SelectionProcessManager -> Model: getStudent()
+Model -> FirestoreCloud: fetchData()
+FirestoreCloud --> Model: studentDetails
+Model --> SelectionProcessManager: studentDetails
+SelectionProcessManager --> GUImanager: studentDetail
+GUImanager --> Company: studentDetails
+
+Company -> GUImanager: SendMessage(Internship)
+
+GUImanager -> NotificationManager: SendMessage(InternshipDetails)
+activate NotificationManager
+NotificationManager --> GUImanager: InternshipDetails
+
+GUImanager --> Student: InternshipDetails
+alt Student does not respond
+ GUImanager ->> SelectionProcessManager: OfferExpired()
+    SelectionProcessManager ->> Model: updateFirestore(data)
+    Model -> FirestoreCloud: updateFirestore(data)
+    FirestoreCloud -> NotificationManager: notify()
+    NotificationManager --> GUImanager: "Internship expired"
+    GUImanager --> Company: "Internship expired"
+    GUImanager --> Student: "Internship expired"
+end
+
+alt Student declines internship
+    Student -> GUImanager: declineInternship()
+ GUImanager ->> SelectionProcessManager: updateCandidateStatus()
+    SelectionProcessManager ->> Model: updateFirestore(data)
+    Model -> FirestoreCloud: updateFirestore(data)
+    FirestoreCloud -> NotificationManager: notify()
+    NotificationManager --> GUImanager: "Internship declined"
+deactivate NotificationManager
+    GUImanager --> Company: "Internship declined"
+end
+
+alt Student accepts internship
+    Student ->> GUImanager: acceptInternship()
+    GUImanager ->> SelectionProcessManager: updateCandidateStatus()
+    SelectionProcessManager ->> Model: updateFirestore(data)
+    Model -> FirestoreCloud: updateFirestore(data)
+
+deactivate SelectionProcessManager
+deactivate Model
+
+
+FirestoreCloud-> NotificationManager: notify()
+deactivate FirestoreCloud
+activate NotificationManager
+NotificationManager --> GUImanager: "Candidate hired"
+GUImanager --> Company:"hired"
+GUImanager --> Student: "hired"
+
+deactivate GUImanager
+deactivate NotificationManager
+
+end
+@enduml
+
+
+SD8:
+@startuml
+
+actor Student
+participant "GUImanager" as GUImanager
+participant "ProfileManager" as ProfileManager
+participant "Model" as Model
+participant "FirestoreCloud" as FirestoreCloud
+
+activate GUImanager
+Student -> GUImanager: updateProfile(details, newSkills, cvFile)
+GUImanager -> ProfileManager: updateCVData()
+activate ProfileManager
+GUImanager -> ProfileManager: addExperience(experience)
+GUImanager -> ProfileManager: addSkill(skill)
+GUImanager -> ProfileManager: addAttitude(attitude)
+ ProfileManager-> ProfileManager: validateData()
+
+alt missingFieldsOrInvalidData
+    ProfileManager --> GUImanager: error
+    GUImanager --> Student: missingFieldsOrInvalidData
+end
+alt ValidData
+ProfileManager ->> Model: updateProfileData(details, newSkills, cvFile)
+
+activate Model
+
+Model -> FirestoreCloud:  updateFirestore(details, newSkills, cvFile)
+activate FirestoreCloud
+FirestoreCloud --> Model: ProfileUpdated
+Model --> ProfileManager: ProfileUpdated
+ProfileManager --> GUImanager: ProfileUpdated
+deactivate ProfileManager
+deactivate Model
+GUImanager --> Student: "ProfileUpdated"
+deactivate GUImanager
+deactivate FirestoreCloud
+
+end
+
+@enduml
+SD9:
+@startuml
+
+actor Company
+actor Student
+actor University
+participant "GUImanager" as GUImanager
+participant "NotificationManager" as NotificationManager
+participant "FeedbackManager" as FeedbackManager
+participant "Model" as Model
+participant "FirebaseCloud" as FirebaseCloud
+
+
+activate GUImanager
+Company -> GUImanager: addFeedback(student,  notes)
+GUImanager -> FeedbackManager: addFeedback(studentId, notes)
+activate FeedbackManager
+FeedbackManager -> FeedbackManager: validateFeedback()
+
+alt Missing Data
+    FeedbackManager-->GUImanager:"missingData"
+    GUImanager --> Company: missingData
+else Valid Data
+    FeedbackManager ->> Model:saveFeedback()
+deactivate FeedbackManager
+activate Model
+    Model -> FirebaseCloud:updateFirestore()
+deactivate
+activate FirebaseCloud
+    FirebaseCloud ->NotificationManager :notify()
+deactivate
+activate NotificationManager
+   NotificationManager -->GUImanager:"Evaluation Available"
+deactivate
+   GUImanager -->Company:"Evaluation Available"
+   GUImanager -->Student:"Evaluation Available"
+   GUImanager -->University:"Evaluation Available"
+
+
+   
+end
+
+deactivate GUImanager
+
+@enduml
+SD10:
+@startuml
+
+actor Company
+participant "GUImanager" as GUImanager
+participant "NotificationManager" as NotificationManager
+participant "RecommendationManager" as RecommendationManager
+
+participant "FirebaseCloud" as FirebaseCloud
+
+activate RecommendationManager
+RecommendationManager -> FirebaseCloud: processRecommendationRequest(recommendedList)
+deactivate RecommendationManager
+
+
+activate FirebaseCloud
+
+FirebaseCloud -> NotificationManager: notify()
+deactivate FirebaseCloud
+activate NotificationManager
+
+NotificationManager --> GUImanager: recommendedListAvailable
+deactivate NotificationManager
+activate GUImanager
+GUImanager --> Company: RecommendedListAvailable
+deactivate GUImanager
+
+@enduml
+SD11:
+@startuml
+
+actor Student
+actor Company
+actor University
+participant "GUImanager" as GUImanager
+participant "InternshipManager" as InternshipManager
+participant "NotificationManager" as NotificationManager
+participant "Model" as Model
+participant "FirebaseCloud" as FirebaseCloud
+
+activate GUImanager
+Student -> GUImanager: initiateTerminationRequest(reason)
+GUImanager -> InternshipManager: validateTerminationRequest(reason)
+activate InternshipManager
+
+alt Invalid details
+    InternshipManager --> GUImanager: InvalidTerminationData
+    GUImanager --> Student: displayRejectionMessage
+else Valid details
+    InternshipManager --> GUImanager: validationConfirmed
+
+    InternshipManager -> Model: updateFirestore(updatedData)
+deactivate InternshipManager
+    activate Model
+    
+    Model -> FirebaseCloud: updateFirestore()
+    deactivate Model
+    activate FirebaseCloud
+    FirebaseCloud -> NotificationManager: notify()
+activate NotificationManager
+    
+    deactivate FirebaseCloud
+
+    NotificationManager --> GUImanager: InternshipTerminated
+deactivate NotificationManager
+    GUImanager --> Student: InternshipTerminated
+    GUImanager --> Company: InternshipTerminated
+    GUImanager --> University: InternshipTerminated
+    
+end
+
+deactivate GUImanager
+
+@enduml
+SD12:
+@startuml
+actor Student
+participant "GUImanager" as GUImanager
+participant "FeedbackManager" as FeedbackManager
+participant "Model" as Model
+participant "FirebaseCloud" as FirebaseCloud
+
+activate GUImanager
+Student -> GUImanager: accessFeedbackSection()
+GUImanager -> FeedbackManager: fetchFeedbackForm()
+activate FeedbackManager
+FeedbackManager --> GUImanager: feedbackFormProvided
+GUImanager --> Student: feedbackFormDisplayed
+
+Student -> GUImanager: submitFeedback(feedbackData)
+GUImanager -> FeedbackManager: validateFeedback()
+alt Invalid feedback
+    FeedbackManager --> GUImanager: feedbackRejected
+    GUImanager --> Student: "Invalid or incomplete feedback"
+    
+    deactivate GUImanager
+else
+    FeedbackManager -> Model: saveFeedback()
+    
+    activate Model
+    Model -> FirebaseCloud: updateFirestore()
+    activate FirebaseCloud
+    FirebaseCloud --> Model: feedbackSaved
+    deactivate FirebaseCloud
+    Model --> FeedbackManager: feedbackSaved
+
+    FeedbackManager --> Student: feedbackSaved
+    deactivate Model
+    deactivate FeedbackManager
+    deactivate GUImanager
+end
+@enduml
+
 
 
 
