@@ -1,10 +1,10 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import '../../decorators/drawers/student_drawer_mapper.dart';
+import '../../decorators/drawers/student_drawer.dart';
 import '../../models/student.dart';
 import '../student_cv.dart';
 
+//update the information of student by fetching and updating it in the db
+//email is not editable
 class StudentInfo extends StatefulWidget {
   final Student student;
 
@@ -16,38 +16,33 @@ class StudentInfo extends StatefulWidget {
 
 class _StudentInfoState extends State<StudentInfo> {
   final _formKey = GlobalKey<FormState>();
-
   late TextEditingController _nameController;
   late TextEditingController _surnameController;
-  late TextEditingController _emailController;
   late TextEditingController _enrollmentYearController;
   late TextEditingController _linkToWebpageController;
-  late TextEditingController _universityController;
   late TextEditingController _phoneController;
   late TextEditingController _bioController;
 
+  //initialize the data
   @override
   void initState() {
     super.initState();
     _initializeStudentData();
   }
 
+  //initialize controllers
   void _initializeStudentData() {
     _nameController = TextEditingController(text: widget.student.name);
     _surnameController = TextEditingController(text: widget.student.surname);
-    _emailController = TextEditingController(text: widget.student.email);
     _enrollmentYearController =
         TextEditingController(text: widget.student.enrollmentYear ?? '');
     _linkToWebpageController =
         TextEditingController(text: widget.student.webpage ?? '');
-    _universityController =
-        TextEditingController(text: widget.student.university ?? '');
-    _phoneController =
-        TextEditingController(text: widget.student.phone ?? '');
-    _bioController =
-        TextEditingController(text: widget.student.bio ?? '');
+    _phoneController = TextEditingController(text: widget.student.phone ?? '');
+    _bioController = TextEditingController(text: widget.student.bio ?? '');
   }
 
+  //update db calling the model method
   Future<void> _updateStudentInfo() async {
     if (_formKey.currentState!.validate()) {
       Map<String, dynamic> updatedData = {
@@ -60,14 +55,13 @@ class _StudentInfoState extends State<StudentInfo> {
       };
 
       try {
-        await FirebaseFirestore.instance
-            .collection('student')
-            .doc(widget.student.uid)
-            .update(updatedData);
+        //call model method
+        await widget.student.updateFirestore(updatedData);
 
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Student data updated successfully')),
         );
+        //error check
       } catch (e) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Error updating student data: $e')),
@@ -76,6 +70,7 @@ class _StudentInfoState extends State<StudentInfo> {
     }
   }
 
+  //permits the user to interact with the controllers
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -89,7 +84,7 @@ class _StudentInfoState extends State<StudentInfo> {
           key: _formKey,
           child: ListView(
             children: [
-              // Name
+              //name
               Text(
                 'Name:',
                 style: TextStyle(fontWeight: FontWeight.bold),
@@ -106,7 +101,7 @@ class _StudentInfoState extends State<StudentInfo> {
               ),
               SizedBox(height: 16),
 
-              // Surname
+              //surname
               Text(
                 'Surname:',
                 style: TextStyle(fontWeight: FontWeight.bold),
@@ -123,18 +118,18 @@ class _StudentInfoState extends State<StudentInfo> {
               ),
               SizedBox(height: 16),
 
-              // Email
+              //email
               Text(
                 'Email:',
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
               Text(
-                _emailController.text,
+                widget.student.email,
                 style: TextStyle(fontSize: 16.0),
               ),
               SizedBox(height: 16),
 
-              // Enrollment Year
+              //enrollment Year
               Text(
                 'Enrollment Year:',
                 style: TextStyle(fontWeight: FontWeight.bold),
@@ -145,6 +140,7 @@ class _StudentInfoState extends State<StudentInfo> {
               ),
               SizedBox(height: 16),
 
+              //webpage
               Text(
                 'Link to Webpage:',
                 style: TextStyle(fontWeight: FontWeight.bold),
@@ -155,16 +151,18 @@ class _StudentInfoState extends State<StudentInfo> {
               ),
               SizedBox(height: 32),
 
+              //university
               Text(
                 'University:',
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
               Text(
-                _universityController.text,
+                widget.student.university,
                 style: TextStyle(fontSize: 16.0),
               ),
               SizedBox(height: 16),
 
+              //phone
               Text(
                 'Phone:',
                 style: TextStyle(fontWeight: FontWeight.bold),
@@ -176,6 +174,7 @@ class _StudentInfoState extends State<StudentInfo> {
               ),
               SizedBox(height: 16),
 
+              //bio
               Text(
                 'Bio:',
                 style: TextStyle(fontWeight: FontWeight.bold),
@@ -187,21 +186,23 @@ class _StudentInfoState extends State<StudentInfo> {
               ),
               SizedBox(height: 32),
 
-
-              // Update Button
+              //update button
               ElevatedButton(
                 onPressed: _updateStudentInfo,
                 child: Text('Update Information'),
               ),
               SizedBox(height: 16),
 
-              // Navigate to Modify CV Page
+              //navigate to Modify CV Page
               ElevatedButton(
                 onPressed: () {
+                  //redirect to StudentCVPage
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                        builder: (context) => StudentCVPage(student: widget.student)), //Redirect to StudentCVPage
+                        builder: (context) => StudentCVPage(
+                            student:
+                                widget.student)),
                   );
                 },
                 child: Text('Modify CV'),
@@ -209,20 +210,6 @@ class _StudentInfoState extends State<StudentInfo> {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class ModifyCVPage extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('Modify CV'),
-      ),
-      body: Center(
-        child: Text('CV Modification Page'),
       ),
     );
   }

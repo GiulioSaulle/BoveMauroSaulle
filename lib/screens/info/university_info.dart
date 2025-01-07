@@ -1,11 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import '../../models/university.dart';
-import 'dart:convert';
-import 'dart:io';
 
-import 'package:swe2/models/university.dart';
-
+//update the information of university by fetching and updating it in the db
+//email is not editable
 class universityInfo extends StatefulWidget {
   final University university;
 
@@ -16,28 +13,29 @@ class universityInfo extends StatefulWidget {
 }
 
 class _universityInfoState extends State<universityInfo> {
-  final FirebaseAuth _auth = FirebaseAuth.instance;
   final _formKey = GlobalKey<FormState>();
-
-
   late TextEditingController _nameController;
-  late TextEditingController _emailController;
   late TextEditingController _webpageController;
   late TextEditingController _locationController;
   bool _isLoading = false;
 
+  //initialize the data
   @override
   void initState() {
     super.initState();
     // Initialize controllers with existing data
+    _initializeUniversityData();
+  }
+
+  //initialize controllers
+  void _initializeUniversityData() {
     _nameController = TextEditingController(text: widget.university.name);
-    _emailController = TextEditingController(text: widget.university.email);
-    _webpageController =
-        TextEditingController(text: widget.university.webpage);
+    _webpageController = TextEditingController(text: widget.university.webpage);
     _locationController =
         TextEditingController(text: widget.university.location);
   }
 
+  //update db calling the model method
   Future<void> _updateFirestore() async {
     if (_formKey.currentState!.validate()) {
       setState(() {
@@ -51,10 +49,12 @@ class _universityInfoState extends State<universityInfo> {
       };
 
       try {
+        //call model method
         await widget.university.updateFirestore(updatedData);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('University data updated successfully')),
         );
+        //error check
       } catch (e) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Error updating data: $e')),
@@ -67,6 +67,7 @@ class _universityInfoState extends State<universityInfo> {
     }
   }
 
+  //permits the user to interact with the controllers
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -76,82 +77,82 @@ class _universityInfoState extends State<universityInfo> {
       body: _isLoading
           ? Center(child: CircularProgressIndicator())
           : Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Form(
-          key: _formKey,
-          child: ListView(
-            children: [
-              // Name
-              Text(
-                'Name:',
-                style: TextStyle(fontWeight: FontWeight.bold),
-              ),
-              TextFormField(
-                controller: _nameController,
-                decoration: InputDecoration(hintText: 'Enter name'),
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Name cannot be empty';
-                  }
-                  return null;
-                },
-              ),
-              SizedBox(height: 16),
+              padding: const EdgeInsets.all(16.0),
+              child: Form(
+                key: _formKey,
+                child: ListView(
+                  children: [
+                    //name
+                    Text(
+                      'Name:',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    TextFormField(
+                      controller: _nameController,
+                      decoration: InputDecoration(hintText: 'Enter name'),
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Name cannot be empty';
+                        }
+                        return null;
+                      },
+                    ),
+                    SizedBox(height: 16),
 
-              // Email
-              Text(
-                'Email:',
-                style: TextStyle(fontWeight: FontWeight.bold),
-              ),
-              Text(
-                widget.university.email,
-                style: TextStyle(fontSize: 16),
-              ),
-              SizedBox(height: 16),
+                    //email
+                    Text(
+                      'Email:',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    Text(
+                      widget.university.email,
+                      style: TextStyle(fontSize: 16),
+                    ),
+                    SizedBox(height: 16),
 
-              // Webpage
-              Text(
-                'Webpage:',
-                style: TextStyle(fontWeight: FontWeight.bold),
-              ),
-              TextFormField(
-                controller: _webpageController,
-                decoration: InputDecoration(hintText: 'Enter webpage'),
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Webpage cannot be empty';
-                  }
-                  return null;
-                },
-              ),
-              SizedBox(height: 16),
+                    //webpage
+                    Text(
+                      'Webpage:',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    TextFormField(
+                      controller: _webpageController,
+                      decoration: InputDecoration(hintText: 'Enter webpage'),
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Webpage cannot be empty';
+                        }
+                        return null;
+                      },
+                    ),
+                    SizedBox(height: 16),
 
-              // Location
-              Text(
-                'Location:',
-                style: TextStyle(fontWeight: FontWeight.bold),
-              ),
-              TextFormField(
-                controller: _locationController,
-                decoration: InputDecoration(hintText: 'Enter location'),
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Location cannot be empty';
-                  }
-                  return null;
-                },
-              ),
-              SizedBox(height: 32),
+                    //location
+                    Text(
+                      'Location:',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    TextFormField(
+                      controller: _locationController,
+                      decoration: InputDecoration(hintText: 'Enter location'),
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Location cannot be empty';
+                        }
+                        return null;
+                      },
+                    ),
+                    SizedBox(height: 32),
 
-              // Update Button
-              ElevatedButton(
-                onPressed: _updateFirestore,
-                child: Text('Update Information'),
+                    //update button
+                    ElevatedButton(
+                      onPressed: _updateFirestore,
+                      child: Text('Update Information'),
+                    ),
+                  ],
+                ),
               ),
-            ],
-          ),
-        ),
-      ),
+            ),
     );
   }
 }
