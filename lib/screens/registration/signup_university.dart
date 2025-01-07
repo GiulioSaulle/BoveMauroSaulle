@@ -5,6 +5,9 @@ import 'package:location_picker_text_field/open_street_location_picker.dart';
 import 'package:swe2/loading_page.dart';
 import 'package:swe2/screens/home/university_homepage.dart';
 
+import '../../models/university.dart';
+import '../../services/auth_service.dart';
+
 class SignUpUniversity extends StatefulWidget {
   const SignUpUniversity({super.key});
 
@@ -13,17 +16,15 @@ class SignUpUniversity extends StatefulWidget {
 }
 
 class _SignUpUniversityState extends State<SignUpUniversity> {
-  final FirebaseAuth _auth = FirebaseAuth.instance;
-
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   final TextEditingController _locationName = TextEditingController();
   final TextEditingController _webpageController = TextEditingController();
   final TextEditingController _nameController = TextEditingController();
   bool _isLoading = false;
-  String _errorMessage = '';
+  String? _errorMessage = '';
 
-
+  //TODO (if wanted)
   //sending pending request to be accepted by supervisor
   Future<void> _submitRequest() async {
     setState(() {
@@ -55,6 +56,10 @@ class _SignUpUniversityState extends State<SignUpUniversity> {
     }
   }
 
+  //signup method permits to load the responses on the textfields (thanks to controllers)
+  //and by calling the university method, create on the DB the right document in the collection
+  //the user id is set as docId
+  //then the program navigates to the loading page
   Future<void> _signUp() async {
     setState(() {
       _isLoading = true;
@@ -62,42 +67,33 @@ class _SignUpUniversityState extends State<SignUpUniversity> {
     });
 
     try {
-      UserCredential userCredential = await _auth.createUserWithEmailAndPassword(
-        email: _emailController.text.trim(),
-        password: _passwordController.text.trim(),
+      final String email = _emailController.text.trim();
+      final String password = _passwordController.text.trim();
+      final String name = _nameController.text.trim();
+      final String location = _locationName.text.trim();
+      final String webpage = _webpageController.text.trim();
+
+      //return the error message
+      _errorMessage= await University.createUniversity(
+        name: name,
+        email: email,
+        password: password,
+        location: location,
+        webpage: webpage,
       );
 
-      User? user = userCredential.user;
-
-      if (user != null) {
-        await FirebaseFirestore.instance.collection('university').doc(user.uid).set({
-          'email': _emailController.text.trim(),
-          'location': _locationName.text.trim(),
-          'webpage': _webpageController.text.trim(),
-          'name': _nameController.text.trim(),
-          'timestamp': FieldValue.serverTimestamp(),
-        });
-
-        print("University data saved: ${user.uid}");
-      }
-
-      Navigator.pushReplacement(
+      //check if there is an error message
+      if(_errorMessage==null){
+        //navigate to loading page if successful registration
+        Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (context) => LoadingPage()),
       );
+      }
+      //print generic error
     } on FirebaseAuthException catch (e) {
-      setState(() {
-        if (e.code == 'weak-password') {
-          _errorMessage = 'The password provided is too weak.';
-        } else if (e.code == 'email-already-in-use') {
-          _errorMessage = 'The account already exists for that email.';
-        } else if (e.code == 'invalid-email') {
-          _errorMessage = 'The email address is badly formatted.';
-        } else {
-          _errorMessage = 'An unexpected error occurred. Please try again.';
-        }
-      });
-    } finally {
+      print(e);
+   } finally {
       setState(() {
         _isLoading = false;
       });
@@ -127,15 +123,32 @@ class _SignUpUniversityState extends State<SignUpUniversity> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Image(image: AssetImage("images/university_logo.jpg")),
+                SizedBox(
+                  width: deviceWidth * 0.8,
+                  height: deviceHeight * 0.3,
+                  child: const Image(
+                    image: AssetImage("images/university_logo.jpg"),
+                    fit: BoxFit.contain,
+                  ),
+                ),
+                SizedBox(height: deviceHeight * 0.05),
+                //error message
+                if(_errorMessage != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 20),
+                    child: Text(
+                      _errorMessage!,
+                      style: const TextStyle(color: Colors.red),
+                    ),
+                  ),
+                SizedBox(height: deviceHeight * 0.05),
                 Container(
                   child: LocationPicker(
                     label: "Location",
                     controller: _locationName,
-                    onSelect: (data){
+                    onSelect: (data) {
                       _locationName.text = data.displayname;
                     },
-
                   ),
                 ),
                 Padding(padding: EdgeInsets.only(top: deviceHeight * 0.05)),
@@ -175,20 +188,16 @@ class _SignUpUniversityState extends State<SignUpUniversity> {
                       labelStyle: TextStyle(color: Colors.black),
                       fillColor: Colors.black),
                 ),
-
-
-
-
                 const SizedBox(height: 20),
                 _isLoading
                     ? const CircularProgressIndicator()
                     : ElevatedButton(
-                  onPressed: _signUp,
-                    child: const Text(
-                    'Sign Up',
-                    style: TextStyle(color: Colors.black),
-                  ),
-                ),
+                        onPressed: _signUp,
+                        child: const Text(
+                          'Sign Up',
+                          style: TextStyle(color: Colors.black),
+                        ),
+                      ),
                 const SizedBox(height: 20),
                 TextButton(
                   onPressed: () {
@@ -196,16 +205,8 @@ class _SignUpUniversityState extends State<SignUpUniversity> {
                     Navigator.pop(context);
                   },
                   child: const Text("Already have an account? Login",
-                      style: TextStyle(color: Colors.white)),
+                      style: TextStyle(color: Colors.black)),
                 ),
-                if (_errorMessage.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 20),
-                    child: Text(
-                      _errorMessage,
-                      style: const TextStyle(color: Colors.red),
-                    ),
-                  ),
               ],
             ),
           ),

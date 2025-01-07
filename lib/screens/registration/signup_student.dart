@@ -1,8 +1,9 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:swe2/loading_page.dart';
-import 'package:swe2/screens/home/student_homepage.dart';
+import '../../services/auth_service.dart';
+
+import '../../models/student.dart';
 
 class SignUpStudent extends StatefulWidget {
   const SignUpStudent({super.key});
@@ -12,18 +13,23 @@ class SignUpStudent extends StatefulWidget {
 }
 
 class _SignUpStudentState extends State<SignUpStudent> {
-  final FirebaseAuth _auth = FirebaseAuth.instance;
   final TextEditingController _nameController = TextEditingController();
-  final TextEditingController _surnameController = TextEditingController(); // New Surname Field
+  final TextEditingController _surnameController =
+      TextEditingController(); // New Surname Field
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   final TextEditingController _universityController = TextEditingController();
   bool _isLoading = false;
   bool _isUniversitySelected = false;
-  String _errorMessage = '';
+  String? _errorMessage = '';
 
+  //signup method permits to load the responses on the textfields (thanks to controllers)
+  //and by calling the student method, create on the DB the right document in the collection
+  //the user id is set as docId
+  //then the program navigates to the loading page
+  //if there is no university selected a student CAN NOT sign up
   Future<void> _signUp() async {
-    // Check for university selection
+    //check for university selection
     if (!_isUniversitySelected) {
       setState(() {
         _errorMessage = 'Please select a university from the list.';
@@ -31,73 +37,38 @@ class _SignUpStudentState extends State<SignUpStudent> {
       return;
     }
 
-    setState(() {
-      _isLoading = true;
-      _errorMessage = '';
-    });
+    //load animation & visuals update
+    _isLoading = true;
+    _errorMessage = '';
 
+    //retrieve the strings
     try {
-      // Create a new user with email and password
-      UserCredential userCredential = await _auth.createUserWithEmailAndPassword(
-        email: _emailController.text.trim(),
-        password: _passwordController.text.trim(),
+      final String name = _nameController.text.trim();
+      final String surname = _surnameController.text.trim();
+      final String email = _emailController.text.trim();
+      final String password = _passwordController.text.trim();
+      final String university = _universityController.text.trim();
+
+      _errorMessage = await Student.createStudent(
+        name: name,
+        surname: surname,
+        email: email,
+        password: password,
+        university: university,
       );
 
-      User? user = userCredential.user;
-
-      if (user != null) {
-        // Save student information in the 'student' collection
-        await FirebaseFirestore.instance.collection('student').doc(user.uid).set({
-          'uid': user.uid,
-          'name': _nameController.text.trim(),
-          'surname': _surnameController.text.trim(), // Add surname to Firestore
-          'email': _emailController.text.trim(),
-          'university': _universityController.text.trim(), // Save selected university
-        });
-
-        // Query the university document based on the selected university name
-        QuerySnapshot universitySnapshot = await FirebaseFirestore.instance
-            .collection('university')
-            .where('name', isEqualTo: _universityController.text.trim())
-            .get();
-
-        if (universitySnapshot.docs.isNotEmpty) {
-          // Get the first matching university document
-          DocumentSnapshot universityDoc = universitySnapshot.docs.first;
-
-          // Add the student's UID to the 'students' collection inside the university document
-          await FirebaseFirestore.instance
-              .collection('university')
-              .doc(universityDoc.id)
-              .collection('students')
-              .doc(user.uid) // Use student's UID as the document ID
-              .set({'uid': user.uid}); // Save the student's UID
-        } else {
-          setState(() {
-            _errorMessage = 'Selected university not found.';
-          });
-          return;
-        }
+      //check if there is an error message
+      if(_errorMessage==null){
+        //navigate to loading page if successful registration
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => LoadingPage()),
+        );
       }
-
-      print("Sign-up successful: ${userCredential.user?.email}");
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (context) => LoadingPage()),
-      );
+      //print generic error
     } on FirebaseAuthException catch (e) {
-      setState(() {
-        if (e.code == 'weak-password') {
-          _errorMessage = 'The password provided is too weak.';
-        } else if (e.code == 'email-already-in-use') {
-          _errorMessage = 'The account already exists for that email.';
-        } else if (e.code == 'invalid-email') {
-          _errorMessage = 'The email address is badly formatted.';
-        } else {
-          _errorMessage = 'An unexpected error occurred. Please try again.';
-        }
-      });
-    } finally {
+      print(e);
+    }finally {
       setState(() {
         _isLoading = false;
       });
@@ -127,7 +98,27 @@ class _SignUpStudentState extends State<SignUpStudent> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Image(image: AssetImage("images/student_logo.jpg")),
+                //student logo
+                SizedBox(
+                  width: deviceWidth * 0.8,
+                  height: deviceHeight * 0.3,
+                  child: const Image(
+                    image: AssetImage("images/student_logo.jpg"),
+                    fit: BoxFit.contain,
+                  ),
+                ),
+                SizedBox(height: deviceHeight * 0.05),
+                //error message
+                if(_errorMessage != null)
+                  Padding(
+                  padding: const EdgeInsets.only(top: 20),
+                  child: Text(
+                    _errorMessage!,
+                    style: const TextStyle(color: Colors.red),
+                  ),
+                ),
+                SizedBox(height: deviceHeight * 0.05),
+                //name
                 TextField(
                   cursorColor: Colors.black,
                   controller: _nameController,
@@ -136,9 +127,8 @@ class _SignUpStudentState extends State<SignUpStudent> {
                       labelStyle: TextStyle(color: Colors.black),
                       fillColor: Colors.black),
                 ),
-                Padding(padding: EdgeInsets.only(top: deviceHeight * 0.05)),
-
-                // New Surname Field
+                SizedBox(height: deviceHeight * 0.05),
+                //surname
                 TextField(
                   cursorColor: Colors.black,
                   controller: _surnameController,
@@ -147,22 +137,19 @@ class _SignUpStudentState extends State<SignUpStudent> {
                       labelStyle: TextStyle(color: Colors.black),
                       fillColor: Colors.black),
                 ),
-                Padding(padding: EdgeInsets.only(top: deviceHeight * 0.05)),
-
-                // Using a stream to autofill universities
-                StreamBuilder<QuerySnapshot>(
-                  stream: FirebaseFirestore.instance.collection('university').snapshots(),
+                SizedBox(height: deviceHeight * 0.05),
+                //using a stream to autofill universities
+                StreamBuilder<List<String>>(
+                  stream: Student.getUniversities(),
                   builder: (context, snapshot) {
                     if (!snapshot.hasData) {
-                      return Text(
+                      return const Text(
                         'No university registered yet!',
                         style: TextStyle(color: Colors.redAccent),
                       );
                     }
 
-                    List<String> universityNames = snapshot.data!.docs
-                        .map((doc) => doc['name'].toString())
-                        .toList();
+                    List<String> universityNames = snapshot.data!;
 
                     return Autocomplete<String>(
                       optionsBuilder: (TextEditingValue textEditingValue) {
@@ -170,67 +157,34 @@ class _SignUpStudentState extends State<SignUpStudent> {
                           return const Iterable<String>.empty();
                         }
                         return universityNames.where((String option) {
-                          return option.toLowerCase().contains(textEditingValue.text.toLowerCase());
+                          return option
+                              .toLowerCase()
+                              .contains(textEditingValue.text.toLowerCase());
                         });
                       },
                       onSelected: (String selection) {
                         _universityController.text = selection;
                         _isUniversitySelected = true;
                       },
-                      fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) {
+                      fieldViewBuilder:
+                          (context, controller, focusNode, onFieldSubmitted) {
                         _universityController.text = controller.text;
                         return TextField(
                           controller: controller,
                           focusNode: focusNode,
                           decoration: const InputDecoration(
                             labelText: 'University',
-                            labelStyle: TextStyle(color: Colors.black),
-                            fillColor: Colors.black,
                           ),
                           onChanged: (value) {
                             _isUniversitySelected = false;
                           },
                         );
                       },
-                      optionsViewBuilder: (context, onSelected, options) {
-                        return Align(
-                          alignment: Alignment.topLeft,
-                          child: Material(
-                            elevation: 4.0,
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(8),
-                            child: ConstrainedBox(
-                              constraints: BoxConstraints(
-                                  maxHeight: 200,
-                                  maxWidth: MediaQuery.of(context).size.width * 0.6),
-                              child: ListView.builder(
-                                padding: EdgeInsets.zero,
-                                itemCount: options.length,
-                                itemBuilder: (BuildContext context, int index) {
-                                  final String option = options.elementAt(index);
-
-                                  return InkWell(
-                                    onTap: () => onSelected(option),
-                                    child: Container(
-                                      color: Colors.white,
-                                      padding: const EdgeInsets.all(8.0),
-                                      child: Text(
-                                        option,
-                                        style: const TextStyle(fontSize: 16, color: Colors.black),
-                                      ),
-                                    ),
-                                  );
-                                },
-                              ),
-                            ),
-                          ),
-                        );
-                      },
                     );
                   },
                 ),
-                Padding(padding: EdgeInsets.only(top: deviceHeight * 0.05)),
-
+                SizedBox(height: deviceHeight * 0.05),
+                //email
                 TextField(
                   cursorColor: Colors.black,
                   controller: _emailController,
@@ -239,8 +193,8 @@ class _SignUpStudentState extends State<SignUpStudent> {
                       labelStyle: TextStyle(color: Colors.black),
                       fillColor: Colors.black),
                 ),
-                Padding(padding: EdgeInsets.only(top: deviceHeight * 0.05)),
-
+                SizedBox(height: deviceHeight * 0.05),
+                //password
                 TextField(
                   cursorColor: Colors.black,
                   controller: _passwordController,
@@ -254,28 +208,21 @@ class _SignUpStudentState extends State<SignUpStudent> {
                 _isLoading
                     ? const CircularProgressIndicator()
                     : ElevatedButton(
-                  onPressed: _signUp,
-                  child: const Text(
-                    'Sign Up',
-                    style: TextStyle(color: Colors.black),
-                  ),
-                ),
+                        onPressed: _signUp,
+                        child: const Text(
+                          'Sign Up',
+                          style: TextStyle(color: Colors.black),
+                        ),
+                      ),
                 const SizedBox(height: 20),
                 TextButton(
                   onPressed: () {
+                    // Navigate back to the login screen
                     Navigator.pop(context);
                   },
                   child: const Text("Already have an account? Login",
                       style: TextStyle(color: Colors.black)),
                 ),
-                if (_errorMessage.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 20),
-                    child: Text(
-                      _errorMessage,
-                      style: const TextStyle(color: Colors.red),
-                    ),
-                  ),
               ],
             ),
           ),

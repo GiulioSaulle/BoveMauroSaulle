@@ -19,34 +19,46 @@ class Company {
     required this.internshipIds,
   });
 
-  // Fetches and creates a Company instance from Firestore
-  static Future<Company> createCompany() async {
-    User? user = FirebaseAuth.instance.currentUser;
-
-    if (user == null) {
-      throw Exception("Company not authenticated");
-    }
-
-    String uid = user.uid;
+  //fetches and creates a Company instance from Firestore
+  //method to create a new company
+  static Future<String?> createCompany({
+    required String name,
+    required String email,
+    required String password,
+    String? webpage,
+  }) async {
+    final FirebaseAuth auth = FirebaseAuth.instance;
+    final FirebaseFirestore firestore = FirebaseFirestore.instance;
 
     try {
-      DocumentSnapshot<Map<String, dynamic>> snapshot =
-      await FirebaseFirestore.instance.collection('company').doc(uid).get();
+      //create user with Firebase Authentication
+      UserCredential userCredential = await auth.createUserWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
 
-      if (!snapshot.exists) {
-        throw Exception("Company document does not exist!");
+      User? user = userCredential.user;
+      if (user == null) {
+        throw Exception("User creation failed");
       }
 
-      Map<String, dynamic> data = snapshot.data()!;
-      return Company(
-        uid: uid,
-        name: data['name'] ?? 'Unknown',
-        email: data['email'] ?? 'Unknown',
-        webpage: data['webpage'] ?? 'Unknown',
-        internshipIds: List<String>.from(data['internshipIds'] ?? []), // Fetch internship IDs
-      );
+      // Save company details in Firestore
+      await firestore.collection('company').doc(user.uid).set({
+        'uid': user.uid,
+        'name': name,
+        'email': email,
+        'webpage': webpage ?? 'Unkown',
+        'internshipIds': [],
+      });
+
+      //no error
+      return null;
+    } on FirebaseAuthException catch (e) {
+      //auth error
+      return e.message ?? "Authentication error occurred.";
     } catch (e) {
-      throw Exception("Error fetching company data: $e");
+      //generic error
+      return "An unexpected error occurred: $e";
     }
   }
 
@@ -72,15 +84,40 @@ class Company {
     }
   }
 
+  //fetches and creates a Company instance corresponding to the user id passed as param
+  static Future<Company> fetchCompany(String uid) async {
+    try {
+      DocumentSnapshot<Map<String, dynamic>> snapshot =
+          await FirebaseFirestore.instance.collection('company').doc(uid).get();
+
+      if (!snapshot.exists) {
+        throw Exception("Company document does not exist!");
+      }
+
+      Map<String, dynamic> data = snapshot.data()!;
+      return Company(
+        uid: uid,
+        name: data['name'] ?? 'Unknown',
+        email: data['email'] ?? 'Unknown',
+        webpage: data['webpage'] ?? 'Unknown',
+        internshipIds: List<String>.from(data['internshipIds'] ?? []),
+      );
+    } catch (e) {
+      throw Exception("Error fetching company data: $e");
+    }
+  }
+
   // Fetches a company by a specific field and its value
-  static Future<Company> getCompanyByField(String fieldName, dynamic value) async {
+  static Future<Company> getCompanyByField(
+      String fieldName, dynamic value) async {
     try {
       // Query Firestore collection 'company' by field
-      QuerySnapshot<Map<String, dynamic>> querySnapshot = await FirebaseFirestore.instance
-          .collection('company')
-          .where(fieldName, isEqualTo: value)
-          .limit(1)
-          .get();
+      QuerySnapshot<Map<String, dynamic>> querySnapshot =
+          await FirebaseFirestore.instance
+              .collection('company')
+              .where(fieldName, isEqualTo: value)
+              .limit(1)
+              .get();
 
       // Check if any documents match the query
       if (querySnapshot.docs.isEmpty) {
@@ -101,7 +138,6 @@ class Company {
       throw Exception("Error fetching company by field: $e");
     }
   }
-
 
   // Add a new internship ID to the list and update Firestore
   Future<void> addInternshipId(String internshipId) async {

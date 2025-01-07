@@ -33,33 +33,55 @@ class University {
     );
   }
 
-  // Create a local instance of university
-  static Future<University> createUniversity() async {
-    User? user = FirebaseAuth.instance.currentUser;
 
-    if (user == null) {
-      throw Exception("University not authenticated");
-    }
-
-    String uid = user.uid;
+  //fetches and creates a University instance from Firestore
+  //method to create a new university
+  static Future<String?> createUniversity({
+    required String name,
+    required String email,
+    required String password,
+    String? location,
+    String? webpage,
+  }) async {
+    final FirebaseAuth auth = FirebaseAuth.instance;
+    final FirebaseFirestore firestore = FirebaseFirestore.instance;
 
     try {
-      DocumentSnapshot<Map<String, dynamic>> snapshot =
-      await FirebaseFirestore.instance.collection('university').doc(uid).get();
+      //create user with Firebase Authentication
+      UserCredential userCredential = await auth.createUserWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
 
-      if (!snapshot.exists) {
-        throw Exception("University document does not exist!");
+      //load user
+      User? user = userCredential.user;
+      if (user == null) {
+        throw Exception("User creation failed");
       }
 
-      // Parse the Firestore data to create a University object
-      return University.fromDocument(snapshot);
+      //save university details in Firestore
+      await firestore.collection('university').doc(user.uid).set({
+        'uid': user.uid,
+        'name': name,
+        'email': email,
+        'webpage': webpage ?? 'Unknown',
+        'location': location ?? 'Unknown',
+        'students': [],
+      });
+
+      //no error
+      return null;
+    } on FirebaseAuthException catch (e) {
+      //auth error
+      return e.message ?? "Authentication error occurred.";
     } catch (e) {
-      throw Exception("Error fetching university data: $e");
+      //generic error
+      return "An unexpected error occurred: $e";
     }
   }
 
-  // Update Firestore with local data
-  // Example usage: await university.updateFirestore({'webpage': 'newwebpage.com'});
+  //update Firestore with local data
+  //example usage: await university.updateFirestore({'webpage': 'newwebpage.com'});
   Future<void> updateFirestore(Map<String, dynamic> updatedData) async {
     try {
       await _firestore.collection('university').doc(uid).update(updatedData);
@@ -82,6 +104,30 @@ class University {
       }
     } catch (e) {
       throw Exception("Error updating university data: $e");
+    }
+  }
+
+  // Fetches and creates a University instance corresponding to the user id passed as param
+  static Future<University> fetchUniversity(String uid) async {
+    try {
+      DocumentSnapshot<Map<String, dynamic>> snapshot =
+      await FirebaseFirestore.instance.collection('university').doc(uid).get();
+
+      if (!snapshot.exists) {
+        throw Exception("University document does not exist!");
+      }
+
+      Map<String, dynamic> data = snapshot.data()!;
+      return University(
+        uid: uid,
+        name: data['name'] ?? 'Unknown',
+        email: data['email'] ?? 'Unknown',
+        location: data['location'] ?? 'Unknown',
+        webpage: data['webpage'] ?? 'Unknown',
+        students: List<String>.from(data['studentIds'] ?? []),
+      );
+    } catch (e) {
+      throw Exception("Error fetching university data: $e");
     }
   }
 

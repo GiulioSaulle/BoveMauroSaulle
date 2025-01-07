@@ -52,47 +52,66 @@ class Student {
     );
   }
 
-  // Create local instance of student
-  static Future<Student> createStudent() async {
-    User? user = FirebaseAuth.instance.currentUser;
-
-    if (user == null) {
-      throw Exception("User not authenticated");
-    }
-
-    String uid = user.uid;
+  //fetches and creates a Student instance from Firestore
+  //method to create a new student
+  static Future<String?> createStudent({
+    required String name,
+    required String surname,
+    required String email,
+    required String password,
+    required String university,
+  }) async {
+    final FirebaseAuth auth = FirebaseAuth.instance;
+    final FirebaseFirestore firestore = FirebaseFirestore.instance;
 
     try {
-      DocumentSnapshot<Map<String, dynamic>> snapshot =
-      await FirebaseFirestore.instance.collection('student').doc(uid).get();
+      // Create user with Firebase Authentication
+      UserCredential userCredential = await auth.createUserWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
 
-      if (!snapshot.exists) {
-        throw Exception("Student document does not exist!");
+      User? user = userCredential.user;
+      if (user == null) {
+        throw Exception("User creation failed");
       }
 
-      Map<String, dynamic> data = snapshot.data()!;
-      return Student(
-        uid: uid,
-        name: data['name'] ?? 'Unknown',
-        surname: data['surname'] ?? 'Unknown',
-        email: data['email'] ?? 'Unknown',
-        cv: data['cv'] ?? {
+      // Save student details in Firestore
+      await firestore.collection('student').doc(user.uid).set({
+        'uid': user.uid,
+        'name': name,
+        'surname': surname,
+        'email': email,
+        'university': university,
+        'cv': {
           'experience': <String>{},
           'skills': <String>{},
           'attitudes': <String>{},
           'curriculum': '',
         },
-        enrollmentYear: data['enrollmentYear'] ?? '',
-        webpage: data['linkToWebpage'] ?? '',
-        university: data['university'] ?? '',
-        phone: data['phone'] ?? '',
-        bio: data['bio'] ?? '',
-      );
+        'enrollmentYear': 'Unknown',
+        'phone': 'Unknown',
+        'bio': 'Unknown',
+      });
+
+      //no error
+      return null;
+    } on FirebaseAuthException catch (e) {
+      //auth error
+      return e.message ?? "Authentication error occurred.";
     } catch (e) {
-      throw Exception("Error fetching student data: $e");
+      //generic error
+      return "An unexpected error occurred: $e";
     }
   }
 
+  // Get a list of universities
+  static Stream<List<String>> getUniversities() {
+    return FirebaseFirestore.instance
+        .collection('university')
+        .snapshots()
+        .map((snapshot) => snapshot.docs.map((doc) => doc['name'].toString()).toList());
+  }
   // Update Firestore with local data
   Future<void> updateFirestore(Map<String, dynamic> updatedData) async {
     try {
@@ -127,6 +146,35 @@ class Student {
       }
     } catch (e) {
       throw Exception("Error updating student data: $e");
+    }
+  }
+
+  // Fetches and creates a Student instance corresponding to the user id passed as param
+  static Future<Student> fetchStudent(String uid) async {
+    try {
+      DocumentSnapshot<Map<String, dynamic>> snapshot =
+      await FirebaseFirestore.instance.collection('student').doc(uid).get();
+
+      if (!snapshot.exists) {
+        throw Exception("Student document does not exist!");
+      }
+
+      Map<String, dynamic> data = snapshot.data()!;
+      return Student(
+        uid: uid,
+        name: data['name'] ?? 'Unknown',
+        surname: data['surname'] ?? 'Unknown',
+        email: data['email'] ?? 'Unknown',
+        university: data['university'] ?? 'Unknown',
+        //actually these are not used, but is good to have them in case of future implementation
+        cv: Map<String, dynamic>.from(data['cv'] ?? []),
+        enrollmentYear: data['enrollmentYear'] ?? 'Unknown',
+        webpage: data['webpage'] ?? 'Unknown',
+        phone: data['phone'] ?? 'Unknown',
+        bio: data['bio'] ?? 'Unknown',
+      );
+    } catch (e) {
+      throw Exception("Error fetching student data: $e");
     }
   }
 

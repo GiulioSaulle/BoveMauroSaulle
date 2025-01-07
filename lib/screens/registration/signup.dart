@@ -1,10 +1,9 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:swe2/screens/registration/signup_company.dart';
 import 'package:swe2/screens/registration/signup_student.dart';
 import 'package:swe2/screens/registration/signup_university.dart';
-import '../home/student_homepage.dart';
 
+//select which type of user want to sign up
 class SignUp extends StatefulWidget {
   const SignUp({super.key});
 
@@ -13,16 +12,9 @@ class SignUp extends StatefulWidget {
 }
 
 class _SignUpState extends State<SignUp> {
-  final FirebaseAuth _auth = FirebaseAuth.instance;
-  final TextEditingController _emailController = TextEditingController();
-  final TextEditingController _passwordController = TextEditingController();
-  bool _isLoading = false;
-  String _errorMessage = '';
-
-
-
   @override
   Widget build(BuildContext context) {
+    //dynamic sizes of screen
     double deviceHeight = MediaQuery.of(context).size.height;
     double deviceWidth = MediaQuery.of(context).size.width;
 
@@ -37,55 +29,70 @@ class _SignUpState extends State<SignUp> {
         ),
       ),
       backgroundColor: Colors.white,
-      body: Padding(
-      padding: EdgeInsets.symmetric(horizontal: deviceWidth * 0.3),
-         child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              ElevatedButton(
-                onPressed: () {
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(builder: (context) => const SignUpStudent()),
-                  );
-                },
-                style: ElevatedButton.styleFrom(
-                  foregroundColor: Colors.black, backgroundColor: Colors.white, // Text color
-                  padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 15), // Padding within the button
+      body: Center(
+        child: Column(
+          //used to center the buttons
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            //student button
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(builder: (context) => const SignUpStudent()),
+                );
+              },
+              style: ElevatedButton.styleFrom(
+                foregroundColor: Colors.black,
+                backgroundColor: Colors.white,
+                padding: EdgeInsets.symmetric(
+                  horizontal: deviceWidth * 0.1,
+                  vertical: deviceHeight * 0.02,
                 ),
-                child: const Text('Student'),
               ),
-              const SizedBox(height: 20),
-              ElevatedButton(
-                onPressed: () {
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(builder: (context) => const SignUpCompany()),
-                  );
-                },
-                style: ElevatedButton.styleFrom(
-                  foregroundColor: Colors.black, backgroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 15),
+              child: const Text('Student'),
+            ),
+            SizedBox(height: deviceHeight * 0.05),
+            //company button
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(builder: (context) => const SignUpCompany()),
+                );
+              },
+              style: ElevatedButton.styleFrom(
+                foregroundColor: Colors.black,
+                backgroundColor: Colors.white,
+                padding: EdgeInsets.symmetric(
+                  horizontal: deviceWidth * 0.1,
+                  vertical: deviceHeight * 0.02,
                 ),
-                child: const Text('Company'),
               ),
-              const SizedBox(height: 20),
-              ElevatedButton(
-                onPressed: () {
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(builder: (context) => const SignUpUniversity()),
-                  );
-                },
-                style: ElevatedButton.styleFrom(
-                  foregroundColor: Colors.black, backgroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 15),
+              child: const Text('Company'),
+            ),
+            SizedBox(height: deviceHeight * 0.05),
+            //university button
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(builder: (context) => const SignUpUniversity()),
+                );
+              },
+              style: ElevatedButton.styleFrom(
+                foregroundColor: Colors.black,
+                backgroundColor: Colors.white,
+                padding: EdgeInsets.symmetric(
+                  horizontal: deviceWidth * 0.1,
+                  vertical: deviceHeight * 0.02,
                 ),
-                child: const Text('University'),
               ),
-            ],
-          )
-              ),
+              child: const Text('University'),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
