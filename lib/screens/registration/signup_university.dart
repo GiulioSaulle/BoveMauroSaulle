@@ -3,10 +3,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:location_picker_text_field/open_street_location_picker.dart';
 import 'package:swe2/loading_page.dart';
-import 'package:swe2/screens/home/university_homepage.dart';
 
 import '../../models/university.dart';
-import '../../services/auth_service.dart';
 
 class SignUpUniversity extends StatefulWidget {
   const SignUpUniversity({super.key});
@@ -142,6 +140,7 @@ class _SignUpUniversityState extends State<SignUpUniversity> {
                     ),
                   ),
                 SizedBox(height: deviceHeight * 0.05),
+                //location
                 Container(
                   child: LocationPicker(
                     label: "Location",

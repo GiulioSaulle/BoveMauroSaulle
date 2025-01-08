@@ -13,8 +13,8 @@ class Student {
   late String university;
   late String phone;
   late String bio;
+  late String location;
 
-  final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   Student({
@@ -28,6 +28,7 @@ class Student {
     required this.university,
     required this.phone,
     required this.bio,
+    required this.location,
   });
 
   // Creates a Student object from a Firestore document snapshot
@@ -49,6 +50,7 @@ class Student {
       university: data['university'] ?? '',
       phone: data['phone'] ?? '',
       bio: data['bio'] ?? '',
+      location: data['location'] ?? '',
     );
   }
 
@@ -60,6 +62,7 @@ class Student {
     required String email,
     required String password,
     required String university,
+    String? location,
   }) async {
     final FirebaseAuth auth = FirebaseAuth.instance;
     final FirebaseFirestore firestore = FirebaseFirestore.instance;
@@ -92,6 +95,7 @@ class Student {
         'enrollmentYear': 'Unknown',
         'phone': 'Unknown',
         'bio': 'Unknown',
+        'location': location,
       });
 
       //no error
@@ -144,6 +148,9 @@ class Student {
       if (updatedData.containsKey('bio')) {
         bio = updatedData['bio'];
       }
+      if (updatedData.containsKey('location')) {
+        location = updatedData['location'];
+      }
     } catch (e) {
       throw Exception("Error updating student data: $e");
     }
@@ -172,6 +179,7 @@ class Student {
         webpage: data['webpage'] ?? 'Unknown',
         phone: data['phone'] ?? 'Unknown',
         bio: data['bio'] ?? 'Unknown',
+        location: data['location'] ?? '',
       );
     } catch (e) {
       throw Exception("Error fetching student data: $e");

@@ -1,7 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:location_picker_text_field/open_street_location_picker.dart';
 import 'package:swe2/loading_page.dart';
-import '../../services/auth_service.dart';
 
 import '../../models/student.dart';
 
@@ -14,10 +14,10 @@ class SignUpStudent extends StatefulWidget {
 
 class _SignUpStudentState extends State<SignUpStudent> {
   final TextEditingController _nameController = TextEditingController();
-  final TextEditingController _surnameController =
-      TextEditingController(); // New Surname Field
+  final TextEditingController _surnameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
+  final TextEditingController _locationController = TextEditingController();
   final TextEditingController _universityController = TextEditingController();
   bool _isLoading = false;
   bool _isUniversitySelected = false;
@@ -48,6 +48,7 @@ class _SignUpStudentState extends State<SignUpStudent> {
       final String email = _emailController.text.trim();
       final String password = _passwordController.text.trim();
       final String university = _universityController.text.trim();
+      final String location = _locationController.text.trim();
 
       _errorMessage = await Student.createStudent(
         name: name,
@@ -55,6 +56,7 @@ class _SignUpStudentState extends State<SignUpStudent> {
         email: email,
         password: password,
         university: university,
+        location: location,
       );
 
       //check if there is an error message
@@ -115,6 +117,17 @@ class _SignUpStudentState extends State<SignUpStudent> {
                   child: Text(
                     _errorMessage!,
                     style: const TextStyle(color: Colors.red),
+                  ),
+                ),
+                SizedBox(height: deviceHeight * 0.05),
+                //location
+                Container(
+                  child: LocationPicker(
+                    label: "Location",
+                    controller: _locationController,
+                    onSelect: (data) {
+                      _locationController.text = data.displayname;
+                    },
                   ),
                 ),
                 SizedBox(height: deviceHeight * 0.05),

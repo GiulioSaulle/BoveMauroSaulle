@@ -6,9 +6,9 @@ class Company {
   late String name;
   late String email;
   late String webpage;
-  List<String> internshipIds = []; // New field for internship IDs
+  List<String> internshipIds = [];
+  late String location;
 
-  final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   Company({
@@ -17,6 +17,8 @@ class Company {
     required this.email,
     required this.webpage,
     required this.internshipIds,
+    required this.location,
+
   });
 
   //fetches and creates a Company instance from Firestore
@@ -26,6 +28,7 @@ class Company {
     required String email,
     required String password,
     String? webpage,
+    String? location,
   }) async {
     final FirebaseAuth auth = FirebaseAuth.instance;
     final FirebaseFirestore firestore = FirebaseFirestore.instance;
@@ -47,8 +50,9 @@ class Company {
         'uid': user.uid,
         'name': name,
         'email': email,
-        'webpage': webpage ?? 'Unkown',
+        'webpage': webpage ?? 'Unknown',
         'internshipIds': [],
+        'location': location ?? 'Unknown',
       });
 
       //no error
@@ -79,6 +83,9 @@ class Company {
       if (updatedData.containsKey('internshipIds')) {
         internshipIds = List<String>.from(updatedData['internshipIds']);
       }
+      if (updatedData.containsKey('location')) {
+        location = updatedData['location'];
+      }
     } catch (e) {
       throw Exception("Error updating company data: $e");
     }
@@ -101,6 +108,7 @@ class Company {
         email: data['email'] ?? 'Unknown',
         webpage: data['webpage'] ?? 'Unknown',
         internshipIds: List<String>.from(data['internshipIds'] ?? []),
+        location: data['location'] ?? 'Unknown',
       );
     } catch (e) {
       throw Exception("Error fetching company data: $e");
@@ -133,6 +141,7 @@ class Company {
         email: data['email'] ?? 'Unknown',
         webpage: data['webpage'] ?? 'Unknown',
         internshipIds: List<String>.from(data['internshipIds'] ?? []),
+        location: data['location'] ?? 'Unknown',
       );
     } catch (e) {
       throw Exception("Error fetching company by field: $e");

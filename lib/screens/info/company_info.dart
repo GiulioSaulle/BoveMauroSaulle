@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:location_picker_text_field/open_street_location_picker.dart';
 import '../../models/company.dart';
 
 //update the information of company by fetching and updating it in the db
@@ -16,6 +17,7 @@ class _CompanyInfoState extends State<CompanyInfo> {
   final _formKey = GlobalKey<FormState>();
   late TextEditingController _nameController;
   late TextEditingController _webpageController;
+  late TextEditingController _locationController;
   bool _isLoading = false;
 
   //initialize the data
@@ -28,7 +30,8 @@ class _CompanyInfoState extends State<CompanyInfo> {
   //initialize controllers
   void _initializeCompanyData() {
     _nameController = TextEditingController(text: widget.company.name);
-    _webpageController = TextEditingController(text: widget.company.webpage);
+    _webpageController = TextEditingController(text: widget.company.webpage ?? '');
+    _locationController = TextEditingController(text: widget.company.location ?? '');
   }
 
   //update db calling the model method
@@ -41,6 +44,7 @@ class _CompanyInfoState extends State<CompanyInfo> {
       Map<String, dynamic> updatedData = {
         'name': _nameController.text.trim(),
         'webpage': _webpageController.text.trim(),
+        'location': _locationController.text.trim(),
       };
 
       try {
@@ -118,6 +122,18 @@ class _CompanyInfoState extends State<CompanyInfo> {
                         return null;
                       },
                     ),
+
+                    //location
+                    Container(
+                      child: LocationPicker(
+                        label: "Location",
+                        controller: _locationController,
+                        onSelect: (data) {
+                          _locationController.text = data.displayname;
+                        },
+                      ),
+                    ),
+
                     SizedBox(height: 16),
                     //update button
                     ElevatedButton(

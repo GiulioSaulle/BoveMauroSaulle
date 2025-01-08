@@ -30,9 +30,8 @@ class _universityInfoState extends State<universityInfo> {
   //initialize controllers
   void _initializeUniversityData() {
     _nameController = TextEditingController(text: widget.university.name);
-    _webpageController = TextEditingController(text: widget.university.webpage);
-    _locationController =
-        TextEditingController(text: widget.university.location);
+    _webpageController = TextEditingController(text: widget.university.webpage ?? '');
+    _locationController = TextEditingController(text: widget.university.location ?? '');
   }
 
   //update db calling the model method

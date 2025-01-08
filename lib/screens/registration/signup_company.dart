@@ -1,10 +1,9 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:location_picker_text_field/open_street_location_picker.dart';
 import 'package:swe2/loading_page.dart';
 
 import '../../models/company.dart';
-import '../../services/auth_service.dart';
 
 class SignUpCompany extends StatefulWidget {
   const SignUpCompany({super.key});
@@ -17,6 +16,7 @@ class _SignUpCompanyState extends State<SignUpCompany> {
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
+  final TextEditingController _locationController= TextEditingController();
   final TextEditingController _webpageController = TextEditingController();
   bool _isLoading = false;
   String? _errorMessage = '';
@@ -37,6 +37,7 @@ class _SignUpCompanyState extends State<SignUpCompany> {
       final String password = _passwordController.text.trim();
       final String name = _nameController.text.trim();
       final String webpage = _webpageController.text.trim();
+      final String location = _locationController.text.trim();
 
       // Create a new company record using the Company model
       _errorMessage = await Company.createCompany(
@@ -44,6 +45,7 @@ class _SignUpCompanyState extends State<SignUpCompany> {
         email: email,
         password: password,
         webpage: webpage,
+        location: location,
       );
 
       //check if there is an error message
@@ -80,7 +82,7 @@ class _SignUpCompanyState extends State<SignUpCompany> {
       ),
       backgroundColor: Colors.white,
       body: SafeArea(
-        //permits to scroll through the sceen, even out of bounds height
+        //permits to scroll through the screen, even out of bounds height
         child: SingleChildScrollView(
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: deviceWidth * 0.2),
@@ -106,6 +108,17 @@ class _SignUpCompanyState extends State<SignUpCompany> {
                       style: const TextStyle(color: Colors.red),
                     ),
                   ),
+                SizedBox(height: deviceHeight * 0.05),
+                //location
+                Container(
+                  child: LocationPicker(
+                    label: "Location",
+                    controller: _locationController,
+                    onSelect: (data) {
+                      _locationController.text = data.displayname;
+                    },
+                  ),
+                ),
                 SizedBox(height: deviceHeight * 0.05),
                 TextField(
                   cursorColor: Colors.black,

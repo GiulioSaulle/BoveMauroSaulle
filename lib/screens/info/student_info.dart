@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:location_picker_text_field/open_street_location_picker.dart';
 import '../../decorators/drawers/student_drawer.dart';
 import '../../models/student.dart';
 import '../student_cv.dart';
@@ -22,6 +23,7 @@ class _StudentInfoState extends State<StudentInfo> {
   late TextEditingController _linkToWebpageController;
   late TextEditingController _phoneController;
   late TextEditingController _bioController;
+  late TextEditingController _locationController;
 
   //initialize the data
   @override
@@ -34,12 +36,11 @@ class _StudentInfoState extends State<StudentInfo> {
   void _initializeStudentData() {
     _nameController = TextEditingController(text: widget.student.name);
     _surnameController = TextEditingController(text: widget.student.surname);
-    _enrollmentYearController =
-        TextEditingController(text: widget.student.enrollmentYear ?? '');
-    _linkToWebpageController =
-        TextEditingController(text: widget.student.webpage ?? '');
+    _enrollmentYearController = TextEditingController(text: widget.student.enrollmentYear ?? '');
+    _linkToWebpageController = TextEditingController(text: widget.student.webpage ?? '');
     _phoneController = TextEditingController(text: widget.student.phone ?? '');
     _bioController = TextEditingController(text: widget.student.bio ?? '');
+    _locationController = TextEditingController(text: widget.student.location ?? '');
   }
 
   //update db calling the model method
@@ -52,6 +53,7 @@ class _StudentInfoState extends State<StudentInfo> {
         'linkToWebpage': _linkToWebpageController.text.trim(),
         'phone': _phoneController.text.trim(),
         'bio': _bioController.text.trim(),
+        'location' : _locationController.text.trim(),
       };
 
       try {
@@ -185,6 +187,17 @@ class _StudentInfoState extends State<StudentInfo> {
                 maxLines: 3,
               ),
               SizedBox(height: 32),
+
+              //location
+              Container(
+                child: LocationPicker(
+                  label: "Location",
+                  controller: _locationController,
+                  onSelect: (data) {
+                    _locationController.text = data.displayname;
+                  },
+                ),
+              ),
 
               //update button
               ElevatedButton(
