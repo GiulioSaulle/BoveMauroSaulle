@@ -8,6 +8,9 @@ import '../../../services/notification_services/notification.dart';
 import '../../feedback/feedback_student.dart';
 import '../../../decorators/card.dart';
 
+//this page is dedicated to all informations to visualize
+//about the internship by the student
+//this is diverse for student which is part of the internship and the one who is not
 class InternshipDetailPage extends StatefulWidget {
   final Internship internship;
   final String studentId;
@@ -33,6 +36,8 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
     _loadFeedbackData();
     super.initState();
   }
+
+
 
   Future<void> _checkApplicationStatus() async {
     try {
@@ -111,6 +116,7 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
         studentFeedback = await StudentFeedbackModel.fetchFeedbackForStudent(widget.studentId);
         print(studentFeedback);
       } else if (widget.internship.status == "Terminated" || widget.internship.status == "Archived") {
+        studentFeedback = await StudentFeedbackModel.fetchFeedbackForStudent(widget.studentId);
         companyFeedback = await CompanyFeedbackModel.fetchFeedbackForCompany(widget.internship.id);
       }
     } catch (e) {
@@ -247,7 +253,7 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
                         style: TextStyle(color: Colors.white),
                       ),
                     ),
-                  if (widget.internship.status == "Ongoing")
+                  if (widget.internship.status == "Ongoing" &&  widget.internship.employee.contains(widget.studentId))
                     Padding(
                       padding: const EdgeInsets.only(top: 16.0),
                       child: ElevatedButton(

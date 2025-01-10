@@ -15,6 +15,7 @@ class FetchLogic {
     try {
       Query<Map<String, dynamic>> query = FirebaseFirestore.instance.collection('internships');
 
+      //filter only the ones that are corresponding to filterValues
       if (showMineOnly) {
         if (filterValues.isNotEmpty) {
           query = query.where(FieldPath.documentId, whereIn: filterValues);
@@ -22,6 +23,7 @@ class FetchLogic {
           return [];
         }
       }
+
       query = query.orderBy('title');
       QuerySnapshot<Map<String, dynamic>> snapshot = await query.get();
       return snapshot.docs.map((doc) => Internship.fromDocument(doc)).toList();

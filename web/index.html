@@ -31,8 +31,39 @@
 
   <title>swe2</title>
   <link rel="manifest" href="manifest.json">
+
+  <!-- Firebase App (core SDK) -->
+  <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-app-compat.js"></script>
+  <!-- Firebase Messaging SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-messaging-compat.js"></script>
+
+  <script>
+    // Firebase configuration (replace with the values from your firebase_options.dart)
+    const firebaseConfig = {
+      apiKey: "AIzaSyDMoJ3R5e3DUNY-WwMWATleFklI0CH4gPE",
+      authDomain: "sandc-a6d1a.firebaseapp.com",
+      projectId: "sandc-a6d1a",
+      storageBucket: "sandc-a6d1a.appspot.com",
+      messagingSenderId: "278081153138",
+      appId: "1:278081153138:web:99102d6ad5c56aa30e7aeb",
+    };
+
+    // Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+
+    // Register the Service Worker for Firebase Messaging
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/firebase-messaging-sw.js').then((registration) => {
+        console.log('Service Worker successfully registered:', registration);
+        // Link Firebase Messaging to the Service Worker
+        firebase.messaging().useServiceWorker(registration);
+      }).catch((error) => {
+        console.error('Error registering the Service Worker:', error);
+      });
+    }
+  </script>
 </head>
 <body>
-  <script src="flutter_bootstrap.js" async></script>
+<script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

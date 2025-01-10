@@ -49,6 +49,12 @@ dependencies:
   #jitsi_meet_wrapper: ^0.2.0+1
   #pdf_text: ^0.5.0
 
+  #needed to test mockups
+  mockito: ^5.4.5
+  firebase_auth_mocks: ^0.14.0
+  firebase_storage_mocks: ^0.7.0
+
+
 
 dev_dependencies:
   flutter_test:

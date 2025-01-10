@@ -3,14 +3,12 @@ TODO:
     - adjust notification
     - matching algorithm => CLIP or GLOW
     - commenting code
-    - Visionare profili university
     - Uni deve poter vedere i Feedback
     - programmazione del interview
 
 
 TODO ADDITIONAL:
     - change password requirements
-    - http link
     - visuale della mappa
 
 
@@ -31,9 +29,10 @@ PAGES STATUS:
     - drawers ok => can be updated with decorator
     - registration ok
     - info pages ok
-    - sorting_list
-    - homepage
+    - sorting_list ok => only if one wants to add a field
+    - homepage ok => need to do adjustements just in case
     - company_details ok
+    - internship
 
 NOTES:
 
