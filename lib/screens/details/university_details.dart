@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:swe2/screens/details/student_details.dart';
 import 'package:url_launcher/url_launcher_string.dart';
-import '../../decorators/drawers/webpage.dart';
+import '../../decorators/webpage.dart';
 import '../../models/student.dart';
 import '../../models/university.dart';
 import '../../models/internship.dart';

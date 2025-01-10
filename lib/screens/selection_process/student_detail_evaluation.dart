@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../decorators/card.dart';
+import '../../models/interview_evaluation.dart';
 import '../../models/student.dart';
 import '../../models/internship.dart';
 
-class StudentDetailFeedback extends StatefulWidget {
+//this gives a page where the company can see the evaluations that the student had
+//received for this page and from the previous interviews that has been done
+class StudentDetailEvaluation extends StatefulWidget {
   final Student student;
   final String companyId;
   final Internship internship;
 
-  StudentDetailFeedback({
+  StudentDetailEvaluation({
     Key? key,
     required this.student,
     required this.companyId,
@@ -16,56 +19,56 @@ class StudentDetailFeedback extends StatefulWidget {
   }) : super(key: key);
 
   @override
-  _StudentDetailFeedbackState createState() => _StudentDetailFeedbackState();
+  _StudentDetailEvaluationState createState() => _StudentDetailEvaluationState();
 }
 
-class _StudentDetailFeedbackState extends State<StudentDetailFeedback> with TickerProviderStateMixin {
+class _StudentDetailEvaluationState extends State<StudentDetailEvaluation> with TickerProviderStateMixin {
   late Future<Student> student;
   late TabController _tabController;
+  //local Lists of evaluations updated via model
+  List<InterviewEvaluation> thisInternshipEvaluations = [];
+  List<InterviewEvaluation> previousExperiencesEvaluations = [];
 
-  List<Map<String, dynamic>> thisInternshipFeedbacks = [];
-  List<Map<String, dynamic>> previousExperiencesFeedbacks = [];
-
+  //initialize tab controller and fetches data
   @override
   void initState() {
     super.initState();
-    _fetchFeedbacks();
-
+    _fetchEvaluations();
     _tabController = TabController(length: 2, vsync: this);
   }
+
+  //dispose local mem
   @override
   void dispose() {
     _tabController.dispose();
     super.dispose();
   }
 
-  Future<void> _fetchFeedbacks() async {
+  //fetch evaluations from db
+  Future<void> _fetchEvaluations() async {
     try {
-      QuerySnapshot thisFeedbackSnapshot = await widget.internship.getFeedback(
+      //retrieve evaluations for the current internship
+      thisInternshipEvaluations = await InterviewEvaluation.getEvaluations(
         widget.student.uid,
         widget.internship.id,
       );
 
-      thisInternshipFeedbacks = thisFeedbackSnapshot.docs
-          .map((doc) => doc.data() as Map<String, dynamic>)
-          .toList();
-
-      QuerySnapshot previousFeedbackSnapshot = await widget.internship.getPreviousFeedback(
+      //retrieve evaluations for previous experiences
+      previousExperiencesEvaluations = await InterviewEvaluation.getPreviousEvaluations(
         widget.student.uid,
       );
 
-      previousExperiencesFeedbacks = previousFeedbackSnapshot.docs
-          .map((doc) => doc.data() as Map<String, dynamic>)
-          .toList();
-
       setState(() {});
     } catch (e) {
-      print('Error fetching feedbacks: $e');
+      print('Error fetching evaluations: $e');
     }
   }
 
+  //these methods are to add or eliminate the students from internship collection
+  //call hire method
   Future<void> _hireStudent() async {
     try {
+      //hire the student by adding to employee field and update the status
       widget.internship.hireAppliant(widget.student.uid, widget.internship.title, widget.internship.id);
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -79,8 +82,10 @@ class _StudentDetailFeedbackState extends State<StudentDetailFeedback> with Tick
     }
   }
 
+  //call reject method
   Future<void> _rejectStudent() async {
     try {
+      //reject the student and cancel his application from the db
       await  widget.internship.rejectApplicant(widget.student.uid, widget.internship.id);
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -94,70 +99,42 @@ class _StudentDetailFeedbackState extends State<StudentDetailFeedback> with Tick
     }
   }
 
-  Widget _buildFeedbackCards(List<Map<String, dynamic>> feedbacks) {
-    return ListView.builder(
-      itemCount: feedbacks.length,
-      itemBuilder: (context, index) {
-        final feedback = feedbacks[index];
-        return Card(
-          margin: const EdgeInsets.symmetric(vertical: 8.0),
-          child: Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  feedback['note'] ?? 'No Feedback Provided',
-                  style: const TextStyle(fontSize: 16.0),
-                ),
-                const SizedBox(height: 8),
-                Align(
-                  alignment: Alignment.bottomRight,
-                  child: Text(
-                    (feedback['timestamp'] as Timestamp?)?.toDate().toString() ??
-                        'Unknown Date',
-                    style: const TextStyle(fontSize: 12.0, color: Colors.grey),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
+  //build the page
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Student Feedback Details'),
+        title: const Text('Student details'),
         centerTitle: true,
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Student details at the top
+          //student details
           Padding(
             padding: const EdgeInsets.all(16.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                //name
                 Text(
                   'Name: ${widget.student.name} ${widget.student.surname}',
                   style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 10),
+                //email
                 Text(
                   'Email: ${widget.student.email}',
                   style: const TextStyle(fontSize: 16),
                 ),
                 const SizedBox(height: 10),
+                //university
                 Text(
                   'University: ${widget.student.university}',
                   style: const TextStyle(fontSize: 16),
                 ),
                 const SizedBox(height: 10),
+                //phone
                 Text(
                   'Phone: ${widget.student.phone.isNotEmpty ? widget.student.phone : 'Not provided'}',
                   style: const TextStyle(fontSize: 16),
@@ -166,7 +143,7 @@ class _StudentDetailFeedbackState extends State<StudentDetailFeedback> with Tick
               ],
             ),
           ),
-          // Tab bar below the details
+          //tab bar
           TabBar(
             controller: _tabController,
             tabs: const [
@@ -174,29 +151,32 @@ class _StudentDetailFeedbackState extends State<StudentDetailFeedback> with Tick
               Tab(text: 'Previous Experiences'),
             ],
           ),
-          // Tab content
+          //call build card method from card page
           Expanded(
             child: TabBarView(
               controller: _tabController,
               children: [
-                _buildFeedbackCards(thisInternshipFeedbacks),
-                _buildFeedbackCards(previousExperiencesFeedbacks),
+                buildEvaluationCards(thisInternshipEvaluations),
+                buildEvaluationCards(previousExperiencesEvaluations),
               ],
             ),
           ),
         ],
       ),
+      //buttons to hire or reject student
       bottomNavigationBar: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
+            //hire
             ElevatedButton(
               style: ElevatedButton.styleFrom(
                   foregroundColor: Colors.white, backgroundColor: Colors.green),
               onPressed: _hireStudent,
               child: const Text('Hire'),
             ),
+            //reject
             ElevatedButton(
               style: ElevatedButton.styleFrom(
                   foregroundColor: Colors.white, backgroundColor: Colors.red),

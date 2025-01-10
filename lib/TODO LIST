@@ -1,4 +1,5 @@
 TODO:
+    - add start internships stars
     - refactor general code: add library import file
     - adjust notification
     - matching algorithm => CLIP or GLOW
@@ -10,6 +11,7 @@ TODO:
 TODO ADDITIONAL:
     - change password requirements
     - visuale della mappa
+    - update internship notification
 
 
 

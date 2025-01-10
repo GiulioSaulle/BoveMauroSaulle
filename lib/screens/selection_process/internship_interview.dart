@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:percent_indicator/linear_percent_indicator.dart';
 import 'package:intl/intl.dart';
-import 'package:swe2/screens/selection_process/student_detail_feedback.dart';
+import 'package:swe2/screens/selection_process/student_detail_evaluation.dart';
 import '../../models/student.dart';
 import '../../models/status.dart';
 import 'interview_company.dart';
 import '../details/student_details.dart';
 import '../../models/internship.dart';
 import '../internship/internship_company/internship_edit.dart';
+
 
 class CompanyInternshipInterview extends StatefulWidget {
   final Internship internship;
@@ -221,7 +222,7 @@ class _CompanyInternshipInterviewState extends State<CompanyInternshipInterview>
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => StudentDetailFeedback(student: student, companyId: widget.internship.companyId, internship: widget.internship),
+                                builder: (context) => StudentDetailEvaluation(student: student, companyId: widget.internship.companyId, internship: widget.internship),
                               ),
                             );
                           },

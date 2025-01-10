@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:swe2/decorators/drawers/webpage.dart';
+import 'package:swe2/decorators/webpage.dart';
 import '../../decorators/tiles.dart';
 import '../../models/company.dart';
 import '../../models/internship.dart';

@@ -193,56 +193,6 @@ class Internship {
     }
   }
 
-
-  Future<void> addFeedback(String studentId, String internshipId, String note) async {
-    try {
-      print(internshipId);
-      print(studentId);
-      print(note);
-      // Add a new feedback document to the 'feedback' collection
-      await _firestore.collection('feedback').add({
-        'studentId': studentId,
-        'internshipId': internshipId,
-        'note': note,
-        'timestamp': Timestamp.now(),
-      });
-
-      print('Feedback added successfully for student $studentId on internship $internshipId.');
-    } catch (e) {
-      print('Error adding feedback: $e'); // Log the error
-      throw Exception('Error adding feedback: $e');
-    }
-  }
-
-  Future<QuerySnapshot> getFeedback(String studentId, String internshipId) async {
-    try {
-      QuerySnapshot snapshot = await _firestore
-          .collection('feedback')
-          .where('studentId', isEqualTo: studentId)
-          .where('internshipId', isEqualTo: internshipId)
-          .get();
-
-      return snapshot; // Contains documents matching the query
-    } catch (e) {
-      print('Error retrieving feedback: $e');
-      throw Exception('Error retrieving feedback: $e');
-    }
-  }
-
-  Future<QuerySnapshot> getPreviousFeedback(String studentId) async {
-    try {
-      QuerySnapshot snapshot = await _firestore
-          .collection('feedback')
-          .where('studentId', isEqualTo: studentId)
-          .get();
-
-      return snapshot; // Contains documents matching the query
-    } catch (e) {
-      print('Error retrieving feedback: $e');
-      throw Exception('Error retrieving feedback: $e');
-    }
-  }
-
   //to check if there is a feedback
   Future<bool> _checkFeedback(String studentId, String internshipId) async {
     try {
