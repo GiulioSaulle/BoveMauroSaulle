@@ -1,10 +1,11 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:swe2/models/company.dart';
 import '../../decorators/lists.dart';
 import '../../models/university.dart';
 import '../../models/internship.dart';
-import '../../decorators/drawers/student_drawer_mapper.dart';
+import '../../decorators/drawers/student_drawer.dart';
 import '../../models/student.dart';
 import '../../services//sorting_list.dart';
 import '../../services//fetch_logic.dart';
@@ -12,35 +13,43 @@ import '../../services//fetch_logic.dart';
 //TODO IMPLEMENT THE INTERNSHIP SELECTION
 //YOU'LL NEED TO ADD A COLLECTION IN STUDENT WITH ALL ITS APPLICATIONS
 
-class studentHomePage extends StatefulWidget {
+//homepage of the student
+//this is the central part of the application, from here we fetch, check and interact with users
+//and other agents of the application
+class StudentHomePage extends StatefulWidget {
   final User? user;
   final Student student;
 
-  studentHomePage({super.key, this.user, required this.student});
+  StudentHomePage({super.key, this.user, required this.student});
 
   @override
-  State<studentHomePage> createState() => _studentHomePageState();
+  State<StudentHomePage> createState() => _StudentHomePageState();
 }
 
-class _studentHomePageState extends State<studentHomePage> with SingleTickerProviderStateMixin {
+class _StudentHomePageState extends State<StudentHomePage>
+    with SingleTickerProviderStateMixin {
   late TabController _tabController;
   late ScrollController _scrollController;
   String _searchQuery = '';
   String _sortOption = 'Name';
   List<Internship> _internships = [];
+  List<Company> _companies = [];
   List<Student> _students = [];
   List<University> _universities = [];
   final FetchLogic _fetchLogic = FetchLogic();
 
+  //initialize the object
+  //scroll controller to get actual position
+  //tab controller to get actual set
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
+    _tabController = TabController(length: 4, vsync: this);
     _scrollController = ScrollController();
     _fetchData();
   }
 
-
+  //dispose local content
   @override
   void dispose() {
     _scrollController.dispose();
@@ -48,26 +57,35 @@ class _studentHomePageState extends State<studentHomePage> with SingleTickerProv
     super.dispose();
   }
 
+  //handler for changing the order
   void _updateSortOption(String newValue) {
     setState(() {
       _sortOption = newValue;
     });
   }
 
-
+  //fetch data from the db
   Future<void> _fetchData() async {
+    //clear to avoid inconsistencies
     setState(() {
-      _internships = []; //clear the internships list
+      _internships = [];
+      _companies = [];
       _students = [];
       _universities = [];
     });
 
-    final fetchedInternships = await _fetchLogic.fetchInternships(showMineOnly: false, filterByField: '', filterValues: []);
+    //call to fetch methods in fetchLogic
+    final internships = await _fetchLogic.fetchInternships(showMineOnly: false, filterValues: []);
+    final companies = await _fetchLogic.fetchCompanies(showMineOnly: false, filterByField: '', filterValues: []);
     final students = await _fetchLogic.fetchStudents(showMineOnly: false, universityName: '');
     final universities = await _fetchLogic.fetchUniversities();
 
+    //set local Lists correctly
     setState(() {
-      _internships = fetchedInternships;
+      _internships = internships;
+      print(_internships);
+      _companies = companies;
+      print(_companies);
       _students = students;
       _universities = universities;
     });
@@ -78,7 +96,7 @@ class _studentHomePageState extends State<studentHomePage> with SingleTickerProv
     return Scaffold(
       extendBody: true,
       appBar: AppBar(
-        iconTheme: IconThemeData(color: Colors.orange),
+        iconTheme: IconThemeData(color: Colors.black),
         backgroundColor: Colors.transparent,
         centerTitle: true,
         title: const Text(''),
@@ -87,7 +105,8 @@ class _studentHomePageState extends State<studentHomePage> with SingleTickerProv
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 child: TextField(
                   onChanged: (value) {
                     setState(() {
@@ -107,28 +126,41 @@ class _studentHomePageState extends State<studentHomePage> with SingleTickerProv
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 child: Row(
                   children: [
                     Text(
-                      'Sort\n by:',
+                      'Sort by:',
                       style: TextStyle(fontWeight: FontWeight.bold),
                     ),
                     SizedBox(width: 20),
+                    //selector
                     DropdownButton<String>(
                       value: _sortOption,
-                      items: [
+                      items: const [
+                        //name
                         DropdownMenuItem(value: 'Name', child: Text('Name')),
-                        DropdownMenuItem(value: 'Ending First', child: Text('Ending First')),
-                        DropdownMenuItem(value: 'First to Begin', child: Text('First to Begin')),
+                        //ending first
+                        DropdownMenuItem(
+                            value: 'Ending First', child: Text('Ending First')),
+                        //first to begin
+                        DropdownMenuItem(
+                            value: 'First to Begin',
+                            child: Text('First to Begin')),
                       ],
-                      onChanged: (newValue) => onSortChanged(newValue, () => sortData(
-                        tabIndex: _tabController.index,
-                        internships: _internships,
-                        students: _students,
-                        universities: _universities,
-                        sortOption: _sortOption,
-                      ), _updateSortOption),
+                      onChanged: (newValue) => onSortChanged(
+                          newValue,
+                          () => sortData(
+                                tabIndex: _tabController.index,
+                                internships: _internships,
+                                companies: _companies,
+                                students: _students,
+                                universities: _universities,
+                                sortOption: _sortOption,
+                              ),
+                          _updateSortOption),
+                      isDense: true,
                     ),
                   ],
                 ),
@@ -142,31 +174,36 @@ class _studentHomePageState extends State<studentHomePage> with SingleTickerProv
         children: [
           TabBar(
             controller: _tabController,
-            tabs: [
+            tabs: const [
               Tab(text: "Internships"),
+              Tab(text: "Companies"),
               Tab(text: "Students"),
               Tab(text: "Universities"),
             ],
             onTap: (index) => setState(() => sortData(
-              tabIndex: index,
-              internships: _internships,
-              students: _students,
-              universities: _universities,
-              sortOption: _sortOption,
-            )),
+                  tabIndex: index,
+                  internships: _internships,
+                  companies: _companies,
+                  students: _students,
+                  universities: _universities,
+                  sortOption: _sortOption,
+                )),
           ),
           Expanded(
             child: TabBarView(
               controller: _tabController,
               children: [
                 buildInternshipList(
-                  internships: _internships,
-                  searchQuery: _searchQuery,
-                  scrollController: _scrollController,
-                  context: context,
-                  source: "student_homepage",
-                  studentId: widget.student.uid
-                ),
+                    internships: _internships,
+                    searchQuery: _searchQuery,
+                    scrollController: _scrollController,
+                    context: context,
+                    source: "student_homepage",
+                    studentId: widget.student.uid),
+                buildCompanyList(
+                    companies: _companies,
+                    searchQuery: _searchQuery,
+                    source: "student_homepage"),
                 buildStudentList(
                   students: _students,
                   searchQuery: _searchQuery,

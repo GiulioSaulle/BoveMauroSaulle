@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../../models/internship.dart';
 import '../../models/student.dart';
 import '../../models/university.dart';
+import '../models/company.dart';
+import '../services/utility_functions.dart';
 
 class InternshipTile extends StatelessWidget {
   final Internship internship;
@@ -39,10 +41,11 @@ class InternshipTile extends StatelessWidget {
               subtitle: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  Text('Company: ${internship.companyName}'),
                   Text(internship.description),
                   const SizedBox(height: 8),
-                  Text('Start: ${_formatDate(internship.startingDate)}'),
-                  Text('End: ${_formatDate(internship.endingDate)}'),
+                  Text('Start: ${formatDate(internship.startingDate)}'),
+                  Text('End: ${formatDate(internship.endingDate)}'),
                 ],
               ),
               trailing: const Icon(Icons.arrow_forward_ios),
@@ -75,11 +78,6 @@ class InternshipTile extends StatelessWidget {
     );
   }
 
-  String _formatDate(DateTime date) {
-    String month = date.month.toString().padLeft(2, '0');
-    String year = date.year.toString();
-    return '$month/$year';
-  }
 
   Color _getStatusColor(String status) {
     switch (status) {
@@ -189,4 +187,49 @@ class UniversityTile extends StatelessWidget {
   }
 }
 
+//company tile with details on it
+class CompanyTile extends StatelessWidget {
+  final Company company;
+  final VoidCallback onTap;
+
+  const CompanyTile({Key? key, required this.company, required this.onTap}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 16.0),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(10.0),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.grey.withOpacity(0.5),
+              blurRadius: 5,
+              spreadRadius: 2,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        child: ListTile(
+          contentPadding: const EdgeInsets.all(16.0),
+          leading: const Icon(Icons.business, size: 40.0),
+          title: Text(
+            company.name,
+            style: const TextStyle(fontWeight: FontWeight.bold),
+          ),
+          subtitle: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Webpage: ${company.webpage}'),
+              Text('Location: ${company.location}'),
+            ],
+          ),
+          trailing: const Icon(Icons.arrow_forward_ios),
+        ),
+      ),
+    );
+  }
+}
 

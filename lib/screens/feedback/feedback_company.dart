@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:intl/intl.dart';
+import '../../models/feedback.dart';
 
 class FeedbackCompany extends StatefulWidget {
   final String internshipId;
@@ -20,13 +21,19 @@ class _FeedbackCompanyState extends State<FeedbackCompany> {
 
   Future<void> _submitFeedback() async {
     try {
-      // Replace with actual Firebase save logic
-      print('Feedback submitted:');
-      print('Comments: ${_commentController.text}');
-      print('Punctuality: $_punctualityRating');
-      print('Skill Level: $_skillLevelRating');
-      print('Work Ethic: $_workEthicRating');
-      print('Date: ${DateFormat('yyyy-MM-dd').format(DateTime.now())}');
+      // Create feedback object
+      final feedback = CompanyFeedbackModel(
+        internshipId: widget.internshipId,
+        companyId: widget.companyId,
+        punctuality: _punctualityRating,
+        skillLevel: _skillLevelRating,
+        workEthic: _workEthicRating,
+        comments: _commentController.text,
+        date: DateTime.now(),
+      );
+
+      // Save feedback using the model
+      await feedback.save();
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Feedback submitted successfully.')),

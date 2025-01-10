@@ -4,7 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
-import '../../decorators/drawers/student_drawer_mapper.dart';
+import '../../decorators/drawers/student_drawer.dart';
 import '../../models/student.dart';
 
 class StudentCVPage extends StatefulWidget {

@@ -3,12 +3,15 @@ TODO:
     - adjust notification
     - matching algorithm => CLIP or GLOW
     - commenting code
-    - Se riesci aggiungi tile per aziende nel motore di ricerca
-    - Visionare profili
+    - Visionare profili university
     - Uni deve poter vedere i Feedback
+    - programmazione del interview
+
 
 TODO ADDITIONAL:
-    - implement a more secure approach for password check
+    - change password requirements
+    - http link
+    - visuale della mappa
 
 
 
@@ -24,9 +27,13 @@ REFACTOR:
 PAGES STATUS:
     - main ok
     - loading_page ok
-    - signing ok
+    - authentication ok
     - drawers ok => can be updated with decorator
-    - registration => adjust singup of student
+    - registration ok
+    - info pages ok
+    - sorting_list
+    - homepage
+    - company_details ok
 
 NOTES:
 

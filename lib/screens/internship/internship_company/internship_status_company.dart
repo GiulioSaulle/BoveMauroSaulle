@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:percent_indicator/linear_percent_indicator.dart';
 import 'package:intl/intl.dart';
-import '../../models/student.dart';
-import 'student_detail.dart';
-import '../../models/internship.dart';
+import '../../../models/student.dart';
+import '../../details/student_details.dart';
+import '../../../models/internship.dart';
 import 'internship_edit.dart';
 
 class CompanyInternshipStatus extends StatefulWidget {
@@ -101,21 +101,21 @@ class _CompanyInternshipStatusState extends State<CompanyInternshipStatus> {
     }
   }
 
-  double _getProgressValue(DateTime cvDeadline) {
+  double _getProgressValue(DateTime cvDeadline, DateTime creationDate) {
     final DateTime now = DateTime.now();
-    final totalDays = 14.0; // The total range we are considering (14 days)
-    final remainingDays = cvDeadline.difference(now).inDays.toDouble();
+    final totalDays = cvDeadline.difference(creationDate).inDays.toDouble();
+    final remainingDays = cvDeadline.difference(now).inDays;
 
-    // Ensure the value is clamped between 0 and 1
-    return ((totalDays - remainingDays) / totalDays).clamp(0.0, 1.0);
+    //ensure the value is clamped between 0 and 1
+    return (remainingDays / totalDays).clamp(0.0, 1.0);
   }
 
-  Color _getBarColor(double progress) {
-    // Convert progress back to days for color decision
-    final remainingDays = (1 - progress) * 14; // Map progress to remaining days
-    if (remainingDays >= 14) {
+  Color _getBarColor(double progress, ) {
+    //convert progress back to days for color decision
+    final remainingDays = (1 - progress) * 100; // Map progress to remaining days
+    if (remainingDays >= 100) {
       return Colors.green;
-    } else if (remainingDays < 14 && remainingDays > 7) {
+    } else if (remainingDays < 100 && remainingDays > 50) {
       return Colors.yellow;
     } else {
       return Colors.red;
@@ -144,11 +144,13 @@ class _CompanyInternshipStatusState extends State<CompanyInternshipStatus> {
 
   @override
   Widget build(BuildContext context) {
+    //for simplicity we expressed the dates as var
     DateTime cvDeadline = widget.internship.cvCollectionDeadline;
     DateTime startDate = widget.internship.startingDate;
     DateTime endDate = widget.internship.endingDate;
+    DateTime creationDate = widget.internship.creationDate;
     List<String> tasks = widget.internship.tasks;
-    final progress = _getProgressValue(cvDeadline);
+    final progress = _getProgressValue(cvDeadline, creationDate);
 
     return Scaffold(
       appBar: AppBar(

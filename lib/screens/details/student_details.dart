@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:swe2/decorators/drawers/webpage.dart';
 import '../../models/student.dart';
 import '../../models/internship.dart';
 
@@ -52,6 +53,8 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
     );
   }
 
+
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -91,6 +94,9 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
                   style: TextStyle(fontSize: 16),
                 ),
                 SizedBox(height: 10),
+                WebpageHyperlink(webpage: student.webpage),
+                SizedBox(height: 10),
+                //phone, if not provided states it
                 Text(
                   'Phone: ${student.phone.isNotEmpty ? student.phone : 'Not provided'}',
                   style: TextStyle(fontSize: 16),

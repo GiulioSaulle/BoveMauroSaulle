@@ -1,15 +1,20 @@
 import 'package:flutter/material.dart';
-import 'package:swe2/screens/internship_company/student_detail.dart';
 import '../../models/internship.dart';
 import '../../models/student.dart';
 import '../../models/university.dart';
 import '../../decorators/tiles.dart';
+import '../models/company.dart';
+import '../screens/details/company_details.dart';
+import '../screens/details/university_details.dart';
 import '../screens/home/company_homepage.dart';
-import '../screens/internship_company/internship_interview.dart';
-import '../screens/internship_student/internship_status_student.dart';
-import '../screens/internship_university/internship_monitor_uni.dart';
-import '../screens/internship_company/internship_status_company.dart';
+import '../screens/selection_process/internship_interview.dart';
+import '../screens/internship/internship_student/internship_status_student.dart';
+import '../screens/internship/internship_university/internship_monitor_uni.dart';
+import '../screens/internship/internship_company/internship_status_company.dart';
+import '../screens/details/student_details.dart';
 
+//lists builder for the homepage
+//lists selected through tiles
 Widget buildInternshipList({required List<Internship> internships, required String searchQuery, required ScrollController scrollController, required BuildContext context, required String source,  required String studentId, VoidCallback? onRefresh}) {
   final filteredInternships = internships.where((internship) {
     final title = internship.title.toLowerCase();
@@ -81,6 +86,39 @@ Widget buildInternshipList({required List<Internship> internships, required Stri
   );
 }
 
+//build company list
+Widget buildCompanyList({required List<Company> companies, required String searchQuery, required String source}) {
+  final filteredCompanies = companies.where((company) {
+    final name = company.name.toLowerCase();
+    final location = company.location.toLowerCase();
+    return name.contains(searchQuery) || location.contains(searchQuery);
+  }).toList();
+
+  if (filteredCompanies.isEmpty) {
+    return const Center(child: Text('No results found.'));
+  }
+
+  return ListView.builder(
+    itemCount: filteredCompanies.length,
+    itemBuilder: (context, index) {
+      final company = filteredCompanies[index];
+      return CompanyTile(
+        company: company,
+        onTap: () {
+          //company detail page
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => CompanyDetailPage(company: company, source: source),
+            ),
+          );
+        },
+      );
+    },
+  );
+}
+
+//build student list
 Widget buildStudentList({ required List<Student> students, required String searchQuery, required String source, required String companyId}) {
   final filteredStudents = students.where((student) {
     final name = student.name.toLowerCase();
@@ -99,7 +137,7 @@ Widget buildStudentList({ required List<Student> students, required String searc
       return StudentTile(
         student: student,
         onTap: () {
-          if(source == "company_homepage"){
+          //if(source == "company_homepage"){
             Navigator.push(
               context,
               MaterialPageRoute(
@@ -109,13 +147,15 @@ Widget buildStudentList({ required List<Student> students, required String searc
                   companyId: companyId,
                 ),
               ),
-            );}
+            );
+          //}
         },
       );
     },
   );
 }
 
+//build university list
 Widget buildUniversityList({required List<University> universities, required String searchQuery}) {
   final filteredUniversities = universities.where((university) {
     final name = university.name.toLowerCase();
@@ -134,7 +174,12 @@ Widget buildUniversityList({required List<University> universities, required Str
       return UniversityTile(
         university: university,
         onTap: () {
-          // Navigate to university details if needed
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => UniversityDetailPage(university: university),
+          ),
+        );
         },
       );
     },

@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 
 class Internship {
   String id;
@@ -9,6 +10,7 @@ class Internship {
   DateTime startingDate;
   DateTime endingDate;
   DateTime cvCollectionDeadline;
+  DateTime creationDate;
   String status;
   String companyId;
   String companyName;
@@ -38,6 +40,7 @@ class Internship {
     required this.startingDate,
     required this.endingDate,
     required this.cvCollectionDeadline,
+    required this.creationDate,
     required this.status,
     required this.companyId,
     required this.companyName,
@@ -54,6 +57,7 @@ class Internship {
       'startingDate': Timestamp.fromDate(startingDate),
       'endingDate': Timestamp.fromDate(endingDate),
       'cvCollectionDeadline': Timestamp.fromDate(cvCollectionDeadline),
+      'creationDate': Timestamp.fromDate(creationDate),
       'status': status,
       'companyId': companyId,
       'companyName': companyName,
@@ -74,6 +78,7 @@ class Internship {
       startingDate: (data['startingDate'] as Timestamp).toDate(),
       endingDate: (data['endingDate'] as Timestamp).toDate(),
       cvCollectionDeadline: (data['cvCollectionDeadline'] as Timestamp).toDate(),
+      creationDate: (data['creationDate'] as Timestamp).toDate(),
       status: data['status'] ?? 'CVcollection',
       companyId: data['companyId'] ?? '',
       companyName: data['companyName'] ?? 'Unknown',
@@ -120,6 +125,7 @@ class Internship {
       if (updatedData.containsKey('companyId')) companyId = updatedData['companyId'];
       //this shouldn't be used
       //if (updatedData.containsKey('companyName')) companyName = updatedData['companyName'];
+      //if (updatedData.containsKey('creationDate')) creationDate = updatedData['creationDate'];
       if (updatedData.containsKey('applications')) {
         applications = List<String>.from(updatedData['applications']);
       }

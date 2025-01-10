@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 class CustomTabBar extends StatelessWidget {
@@ -29,6 +30,7 @@ class CustomTabBar extends StatelessWidget {
   }
 }
 
+//NOT USED??
 class CustomTile extends StatelessWidget {
   final String title;
   final List<String> params;
@@ -57,7 +59,7 @@ class CustomTile extends StatelessWidget {
             color: Colors.grey.withOpacity(0.5),
             spreadRadius: 2,
             blurRadius: 5,
-            offset: const Offset(0, 3), // Shadow position
+            offset: const Offset(0, 3),
           ),
         ],
       ),
@@ -122,7 +124,13 @@ class CustomTile extends StatelessWidget {
 }
 
 String formatDate(DateTime date) {
+  String day = date.day.toString().padLeft(2,'0');
   String month = date.month.toString().padLeft(2, '0'); // Ensure two-digit month
   String year = date.year.toString();
-  return '$month/$year';
+  return '$day/$month/$year';
 }
+
+String getCurrentUserId() {
+  return FirebaseAuth.instance.currentUser?.uid ?? "";
+}
+

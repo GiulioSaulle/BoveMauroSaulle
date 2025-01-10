@@ -1,14 +1,18 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import '../../models/company.dart';
 import '../../models/internship.dart';
 import '../../services/sorting_list.dart';
-import '../../decorators/drawers/university_drawer_mapper.dart';
+import '../../decorators/drawers/university_drawer.dart';
 import '../../models/university.dart';
 import '../../models/student.dart';
 import '../../decorators/lists.dart';
 import '../../services/fetch_logic.dart';
 
+//homepage of the university
+//this is the central part of the application, from here we fetch, check and interact with users
+//and other agents of the application
 class UniversityHomePage extends StatefulWidget {
   final User? user;
   final University university;
@@ -23,39 +27,27 @@ class _UniversityHomePageState extends State<UniversityHomePage>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
   late ScrollController _scrollController;
-  final FetchLogic _fetchLogic = FetchLogic();
-  bool _hasMoreData = true;
   String _searchQuery = '';
   String _sortOption = 'Name';
   bool _showMineOnly = false;
   List<Internship> _internships = [];
+  List<Company> _companies = [];
   List<Student> _students = [];
   List<University> _universities = [];
-  final int _pageSize = 10;
-  DocumentSnapshot? _lastInternshipDoc;
-  DocumentSnapshot? _lastStudentDoc;
-  DocumentSnapshot? _lastUniversityDoc;
-  bool _isFetchingMore = false;
+  final FetchLogic _fetchLogic = FetchLogic();
 
+  //initialize the object
+  //scroll controller to get actual position
+  //tab controller to get actual set
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
-    _tabController.addListener(() {
-      //TODO adjust so that when returning to the other page the value of ismine is set to false
-      setState(() {
-      });
-    });
+    _tabController = TabController(length: 4, vsync: this);
     _scrollController = ScrollController();
-    _scrollController.addListener(() => onScroll(
-      scrollController: _scrollController,
-      isFetchingMore: _isFetchingMore,
-      hasMoreData: _hasMoreData,
-      fetchMoreData: _fetchMoreData,
-    ));
     _fetchData();
   }
 
+  //dispose local content
   @override
   void dispose() {
     _scrollController.dispose();
@@ -63,49 +55,39 @@ class _UniversityHomePageState extends State<UniversityHomePage>
     super.dispose();
   }
 
-
-  Future<void> _fetchData() async {
+  //handler for changing the order
+  void _updateSortOption(String newValue) {
     setState(() {
-      _internships = []; //clear the internships list
+      _sortOption = newValue;
+    });
+  }
+
+  //fetch data from the db
+  Future<void> _fetchData() async {
+    //clear to avoid inconsistencies
+    setState(() {
+      _internships = [];
+      _companies = [];
       _students = [];
       _universities = [];
-      _hasMoreData = true; // Reset hasMoreData flag
     });
 
-    final fetchedInternships = await _fetchLogic.fetchInternships(showMineOnly: false, filterByField: '', filterValues: []);
-    final students = await _fetchLogic.fetchStudents(showMineOnly: false, universityName: '');
+    //lists fetching requests
+    final internships = await _fetchLogic.fetchInternships(
+        showMineOnly: false, filterValues: []);
+    final companies = await _fetchLogic.fetchCompanies(
+        showMineOnly: false, filterByField: '', filterValues: []);
+    final students = await _fetchLogic.fetchStudents(
+        showMineOnly: false, universityName: '');
     final universities = await _fetchLogic.fetchUniversities();
 
+    //set local Lists correctly
     setState(() {
-      _internships = fetchedInternships;
+      _internships = internships;
+      _companies = companies;
       _students = students;
       _universities = universities;
     });
-  }
-
-  Future<void> _fetchMoreData() async {
-    final moreInternships = await _fetchLogic.fetchInternships(showMineOnly: false, filterByField: '', filterValues: []);
-    if (moreInternships.isNotEmpty) {
-      setState(() {
-        _internships.addAll(moreInternships);
-      });
-    } else {
-      _hasMoreData = false;
-    }
-  }
-
-  void _onSortChanged(String? newValue) {
-    onSortChanged(
-      newValue,
-          () => sortData(
-        tabIndex: _tabController.index,
-        internships: _internships,
-        students: _students,
-        universities: _universities,
-        sortOption: _sortOption,
-      ),
-          (value) => setState(() => _sortOption = value),
-    );
   }
 
   @override
@@ -113,7 +95,7 @@ class _UniversityHomePageState extends State<UniversityHomePage>
     return Scaffold(
       extendBody: true,
       appBar: AppBar(
-        iconTheme: IconThemeData(color: Colors.orange),
+        iconTheme: IconThemeData(color: Colors.black),
         backgroundColor: Colors.transparent,
         centerTitle: true,
         title: const Text(''),
@@ -122,13 +104,9 @@ class _UniversityHomePageState extends State<UniversityHomePage>
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 child: TextField(
-                  onChanged: (value) {
-                    setState(() {
-                      _searchQuery = value.toLowerCase();
-                    });
-                  },
                   decoration: InputDecoration(
                     hintText: 'Search...',
                     prefixIcon: Icon(Icons.search),
@@ -142,7 +120,8 @@ class _UniversityHomePageState extends State<UniversityHomePage>
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -159,29 +138,38 @@ class _UniversityHomePageState extends State<UniversityHomePage>
                               value: _sortOption,
                               isExpanded: true,
                               items: [
-                                DropdownMenuItem(value: 'Name', child: Text('Name')),
-                                DropdownMenuItem(value: 'Ending First', child: Text('Ending First')),
-                                DropdownMenuItem(value: 'First to Begin', child: Text('First to Begin')),
+                                DropdownMenuItem(
+                                    value: 'Name', child: Text('Name')),
+                                DropdownMenuItem(
+                                    value: 'Ending First',
+                                    child: Text('Ending First')),
+                                DropdownMenuItem(
+                                    value: 'First to Begin',
+                                    child: Text('First to Begin')),
                               ],
-                              onChanged: _onSortChanged,
+                              onChanged: (value) {},
+                              isDense: true,
                             ),
                           ),
                         ],
                       ),
                     ),
-                    if(_tabController.index==1)
-                    Row(
-                      children: [
-                        Text('Show Mine Only'),
-                        SizedBox(width: 3),
-                        Switch(value: _showMineOnly, onChanged: (value) {
-                            setState(() {
-                              _showMineOnly = value;
-                              _fetchData();});
-                          },
-                        ),
-                      ],
-                    ),
+                    if (_tabController.index == 1)
+                      Row(
+                        children: [
+                          Text('Show Mine Only'),
+                          SizedBox(width: 3),
+                          Switch(
+                            value: _showMineOnly,
+                            onChanged: (value) {
+                              setState(() {
+                                _showMineOnly = value;
+                                _fetchData();
+                              });
+                            },
+                          ),
+                        ],
+                      ),
                   ],
                 ),
               ),
@@ -196,6 +184,7 @@ class _UniversityHomePageState extends State<UniversityHomePage>
             controller: _tabController,
             tabs: [
               Tab(text: "Internships"),
+              Tab(text: "Companies"),
               Tab(text: "Students"),
               Tab(text: "Universities"),
             ],
@@ -205,13 +194,16 @@ class _UniversityHomePageState extends State<UniversityHomePage>
               controller: _tabController,
               children: [
                 buildInternshipList(
-                  internships: _internships,
-                  searchQuery: _searchQuery,
-                  scrollController: _scrollController,
-                  context: context,
-                  source: "university_homepage",
-                  studentId: "none"
-                ),
+                    internships: _internships,
+                    searchQuery: _searchQuery,
+                    scrollController: _scrollController,
+                    context: context,
+                    source: "university_homepage",
+                    studentId: "none"),
+                buildCompanyList(
+                    companies: _companies,
+                    searchQuery: _searchQuery,
+                    source: "university_homepage"),
                 buildStudentList(
                   students: _students,
                   searchQuery: _searchQuery,

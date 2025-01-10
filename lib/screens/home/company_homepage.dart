@@ -1,14 +1,18 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import '../../decorators/drawers/company_drawer_mapper.dart';
+import '../../decorators/drawers/company_drawer.dart';
 import '../../decorators/lists.dart';
 import '../../models/internship.dart';
 import '../../models/student.dart';
 import '../../models/university.dart';
 import '../../models/company.dart';
 import '../../services/sorting_list.dart';
+import '../../services/fetch_logic.dart';
 
+//homepage of the company
+//this is the central part of the application, from here we fetch, check and interact with users
+//and other agents of the application
 class CompanyHomePage extends StatefulWidget {
   final User? user;
   final Company company;
@@ -22,21 +26,28 @@ class CompanyHomePage extends StatefulWidget {
 class _CompanyHomePageState extends State<CompanyHomePage> with SingleTickerProviderStateMixin {
   late TabController _tabController;
   late ScrollController _scrollController;String _searchQuery = '';
-  String _sortOption = 'Name'; // Default sorting option
-  bool _showMineOnly = true; // Show only current company's internships by default
+  //default sorting option
+  String _sortOption = 'Name';
+  //show only current company's internships by default
+  bool _showMineOnly = true;
   List<Internship> _internships = [];
+  List<Company> _companies = [];
   List<Student> _students = [];
   List<University> _universities = [];
+  final FetchLogic _fetchLogic = FetchLogic();
 
+  //initialize the object
+  //scroll controller to get actual position
+  //tab controller to get actual set
   @override
   void initState() {
-    super.initState();
-    _tabController = TabController(length: 3, vsync: this);
-    _scrollController = ScrollController();
     _fetchData();
+    super.initState();
+    _tabController = TabController(length: 4, vsync: this);
+    _scrollController = ScrollController();
   }
 
-
+  //dispose local content
   @override
   void dispose() {
     _scrollController.dispose();
@@ -44,80 +55,35 @@ class _CompanyHomePageState extends State<CompanyHomePage> with SingleTickerProv
     super.dispose();
   }
 
+  //handler for changing the order
   void _updateSortOption(String newValue) {
     setState(() {
       _sortOption = newValue;
     });
   }
 
-
+  //fetch the data from the db
   void _fetchData() async {
     setState(() {
-      _internships = []; //clear the internships list
+      _internships = [];
+      _companies = [];
       _students = [];
       _universities = [];
     });
 
-    final fetchedInternships = await _fetchInternships();
-    final students = await _fetchStudents();
-    final universities = await _fetchUniversities();
+    //lists fetching requests
+    final internships = await _fetchLogic.fetchInternships(showMineOnly: _showMineOnly, filterValues: widget.company.internshipIds);
+    final companies = await _fetchLogic.fetchCompanies(showMineOnly: false, filterByField: '', filterValues: []);
+    final students = await _fetchLogic.fetchStudents(showMineOnly: false, universityName: '');
+    final universities = await _fetchLogic.fetchUniversities();
 
+    //set local Lists correctly
     setState(() {
-      _internships = fetchedInternships;
+      _internships = internships;
+      _companies = companies;
       _students = students;
       _universities = universities;
     });
-  }
-
-  Future<List<Internship>> _fetchInternships() async {
-    try {
-      Query<Map<String, dynamic>> query = FirebaseFirestore.instance.collection('internships');
-
-      if (_showMineOnly) {
-        if (widget.company.internshipIds.isNotEmpty) {
-          query = query.where(FieldPath.documentId, whereIn: widget.company.internshipIds);
-        } else {
-          return [];
-        }
-      }
-
-      query = query.orderBy('title');
-      QuerySnapshot<Map<String, dynamic>> snapshot = await query.get();
-      return snapshot.docs.map((doc) => Internship.fromDocument(doc)).toList();
-    } catch (e) {
-      print('Error fetching internships: $e');
-      return [];
-    }
-  }
-
-  Future<List<Student>> _fetchStudents({bool fetchMore = false}) async {
-    try {
-      Query<Map<String, dynamic>> query = FirebaseFirestore.instance
-          .collection('student')
-          .orderBy('name');
-
-      QuerySnapshot<Map<String, dynamic>> snapshot = await query.get();
-
-      return snapshot.docs.map((doc) => Student.fromDocument(doc)).toList();
-    } catch (e) {
-      print('Error fetching students: $e');
-      return [];
-    }
-  }
-
-  Future<List<University>> _fetchUniversities({bool fetchMore = false}) async {
-    try {
-      Query<Map<String, dynamic>> query = FirebaseFirestore.instance
-          .collection('university')
-          .orderBy('name');
-
-      QuerySnapshot<Map<String, dynamic>> snapshot = await query.get();
-
-      return snapshot.docs.map((doc) => University.fromDocument(doc)).toList();
-    } catch (e) {
-      print('Error fetching universities: $e');
-      return [];
-    }
   }
 
   @override
@@ -125,7 +91,7 @@ class _CompanyHomePageState extends State<CompanyHomePage> with SingleTickerProv
     return Scaffold(
       extendBody: true,
       appBar: AppBar(
-        iconTheme: IconThemeData(color: Colors.orange),
+        iconTheme: IconThemeData(color: Colors.black),
         backgroundColor: Colors.transparent,
         centerTitle: true,
         title: const Text(''),
@@ -178,10 +144,12 @@ class _CompanyHomePageState extends State<CompanyHomePage> with SingleTickerProv
                               onChanged: (newValue) => onSortChanged(newValue, () => sortData(
                                 tabIndex: _tabController.index,
                                 internships: _internships,
+                                companies: _companies,
                                 students: _students,
                                 universities: _universities,
                                 sortOption: _sortOption,
                               ), _updateSortOption),
+                              isDense: true,
                             ),
                           ),
                         ],
@@ -216,6 +184,7 @@ class _CompanyHomePageState extends State<CompanyHomePage> with SingleTickerProv
             controller: _tabController,
             tabs: [
               Tab(text: "Internships"),
+              Tab(text: "Companies"),
               Tab(text: "Students"),
               Tab(text: "Universities"),
             ],
@@ -233,6 +202,10 @@ class _CompanyHomePageState extends State<CompanyHomePage> with SingleTickerProv
                   studentId: "none",
                   onRefresh: _fetchData,
                 ),
+                buildCompanyList(
+                    companies: _companies,
+                    searchQuery: _searchQuery,
+                    source: "company_homepage"),
                 buildStudentList(
                   students: _students,
                   searchQuery: _searchQuery,

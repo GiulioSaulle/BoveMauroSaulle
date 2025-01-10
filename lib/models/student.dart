@@ -79,7 +79,7 @@ class Student {
         throw Exception("User creation failed");
       }
 
-      // Save student details in Firestore
+      //save student details in Firestore
       await firestore.collection('student').doc(user.uid).set({
         'uid': user.uid,
         'name': name,
@@ -97,6 +97,20 @@ class Student {
         'bio': 'Unknown',
         'location': location,
       });
+
+      //fetch the university id from the name
+      QuerySnapshot universityQuery = await firestore.collection('university').where('name', isEqualTo: university).get();
+
+      //check this exists
+      if (universityQuery.docs.isEmpty) {
+        throw Exception("University not found");
+      }
+
+      //take the first (and the only) id of the university
+      DocumentSnapshot universityDoc = universityQuery.docs.first;
+
+      //add student to university's students field
+      await firestore.collection('university').doc(universityDoc.id).update({'students': FieldValue.arrayUnion([user.uid]),});
 
       //no error
       return null;

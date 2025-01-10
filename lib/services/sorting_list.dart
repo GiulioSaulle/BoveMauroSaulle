@@ -1,11 +1,14 @@
 import 'package:flutter/cupertino.dart';
 
+//this is to update the sort option and reload the sorting
+//newValue is the value of sorting updated
 void onSortChanged(String? newValue, Function sortData, void Function(String) updateSortOption) {
   updateSortOption(newValue!);
   sortData();
 }
 
-void sortData({required int tabIndex, required List internships, required List students, required List universities, required String sortOption,}) {
+//this is to sort basing on the possible field passed as sortOptions
+void sortData({required int tabIndex, required List internships, required List companies, required List students, required List universities, required String sortOption,}) {
   if (tabIndex == 0) {
     internships.sort((a, b) {
       switch (sortOption) {
@@ -18,17 +21,12 @@ void sortData({required int tabIndex, required List internships, required List s
       }
     });
   } else if (tabIndex == 1) {
-    students.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+    companies.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
   } else if (tabIndex == 2) {
+    students.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+  }else if (tabIndex == 3) {
     universities.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
   }
 }
 
-void onScroll({required ScrollController scrollController, required bool isFetchingMore, required bool hasMoreData, required Function fetchMoreData,}) {
-  if (scrollController.position.pixels >= scrollController.position.maxScrollExtent &&
-      !isFetchingMore &&
-      hasMoreData) {
-    fetchMoreData();
-  }
-}
 

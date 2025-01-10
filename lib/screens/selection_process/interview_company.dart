@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 //import 'package:jitsi_meet_wrapper/jitsi_meet_wrapper.dart';
 import '../../models/student.dart';
 import '../../models/internship.dart';
-import '../internship_company/student_detail.dart';
+import '../details/student_details.dart';
 
 class InterviewCompanyPage extends StatefulWidget {
   final String studentName;

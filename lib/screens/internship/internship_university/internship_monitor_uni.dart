@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:percent_indicator/linear_percent_indicator.dart';
 import 'package:intl/intl.dart';
-import '../../models/internship.dart';
+import '../../../models/internship.dart';
 
 class universityInternshipMonitor extends StatefulWidget {
   final Internship internship;

@@ -1,9 +1,9 @@
   import 'package:flutter/material.dart';
   import 'package:cloud_firestore/cloud_firestore.dart';
   import 'package:intl/intl.dart';
-  import '../../models/internship.dart';
-  import '../../models/company.dart';
-  import '../home/company_homepage.dart';
+  import '../../../models/internship.dart';
+  import '../../../models/company.dart';
+  import '../../home/company_homepage.dart';
   
   class CreateInternshipPage extends StatefulWidget {
     final Company company;
@@ -52,6 +52,7 @@
             tasks: _tasks,
             startingDate: _startingDate,
             endingDate: endingDate!,
+            creationDate: DateTime.now(),
             cvCollectionDeadline: _cvCollectionDeadline,
             status: _selectedStatus,
             companyId: widget.company.uid,

@@ -6,8 +6,8 @@ class University {
   late String name;
   late String email;
   late String webpage;
-  late String location; // Location as a string
-  late List<String> students; // List of student IDs
+  late String location;
+  late List<String> students;
 
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
@@ -166,8 +166,6 @@ class University {
       throw Exception("Could not mark message as read.");
     }
   }
-
-
 
   // Method to clear university data locally
   void clearData() {

@@ -2,18 +2,21 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../models/internship.dart';
 import '../../models/student.dart';
 import '../../models/university.dart';
+import '../../models/company.dart';
 
+//from where the fetch is done for homepage
+//with relative ordering and adjustments
 class FetchLogic {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
-  Future<List<Internship>> fetchInternships({required bool showMineOnly,
-    required String? filterByField, required List<String> filterValues}) async {
+  //fetch of internships
+  //filterByField specify which field they must be ordered by
+  Future<List<Internship>> fetchInternships({required bool showMineOnly, required List<String> filterValues}) async {
     try {
-      Query<Map<String, dynamic>> query = FirebaseFirestore.instance.collection(
-          'internships');
+      Query<Map<String, dynamic>> query = FirebaseFirestore.instance.collection('internships');
 
       if (showMineOnly) {
-        if (filterByField != []) {
+        if (filterValues.isNotEmpty) {
           query = query.where(FieldPath.documentId, whereIn: filterValues);
         } else {
           return [];
@@ -23,8 +26,31 @@ class FetchLogic {
       QuerySnapshot<Map<String, dynamic>> snapshot = await query.get();
       return snapshot.docs.map((doc) => Internship.fromDocument(doc)).toList();
     } catch (e) {
-
       print('Error fetching internships: $e');
+      return [];
+    }
+  }
+
+  //fetch of companies
+  Future<List<Company>> fetchCompanies({required bool showMineOnly, required String? filterByField, required List<String> filterValues, String? ordering}) async {
+    try {
+      Query<Map<String, dynamic>> query = FirebaseFirestore.instance.collection('company');
+
+      if (showMineOnly) {
+        if (filterByField != []) {
+          query = query.where(FieldPath.documentId, whereIn: filterValues);
+        } else {
+          return [];
+        }
+      }
+
+      //sort by name the companies
+      query = query.orderBy('name');
+      QuerySnapshot<Map<String, dynamic>> snapshot = await query.get();
+      return snapshot.docs.map((doc) => Company.fromDocument(doc)).toList();
+    } catch (e) {
+
+      print('Error fetching companies: $e');
       return [];
     }
   }
@@ -54,10 +80,9 @@ class FetchLogic {
     }
   }
 
-  Future<List<University>> fetchUniversities() async {
+  Future<List<University>> fetchUniversities({String? ordering} ) async {
     try {
-      Query<Map<String, dynamic>> query = _firestore.collection('university')
-          .orderBy('name');
+      Query<Map<String, dynamic>> query = _firestore.collection('university').orderBy('name');
 
       QuerySnapshot<Map<String, dynamic>> snapshot = await query.get();
 

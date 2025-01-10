@@ -21,6 +21,19 @@ class Company {
 
   });
 
+  // Creates a Company object from a Firestore document snapshot
+  factory Company.fromDocument(DocumentSnapshot doc) {
+    Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+    return Company(
+      uid: doc.id,
+      name: data['name'] ?? '',
+      email: data['email'] ?? '',
+      webpage: data['webpage'] ?? '',
+      internshipIds: List<String>.from(data['internshipIds'] ?? []),
+      location: (data['location']) ?? '',
+    );
+  }
+
   //fetches and creates a Company instance from Firestore
   //method to create a new company
   static Future<String?> createCompany({

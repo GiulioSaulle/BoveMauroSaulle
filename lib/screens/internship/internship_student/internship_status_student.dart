@@ -1,9 +1,12 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:intl/intl.dart';
-import '../../models/internship.dart';
-import '../../services/notification_services/notification.dart';
-import '../feedback/feedback_student.dart';
+import '../../../models/feedback.dart';
+import '../../../models/internship.dart';
+import '../../../services/notification_services/notification.dart';
+import '../../feedback/feedback_student.dart';
+import '../../../decorators/card.dart';
 
 class InternshipDetailPage extends StatefulWidget {
   final Internship internship;
@@ -18,11 +21,17 @@ class InternshipDetailPage extends StatefulWidget {
 class _InternshipDetailPageState extends State<InternshipDetailPage> {
   bool _isApplied = false;
   final NotificationService _notificationService = NotificationService();
+  final PageController _pageController = PageController(viewportFraction: 0.8);
+  List<StudentFeedbackModel> studentFeedback = [];
+  List<CompanyFeedbackModel> companyFeedback = [];
+  int _currentIndex = 0;
+
 
   @override
   void initState() {
-    super.initState();
     _checkApplicationStatus();
+    _loadFeedbackData();
+    super.initState();
   }
 
   Future<void> _checkApplicationStatus() async {
@@ -95,6 +104,19 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
     }
   }
 
+  Future<void> _loadFeedbackData() async {
+    try {
+      print(widget.internship.status);
+      if (widget.internship.status == "Ongoing") {
+        studentFeedback = await StudentFeedbackModel.fetchFeedbackForStudent(widget.studentId);
+        print(studentFeedback);
+      } else if (widget.internship.status == "Terminated" || widget.internship.status == "Archived") {
+        companyFeedback = await CompanyFeedbackModel.fetchFeedbackForCompany(widget.internship.id);
+      }
+    } catch (e) {
+      print('Error loading feedback: $e');
+    }
+  }
 
   String _formatDate(DateTime date) {
     return DateFormat('dd/MM/yyyy').format(date);
@@ -153,6 +175,39 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
             ),
             SizedBox(height: 16),
             Text(widget.internship.description),
+            if (widget.internship.status == "Ongoing")
+              FutureBuilder<void>(
+                future: _loadFeedbackData(),
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return Center(child: CircularProgressIndicator());
+                  } else if (snapshot.hasError) {
+                    return Center(child: Text("Error loading feedback"));
+                  } else if (studentFeedback.isEmpty) {
+                    return Center(child: Text("No feedback available"));
+                  } else {
+                    return Expanded(
+                      child: PageView.builder(
+                        controller: _pageController,
+                        itemCount: studentFeedback.length,
+                        itemBuilder: (context, index) {
+                          return buildStudentFeedbackCard(feedback: studentFeedback[index], studentFeedback: studentFeedback);
+                        },
+                      ),
+                    );
+                  }
+                },
+              ),
+            if (widget.internship.status == "Terminated" || widget.internship.status == "Archived")
+              Expanded(
+                child: PageView.builder(
+                  controller: _pageController,
+                  itemCount: companyFeedback.length,
+                  itemBuilder: (context, index) {
+                    //return _buildAllFeedbackCard(feedback: companyFeedback[index]);
+                  },
+                ),
+              ),
           ],
         ),
       ),

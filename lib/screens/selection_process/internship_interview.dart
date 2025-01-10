@@ -6,9 +6,9 @@ import 'package:swe2/screens/selection_process/student_detail_feedback.dart';
 import '../../models/student.dart';
 import '../../models/status.dart';
 import 'interview_company.dart';
-import '../internship_company/student_detail.dart';
+import '../details/student_details.dart';
 import '../../models/internship.dart';
-import '../internship_company/internship_edit.dart';
+import '../internship/internship_company/internship_edit.dart';
 
 class CompanyInternshipInterview extends StatefulWidget {
   final Internship internship;
@@ -71,12 +71,13 @@ class _CompanyInternshipInterviewState extends State<CompanyInternshipInterview>
   }
 
 
-  double _getProgressValue(DateTime startDate, DateTime collectionDate) {
+  double _getProgressValue(DateTime startDate, DateTime cvDeadline) {
     final DateTime now = DateTime.now();
-    final int progress = startDate.difference(DateTime.now()).inDays;
-    final int total = startDate.difference(collectionDate).inDays;
+    final progress = startDate.difference(DateTime.now()).inDays;
+    final total = startDate.difference(cvDeadline).inDays;
 
-    return 1 - progress/total;
+    print(total/progress);
+    return (progress/total).clamp(0, 1);
   }
 
   Color _getBarColor(double progress) {
@@ -116,9 +117,9 @@ class _CompanyInternshipInterviewState extends State<CompanyInternshipInterview>
   Widget build(BuildContext context) {
     DateTime startDate = widget.internship.startingDate;
     DateTime endDate = widget.internship.endingDate;
-    DateTime collectionDate = widget.internship.cvCollectionDeadline;
+    DateTime cvDeadline = widget.internship.cvCollectionDeadline;
     List<String> tasks = widget.internship.tasks;
-    final progress = _getProgressValue(startDate, collectionDate);
+    final progress = _getProgressValue(startDate, cvDeadline);
 
     return Scaffold(
       appBar: AppBar(
