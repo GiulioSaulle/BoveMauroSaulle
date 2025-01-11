@@ -43,7 +43,9 @@ class _InterviewCompanyPageState extends State<InterviewCompanyPage> {
 
   Future<void> _loadStudent() async {
     try {
+      print(widget.studentName);
       Student? student = await Student.getStudentByField('name', widget.studentName);
+      print(student.uid);
       if (student != null) {
           this.student = student;
       } else {
@@ -115,9 +117,7 @@ class _InterviewCompanyPageState extends State<InterviewCompanyPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Interview')),
-      body: student?.uid == null
-          ? const Center(child: CircularProgressIndicator())
-          : Column(
+      body: Column(
               children: [
                 Padding(
                   padding: const EdgeInsets.all(16.0),
