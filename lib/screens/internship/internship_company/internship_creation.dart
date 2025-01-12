@@ -1,10 +1,10 @@
   import 'package:flutter/material.dart';
-  import 'package:cloud_firestore/cloud_firestore.dart';
   import 'package:intl/intl.dart';
   import '../../../models/internship.dart';
   import '../../../models/company.dart';
   import '../../home/company_homepage.dart';
-  
+
+  //this page is used for internship creation by the company
   class CreateInternshipPage extends StatefulWidget {
     final Company company;
 
@@ -28,6 +28,7 @@
     DateTime _cvCollectionDeadline = DateTime.now();
 
     Future<void> _submitInternship() async {
+      //check on given date
       if (_cvCollectionDeadline.isAfter(_startingDate)) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -35,9 +36,11 @@
             backgroundColor: Colors.red,
           ),
         );
-        return; // Stop the submission process
+        //stop the submission process
+        return;
       }
 
+      //
       if (_formKey.currentState!.validate()) {
         try {
           final endingDate = _monthsToAdd != null
@@ -45,7 +48,7 @@
               : _endingDate;
   
           final internship = Internship(
-            id: '', // Firestore will generate the ID
+            id: '',
             title: _titleController.text.trim(),
             description: _descriptionController.text.trim(),
             applicationDomain: _applicationDomainController.text.trim(),

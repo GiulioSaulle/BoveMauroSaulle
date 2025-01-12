@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:percent_indicator/linear_percent_indicator.dart';
 import 'package:intl/intl.dart';
 import '../../../models/internship.dart';
 
+//this permits the university to see the status of the internship
 class universityInternshipMonitor extends StatefulWidget {
   final Internship internship;
 
@@ -34,39 +34,9 @@ class _universityInternshipMonitorState extends State<universityInternshipMonito
     _currentStatus = widget.internship.status;
   }
 
+  //fetch applicants from db
   Future<void> _fetchApplicants() async {
-    try {
-      DocumentSnapshot<Map<String, dynamic>> internshipDoc = await FirebaseFirestore.instance
-          .collection('internships')
-          .doc(widget.internship.id)
-          .get();
-
-      if (internshipDoc.exists) {
-        List<dynamic> applications = internshipDoc['applications'] ?? [];
-        List<Map<String, String>> applicants = [];
-
-        for (String studentId in applications) {
-          DocumentSnapshot<Map<String, dynamic>> studentDoc = await FirebaseFirestore.instance
-              .collection('student')
-              .doc(studentId)
-              .get();
-
-          if (studentDoc.exists) {
-            Map<String, dynamic> studentData = studentDoc.data()!;
-            applicants.add({
-              'name': studentData['name'] ?? 'Unknown',
-              'surname': studentData['surname'] ?? 'Unknown',
-            });
-          }
-        }
-
-        setState(() {
-          _applicants = applicants;
-        });
-      }
-    } catch (e) {
-      print("Error fetching applicants: $e");
-    }
+    _applicants = await Internship.fetchApplicants(widget.internship.id);
   }
 
   double _getProgressValue() {

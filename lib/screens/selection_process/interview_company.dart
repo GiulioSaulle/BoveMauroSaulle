@@ -1,8 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
-
-//import 'package:jitsi_meet_wrapper/jitsi_meet_wrapper.dart';
+import '../../services/videocall.dart';
 import '../../models/interview_evaluation.dart';
 import '../../models/student.dart';
 import '../../models/internship.dart';
@@ -65,7 +64,19 @@ class _InterviewCompanyPageState extends State<InterviewCompanyPage> {
       return;
     }
 
-    try {} catch (e) {
+    try {
+      //extract student details for the call
+      final roomName = "${widget.internship.id}-${student!.uid}";
+      final email = student!.email ?? "unknown mail";
+      final userName = "${student!.name} ${student!.surname}";
+
+      //call the joinMeeting method from videocall.dart
+      await joinMeeting(roomName, email, userName);
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Video call started with ${student!.name}.')),
+      );
+    } catch (e) {
       print('Error starting video call: $e');
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Error starting video call.')),
@@ -124,6 +135,10 @@ class _InterviewCompanyPageState extends State<InterviewCompanyPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      ElevatedButton(
+                        onPressed: _startVideoCall,
+                        child: const Text('Start Video Call'),
+                      ),
                       const Text(
                         'Add Evaluation',
                         style: TextStyle(fontWeight: FontWeight.bold),

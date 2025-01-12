@@ -1,6 +1,8 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import '../models/company.dart';
+
 class CustomTabBar extends StatelessWidget {
   final TabController tabController;
   final List<String> tabTitles;
@@ -133,4 +135,16 @@ String formatDate(DateTime date) {
 String getCurrentUserId() {
   return FirebaseAuth.instance.currentUser?.uid ?? "";
 }
+
+Future<bool> currentUserIsCompany() async {
+  try {
+    final company = await Company.fetchCompany(FirebaseAuth.instance.currentUser!.uid);
+    return company != null;
+  } catch (e) {
+    // Handle the exception (e.g., log the error or handle the case when the company doesn't exist)
+    print("Error checking if current user is a company: $e");
+    return false;
+  }
+}
+
 

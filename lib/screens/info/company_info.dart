@@ -72,6 +72,7 @@ class _CompanyInfoState extends State<CompanyInfo> {
     return Scaffold(
       appBar: AppBar(
         title: Text("Company Info"),
+        centerTitle: true,
       ),
       body: _isLoading
           ? Center(child: CircularProgressIndicator())
@@ -122,7 +123,7 @@ class _CompanyInfoState extends State<CompanyInfo> {
                         return null;
                       },
                     ),
-
+                    SizedBox(height: 16),
                     //location
                     Container(
                       child: LocationPicker(

@@ -193,23 +193,6 @@ class Internship {
     }
   }
 
-  //to check if there is a feedback
-  Future<bool> _checkFeedback(String studentId, String internshipId) async {
-    try {
-      QuerySnapshot feedbackSnapshot = await FirebaseFirestore.instance
-          .collection('feedback')
-          .where('internshipId', isEqualTo: internshipId)
-          .where('studentId', isEqualTo: studentId)
-          .get();
-
-      if (feedbackSnapshot.docs.isNotEmpty) {
-        return true;
-      }
-    } catch (e) {
-      print('Error checking feedback: $e');
-    }
-    return false;
-  }
 
   Future<void> rejectApplicant(String applicantId, String internshipId) async {
     try {
@@ -246,6 +229,61 @@ class Internship {
     }
   }
 
+  //fetches applicants for the internship instance
+  static Future<List<Map<String, String>>> fetchApplicants(String id) async {
+    try {
+      //retrieve the internship document from Firestore
+      DocumentSnapshot<Map<String, dynamic>> internshipDoc = await FirebaseFirestore.instance
+          .collection('internships')
+          .doc(id)
+          .get();
 
-//TODO handle the deletion of the internship id
+      if (internshipDoc.exists) {
+        List<dynamic> applications = internshipDoc['applications'] ?? [];
+        List<Map<String, String>> applicants = [];
+        print(applications);
+
+        //fetch each applicant's details
+        for (String studentId in applications) {
+          DocumentSnapshot<Map<String, dynamic>> studentDoc = await FirebaseFirestore.instance
+              .collection('student')
+              .doc(studentId)
+              .get();
+
+          if (studentDoc.exists) {
+            Map<String, dynamic> studentData = studentDoc.data()!;
+            applicants.add({
+              'id': studentId,
+              'name': studentData['name'] ?? 'Unknown',
+              'surname': studentData['surname'] ?? 'Unknown',
+            });
+          }
+        }
+        return applicants;
+      } else {
+        throw Exception('Internship document not found.');
+      }
+    } catch (e) {
+      throw Exception('Error fetching applicants: $e');
+    }
+  }
+
+  //deletes the internship from Firestore
+  static Future<void> delete(String companyId, String id) async {
+    try {
+      //remove the internship from the company's internships list
+      await FirebaseFirestore.instance.collection('company').doc(companyId).update({
+        'internshipIds': FieldValue.arrayRemove([id]),
+      });
+
+      //delete the internship document
+      await FirebaseFirestore.instance.collection('internships').doc(id).delete();
+
+      //add if needed other places that needs to be deleted
+
+      print('Internship deleted successfully.');
+    } catch (e) {
+      throw Exception('Error deleting internship: $e');
+    }
+  }
 }

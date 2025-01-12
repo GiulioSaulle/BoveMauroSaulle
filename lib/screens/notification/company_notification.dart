@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:intl/intl.dart';
 import '../../decorators/drawers/company_drawer.dart';
@@ -26,12 +26,7 @@ class _CompanyNotificationPageState extends State<CompanyNotificationPage> {
       ),
       drawer: customDrawer(context, widget.company),
       body: StreamBuilder<QuerySnapshot>(
-        stream: FirebaseFirestore.instance
-            .collection('messages')
-            .doc(user?.uid)
-            .collection('application')
-            .orderBy('title', descending: true)
-            .snapshots(),
+        stream: widget.company.getMessagesStream(widget.company.uid),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return Center(child: CircularProgressIndicator());
@@ -88,7 +83,7 @@ class _CompanyNotificationPageState extends State<CompanyNotificationPage> {
                   style: TextStyle(fontSize: 12, color: Colors.grey),
                 ),
                 onTap: () {
-                  _markAsRead(messages[index].id);
+                  widget.company.markMessageAsRead(messages[index].id);
                   _showMessageDetails(context, message);
                 },
               );
@@ -97,15 +92,6 @@ class _CompanyNotificationPageState extends State<CompanyNotificationPage> {
         },
       ),
     );
-  }
-
-  void _markAsRead(String messageId) async {
-    await FirebaseFirestore.instance
-        .collection('messages')
-        .doc(user?.uid)
-        .collection('application')
-        .doc(messageId)
-        .update({'isRead': true});
   }
 
   void _showMessageDetails(BuildContext context, Map<String, dynamic> message) {

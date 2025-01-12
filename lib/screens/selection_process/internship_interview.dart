@@ -1,29 +1,27 @@
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:percent_indicator/linear_percent_indicator.dart';
 import 'package:intl/intl.dart';
 import 'package:swe2/screens/selection_process/student_detail_evaluation.dart';
 import '../../models/student.dart';
-import '../../models/status.dart';
 import 'interview_company.dart';
-import '../details/student_details.dart';
 import '../../models/internship.dart';
-import '../internship/internship_company/internship_edit.dart';
 
-
+//this permits the internship to see the student enrolled
+//when the status is interviewing
 class CompanyInternshipInterview extends StatefulWidget {
   final Internship internship;
 
   CompanyInternshipInterview({required this.internship});
 
   @override
-  _CompanyInternshipInterviewState createState() => _CompanyInternshipInterviewState();
+  _CompanyInternshipInterviewState createState() =>
+      _CompanyInternshipInterviewState();
 }
 
-class _CompanyInternshipInterviewState extends State<CompanyInternshipInterview> {
+class _CompanyInternshipInterviewState
+    extends State<CompanyInternshipInterview> {
   late Internship _currentInternship;
   List<Map<String, String>> _applicants = [];
-  late String _currentStatus;
   bool hasFeedback = false;
 
   @override
@@ -32,75 +30,54 @@ class _CompanyInternshipInterviewState extends State<CompanyInternshipInterview>
     //parsing is necessary to propagate correctly on page pop
     _currentInternship = widget.internship;
     _fetchApplicants();
-    _currentStatus =  _currentInternship.status;
   }
 
+  //fetch applicants from db
   Future<void> _fetchApplicants() async {
     try {
-      DocumentSnapshot<Map<String, dynamic>> internshipDoc = await FirebaseFirestore.instance
-          .collection('internships')
-          .doc(_currentInternship.id)
-          .get();
-
-      if (internshipDoc.exists) {
-        List<dynamic> applications = internshipDoc['applications'] ?? [];
-        List<Map<String, String>> applicants = [];
-
-        for (String studentId in applications) {
-          DocumentSnapshot<Map<String, dynamic>> studentDoc = await FirebaseFirestore.instance
-              .collection('student')
-              .doc(studentId)
-              .get();
-
-          if (studentDoc.exists) {
-            Map<String, dynamic> studentData = studentDoc.data()!;
-            applicants.add({
-              'id': studentId,
-              'name': studentData['name'] ?? 'Unknown',
-              'surname': studentData['surname'] ?? 'Unknown',
-            });
-          }
-        }
-
-        setState(() {
-          _applicants = applicants;
-        });
-      }
+      final applicants =
+          await Internship.fetchApplicants(_currentInternship.id);
+      //setState is NECESSARY because otherwise it don't update the variable,
+      //it modifies it only locally
+      setState(() {
+        _applicants = applicants;
+      });
     } catch (e) {
       print("Error fetching applicants: $e");
     }
   }
 
-
+  //get progress value for bottom bar
   double _getProgressValue(DateTime startDate, DateTime cvDeadline) {
-    final DateTime now = DateTime.now();
     final progress = startDate.difference(DateTime.now()).inDays;
     final total = startDate.difference(cvDeadline).inDays;
+    print(total);
 
-    print(total/progress);
-    return (progress/total).clamp(0, 1);
+    print(total / progress);
+    return (progress / total).clamp(0, 1);
   }
 
-  Color _getBarColor(double progress) {
-    // Assuming progress is a value between 0.0 and 1.0
+  //get colors for bottom bar
+  Color _getBarColor(double progress, DateTime startDate, DateTime cvDeadline) {
+    final total = startDate.difference(cvDeadline).inDays;
+
+    //assuming progress is a value between 0.0 and 1.0
     print(progress);
-      if (progress > 0.5) {
-        // Interpolate between red and yellow
-        return Color.lerp(Colors.red, Colors.yellow, progress * 2)!;
-      } else {
-        // Interpolate between yellow and green
-        return Color.lerp(Colors.yellow, Colors.green, (progress - 0.5) * 2)!;
-      }
+    if (progress > total * 0.5) {
+      //interpolate between red and yellow
+      return Color.lerp(Colors.red, Colors.yellow, progress * 2)!;
+    } else {
+      //interpolate between yellow and green
+      return Color.lerp(Colors.yellow, Colors.green, (progress - 0.5) * 2)!;
+    }
   }
 
-
-
+  //delete the internship
   Future<void> _deleteInternship() async {
     try {
-      await FirebaseFirestore.instance
-          .collection('internships')
-          .doc(_currentInternship.id)
-          .delete();
+      //call method to delete the internship
+      await Internship.delete(
+          _currentInternship.companyId, _currentInternship.id);
 
       //TODO send notification to user
       ScaffoldMessenger.of(context).showSnackBar(
@@ -116,6 +93,7 @@ class _CompanyInternshipInterviewState extends State<CompanyInternshipInterview>
 
   @override
   Widget build(BuildContext context) {
+    //dates to calculate values for bottom bar
     DateTime startDate = widget.internship.startingDate;
     DateTime endDate = widget.internship.endingDate;
     DateTime cvDeadline = widget.internship.cvCollectionDeadline;
@@ -125,7 +103,7 @@ class _CompanyInternshipInterviewState extends State<CompanyInternshipInterview>
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
-        title: Text("Internship Interview phase"),
+        title: Text("Internship Interview"),
         leading: BackButton(),
         actions: [
           IconButton(
@@ -135,7 +113,8 @@ class _CompanyInternshipInterviewState extends State<CompanyInternshipInterview>
                 context: context,
                 builder: (context) => AlertDialog(
                   title: Text("Delete Internship"),
-                  content: Text("Are you sure you want to delete this internship?"),
+                  content:
+                      Text("Are you sure you want to delete this internship?"),
                   actions: [
                     TextButton(
                       child: Text("Cancel"),
@@ -200,56 +179,64 @@ class _CompanyInternshipInterviewState extends State<CompanyInternshipInterview>
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
             _applicants.isEmpty
-                ? Text("No applicants yet.")
+                ? Text("No applicants yet. ")
                 : ListView.builder(
-              shrinkWrap: true,
-              itemCount: _applicants.length,
-              itemBuilder: (context, index) {
-                final applicant = _applicants[index];
-                return ListTile(
-                  title: Text("${applicant['name']} ${applicant['surname']}"),
-                  trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            foregroundColor: Colors.white, backgroundColor: Colors.green,
+                    shrinkWrap: true,
+                    itemCount: _applicants.length,
+                    itemBuilder: (context, index) {
+                      final applicant = _applicants[index];
+                      return ListTile(
+                        title: Text(
+                            "${applicant['name']} ${applicant['surname']}"),
+                        trailing:
+                            Row(mainAxisSize: MainAxisSize.min, children: [
+                          ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              foregroundColor: Colors.white,
+                              backgroundColor: Colors.green,
+                            ),
+                            child: Text("Review"),
+                            onPressed: () async {
+                              // Navigate to the StudentDetailPage
+                              Student? student =
+                                  await Student.getStudentByField(
+                                      "name", applicant['name']!);
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => StudentDetailEvaluation(
+                                      student: student,
+                                      companyId: widget.internship.companyId,
+                                      internship: widget.internship),
+                                ),
+                              );
+                            },
                           ),
-                          child: Text("Review"),
-                          onPressed: () async {
-                            // Navigate to the StudentDetailPage
-                            Student? student = await Student.getStudentByField("name", applicant['name']!);
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => StudentDetailEvaluation(student: student, companyId: widget.internship.companyId, internship: widget.internship),
-                              ),
-                            );
-                          },
-                        ),
-                        SizedBox(width: 8), // Add spacing between buttons
+                          SizedBox(width: 8), // Add spacing between buttons
 
-                        ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            foregroundColor: Colors.white, backgroundColor: Colors.blue, // Text color
+                          ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              foregroundColor: Colors.white,
+                              backgroundColor: Colors.blue, // Text color
+                            ),
+                            child: Text("Interview"),
+                            onPressed: () {
+                              // Navigate to the StudentDetailPage
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => InterviewCompanyPage(
+                                    studentName: applicant['name']!,
+                                    internship: widget.internship,
+                                  ),
+                                ),
+                              );
+                            },
                           ),
-                          child: Text("Interview"),
-                          onPressed: () {
-                            // Navigate to the StudentDetailPage
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => InterviewCompanyPage(studentName: applicant['name']!, internship: widget.internship,),
-                              ),
-                            );
-                          },
-                        ),
-                      ]
+                        ]),
+                      );
+                    },
                   ),
-                );
-              },
-            ),
-
           ],
         ),
       ),
@@ -259,14 +246,19 @@ class _CompanyInternshipInterviewState extends State<CompanyInternshipInterview>
           lineHeight: 30.0,
           percent: progress,
           backgroundColor: Colors.grey.shade300,
-          progressColor: _getBarColor(progress),
+          progressColor: _getBarColor(progress, startDate, endDate),
           barRadius: const Radius.circular(10),
           center: Text(
             "Internship starts in: ${-DateTime.now().difference(startDate).inDays} days",
-            style: const TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold, color: Colors.black),
+            style: const TextStyle(
+                fontSize: 16.0,
+                fontWeight: FontWeight.bold,
+                color: Colors.black),
           ),
           animation: true,
           animationDuration: 1500,
         ),
-      ),    );  }
+      ),
+    );
+  }
 }

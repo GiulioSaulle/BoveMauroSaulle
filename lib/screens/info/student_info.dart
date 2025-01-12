@@ -78,6 +78,7 @@ class _StudentInfoState extends State<StudentInfo> {
     return Scaffold(
       appBar: AppBar(
         title: Text("Student Info"),
+        centerTitle: true,
       ),
       drawer: customDrawer(context, widget.student),
       body: Padding(

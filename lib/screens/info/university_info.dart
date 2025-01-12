@@ -72,6 +72,7 @@ class _universityInfoState extends State<universityInfo> {
     return Scaffold(
       appBar: AppBar(
         title: Text("University Info"),
+        centerTitle: true,
       ),
       body: _isLoading
           ? Center(child: CircularProgressIndicator())

@@ -195,6 +195,31 @@ class Company {
         .snapshots();
   }
 
+  //fetch the notification from db
+  Stream<QuerySnapshot> getMessagesStream(String companyId) {
+    return _firestore
+        .collection('messages')
+        .doc(companyId)
+        .collection('application')
+        .orderBy('timestamp', descending: true)
+        .snapshots();
+  }
+
+  //mark as read a message (update the field on db)
+  Future<void> markMessageAsRead(String messageId) async {
+    try {
+      await _firestore
+          .collection('messages')
+          .doc(uid)
+          .collection('application')
+          .doc(messageId)
+          .update({'isRead': true});
+      print("Message $messageId marked as read.");
+    } catch (e) {
+      throw Exception("Could not mark message as read.");
+    }
+  }
+
   // Clears all data locally
   void clearData() {
     name = '';

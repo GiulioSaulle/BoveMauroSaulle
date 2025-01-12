@@ -142,7 +142,7 @@ Widget buildStudentList({ required List<Student> students, required String searc
               context,
               MaterialPageRoute(
                 builder: (context) => StudentDetailPage(
-                  studentName: student.name,
+                  studentId: student.uid,
                   source: source,
                   companyId: companyId,
                 ),

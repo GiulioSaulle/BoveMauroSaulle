@@ -1,11 +1,11 @@
 TODO:
-    - add start internships stars
     - refactor general code: add library import file
-    - adjust notification
     - matching algorithm => CLIP or GLOW
     - commenting code
     - Uni deve poter vedere i Feedback
     - programmazione del interview
+    . fix notification uni
+    - push notification
 
 
 TODO ADDITIONAL:
@@ -25,18 +25,27 @@ REFACTOR:
 
 
 PAGES STATUS:
-    - main ok
-    - loading_page ok
-    - authentication ok
-    - drawers ok => can be updated with decorator
-    - registration ok
-    - info pages ok
-    - sorting_list ok => only if one wants to add a field
-    - homepage ok => need to do adjustements just in case
-    - company_details ok
-    - internship
+    - main                          ok
+    - loading_page                  ok
+    - authentication                ok
+    - drawers                       ok => can be updated with decorator
+    - registration                  ok
+    - info pages                    ok
+    - sorting_list                  ok
+    - homepage                      ok => need to do adjustements just in case
+    - notification
+    - details
+    - company_details               ok
+    - internship_interview          ok
+
+    - services:
+        -notification               ok
+
 
 NOTES:
+
+    SETSTATE IS MANDATORY WHEN UPDATING A EXTERNAL VAR INSIDE A FUNCTION!!!!
+
 
     CLOUD FUNCTIONS:
         - matching algorithm: i'm using http request to activate it as it is more suitable to the number of

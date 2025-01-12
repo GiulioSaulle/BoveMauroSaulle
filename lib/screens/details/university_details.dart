@@ -84,7 +84,7 @@ class UniversityDetailPage extends StatelessWidget {
                             context,
                             MaterialPageRoute(
                               builder: (context) => StudentDetailPage(
-                                studentName: student.name,
+                                studentId: student.uid,
                                 companyId: '',
                               ),
                             ),
