@@ -1,6 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:intl/intl.dart';
 import '../../../models/feedback.dart';
 import '../../../models/internship.dart';
@@ -8,7 +7,7 @@ import '../../../services/notification_services/notification.dart';
 import '../../feedback/feedback_student.dart';
 import '../../../decorators/card.dart';
 
-//this page is dedicated to all informations to visualize
+//this page is dedicated to all information's to visualize
 //about the internship by the student
 //this is diverse for student which is part of the internship and the one who is not
 class InternshipDetailPage extends StatefulWidget {
@@ -32,21 +31,20 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
 
   @override
   void initState() {
+    //check the actual status of the application
     _checkApplicationStatus();
+    //load the feedback
     _loadFeedbackData();
     super.initState();
   }
 
-
-
+  //check the status of the application
   Future<void> _checkApplicationStatus() async {
     try {
-      DocumentSnapshot internshipDoc = await FirebaseFirestore.instance
-          .collection('internships')
-          .doc(widget.internship.id)
-          .get();
+      DocumentSnapshot? internshipDoc = await Internship.checkStatus(widget.internship.id);
 
-      if (internshipDoc.exists) {
+      //check on existence of the doc
+      if (internshipDoc != null && internshipDoc.exists) {
         List<dynamic> applications = internshipDoc['applications'] ?? [];
         if (applications.contains(widget.studentId)) {
           setState(() {
@@ -59,19 +57,22 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
     }
   }
 
+  //handle application by student to internship
   Future<void> _apply() async {
     try {
+      //notify the application to the company
       await _notificationService.notifyApplication(
         internshipId: widget.internship.id,
         studentId: widget.studentId,
         internshipTitle: widget.internship.title,
       );
 
-      // Update the internship with the application
-      await FirebaseFirestore.instance.collection('internships').doc(widget.internship.id).update({
+      //add the application to the internship
+      await widget.internship.update({
         'applications': FieldValue.arrayUnion([widget.studentId]),
       });
 
+      //change local state of application
       setState(() {
         _isApplied = true;
       });
@@ -84,19 +85,22 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
     }
   }
 
+  //handle retirement by student form internship
   Future<void> _retire() async {
     try {
+      //notify the retirement to the company
       await _notificationService.notifyWithdrawal(
         internshipId: widget.internship.id,
         studentId: widget.studentId,
         internshipTitle: widget.internship.title,
       );
 
-      // Update the internship by removing the application
-      await FirebaseFirestore.instance.collection('internships').doc(widget.internship.id).update({
+      //remove the application
+      await widget.internship.update({
         'applications': FieldValue.arrayRemove([widget.studentId]),
       });
 
+      //change local state of application
       setState(() {
         _isApplied = false;
       });
@@ -109,6 +113,8 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
     }
   }
 
+  //load the feedback of the ongoing internship
+  //append the feedback of the company and student
   Future<void> _loadFeedbackData() async {
     try {
       print(widget.internship.status);
@@ -124,6 +130,7 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
     }
   }
 
+  //format the date
   String _formatDate(DateTime date) {
     return DateFormat('dd/MM/yyyy').format(date);
   }
@@ -146,6 +153,7 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            //title of internship
             Center(
               child: Text(
                 widget.internship.title,
@@ -165,22 +173,26 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
               }).toList(),
             ),
             SizedBox(height: 16),
+            //company
             Text(
               "Company: ${widget.internship.companyName}",
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
             SizedBox(height: 16),
+            //start date
             Text(
               "Start Date: ${_formatDate(startDate)}",
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
             SizedBox(height: 8),
+            //end date
             Text(
               "End Date: ${_formatDate(endDate)}",
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
             SizedBox(height: 16),
             Text(widget.internship.description),
+            //if ongoing show load feedbacks
             if (widget.internship.status == "Ongoing")
               FutureBuilder<void>(
                 future: _loadFeedbackData(),

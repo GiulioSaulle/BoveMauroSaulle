@@ -16,6 +16,9 @@ class Internship {
   String companyName;
   List<String> applications;
   String employee;
+  Map<String, dynamic>? terms;
+  Map<String, dynamic>? benefits;
+
 
 
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
@@ -46,6 +49,8 @@ class Internship {
     required this.companyName,
     required this.applications,
     required this.employee,
+    this.terms,
+    this.benefits,
   });
 
   Map<String, dynamic> toMap() {
@@ -63,10 +68,12 @@ class Internship {
       'companyName': companyName,
       'applications': applications,
       'employee': employee,
+      'terms': terms,
+      'benefits': benefits,
     };
   }
 
-  // Creates an Internship object from a Firestore document snapshot
+  //creates an Internship object from a Firestore document snapshot
   factory Internship.fromDocument(DocumentSnapshot doc) {
     Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
     return Internship(
@@ -84,16 +91,30 @@ class Internship {
       companyName: data['companyName'] ?? 'Unknown',
       applications: List<String>.from(data['applications'] ?? []),
       employee: data['employee'] ?? '',
+      terms: data['terms'] ?? {
+        'isPaid': false,
+        'paymentAmount': 0.0,
+        'providesMentorship': false,
+        'providesTraining': false,
+      },
+      benefits: data['benefits'] ?? {
+        'healthInsurance': false,
+        'transportationAllowance': false,
+        'remoteWorkOption': false,
+        'gymMembership': false,
+        'others': [],
+      },
     );
   }
 
-  // Creates an internship and adds its ID to the company's Firestore document
-  Future<void> create(String companyId) async {
+  //fetches and creates a Internship instance from Firestore
+  //method to create a new internship
+  Future<void> createInternship(String companyId) async {
     try {
       DocumentReference docRef = await _firestore.collection('internships').add(toMap());
       id = docRef.id;
 
-      // Add the internship ID to the company's Firestore document
+      //add the internship ID to the company's Firestore document
       await _firestore.collection('company').doc(companyId).update({
         'internshipIds': FieldValue.arrayUnion([id]),
       });
@@ -132,6 +153,26 @@ class Internship {
       if (updatedData.containsKey('employee')) employee = updatedData['employee'];
     } catch (e) {
       throw Exception("Error updating internship: $e");
+    }
+  }
+
+  //update terms on block
+  Future<void> updateTerms(Map<String, dynamic> newTerms) async {
+    try {
+      await _firestore.collection('internships').doc(id).update({'terms': newTerms});
+      terms = newTerms;
+    } catch (e) {
+      throw Exception("Error updating terms: $e");
+    }
+  }
+
+  //update benefits on block
+  Future<void> updateBenefits(Map<String, dynamic> newBenefits) async {
+    try {
+      await _firestore.collection('internships').doc(id).update({'benefits': newBenefits});
+      benefits = newBenefits;
+    } catch (e) {
+      throw Exception("Error updating benefits: $e");
     }
   }
 
@@ -193,6 +234,25 @@ class Internship {
     }
   }
 
+  //get terms by block
+  Future<Map<String, dynamic>> getTerms() async {
+    try {
+      DocumentSnapshot doc = await _firestore.collection('internships').doc(id).get();
+      return (doc['terms'] as Map<String, dynamic>) ?? {};
+    } catch (e) {
+      throw Exception("Error fetching terms: $e");
+    }
+  }
+
+  //get benefits by block
+  Future<Map<String, dynamic>> getBenefits() async {
+    try {
+      DocumentSnapshot doc = await _firestore.collection('internships').doc(id).get();
+      return (doc['benefits'] as Map<String, dynamic>) ?? {};
+    } catch (e) {
+      throw Exception("Error fetching benefits: $e");
+    }
+  }
 
   Future<void> rejectApplicant(String applicantId, String internshipId) async {
     try {
@@ -204,7 +264,7 @@ class Internship {
     }
   }
 
-  void hireAppliant(String studentId, String internshipName, String internshipId) async {
+  void hireApplicant(String studentId, String internshipName, String internshipId) async {
     try {
       // Construct the notification message
       final message = {
@@ -229,7 +289,7 @@ class Internship {
     }
   }
 
-  //fetches applicants for the internship instance
+    //fetches applicants for the internship instance
   static Future<List<Map<String, String>>> fetchApplicants(String id) async {
     try {
       //retrieve the internship document from Firestore
@@ -265,6 +325,27 @@ class Internship {
       }
     } catch (e) {
       throw Exception('Error fetching applicants: $e');
+    }
+  }
+
+  //check correct status of internship
+  static Future<DocumentSnapshot?> checkStatus(String internshipId) async {
+    try {
+      DocumentSnapshot internshipDoc = await FirebaseFirestore.instance
+          .collection('internships')
+          .doc(internshipId)
+          .get();
+
+      if (internshipDoc.exists) {
+        //return the document snapshot if it exists
+        return internshipDoc;
+      } else {
+        print("Internship with ID $internshipId does not exist.");
+        //else return null
+        return null;
+      }
+    } catch (e) {
+      throw Exception("Failed to check application status");
     }
   }
 

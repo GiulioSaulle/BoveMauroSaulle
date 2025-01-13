@@ -1,22 +1,22 @@
 TODO:
     - refactor general code: add library import file
     - matching algorithm => CLIP or GLOW
-    - commenting code
-    - Uni deve poter vedere i Feedback
     - programmazione del interview
-    . fix notification uni
-    - push notification
+    - fix notification uni
+    - add report bug drawer button
+    - fixare internship_status_company
+    - fare in modo che si possano non vedere le terminated internships
 
 
 TODO ADDITIONAL:
     - change password requirements
     - visuale della mappa
-    - update internship notification
+    - push notification
+    - pdf view
 
 
 
 NOTES:
-    - Status model can be eliminated, also some statuses are wrong
     - functions like in notification, that are similar for types of users, can be used with decorator
 
 
@@ -33,10 +33,12 @@ PAGES STATUS:
     - info pages                    ok
     - sorting_list                  ok
     - homepage                      ok => need to do adjustements just in case
-    - notification
-    - details
+    - notification                  ok => adjust university one
+    - details                       ok
     - company_details               ok
-    - internship_interview          ok
+    - student_cv
+    - internship
+    - feedback
 
     - services:
         -notification               ok

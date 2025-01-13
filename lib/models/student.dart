@@ -200,7 +200,7 @@ class Student {
     }
   }
 
-  // Add an experience to the CV
+  //add an experience to the CV
   Future<void> addExperience(String experience) async {
     try {
       cv['experience'] = Set<String>.from(cv['experience'] ?? {})..add(experience);
@@ -210,7 +210,7 @@ class Student {
     }
   }
 
-  // Add a skill to the CV
+  //add a skill to the CV
   Future<void> addSkill(String skill) async {
     try {
       cv['skills'] = Set<String>.from(cv['skills'] ?? {})..add(skill);
@@ -220,7 +220,7 @@ class Student {
     }
   }
 
-  // Add an attitude to the CV
+  //add an attitude to the CV
   Future<void> addAttitude(String attitude) async {
     try {
       cv['attitudes'] = Set<String>.from(cv['attitudes'] ?? {})..add(attitude);
@@ -230,7 +230,7 @@ class Student {
     }
   }
 
-  // Update the curriculum in Base64 format
+  //update the curriculum in Base64 format
   Future<void> updateCurriculum(String base64Curriculum) async {
     try {
       cv['curriculum'] = base64Curriculum;
@@ -240,7 +240,7 @@ class Student {
     }
   }
 
-  // Fetches a student by a specific field and its value
+  //fetches a student by a specific field and its value
   static Future<Student> getStudentByField(String fieldName, dynamic value) async {
     try {
       QuerySnapshot<Map<String, dynamic>> querySnapshot = await FirebaseFirestore.instance

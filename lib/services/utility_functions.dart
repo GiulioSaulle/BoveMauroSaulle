@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../models/company.dart';
+import '../models/university.dart';
 
 class CustomTabBar extends StatelessWidget {
   final TabController tabController;
@@ -24,9 +25,10 @@ class CustomTabBar extends StatelessWidget {
       labelColor: Colors.orange,
       unselectedLabelColor: Colors.black,
       tabs: tabTitles
-          .map((title) => Tab(
-        text: title,
-      ))
+          .map((title) =>
+          Tab(
+            text: title,
+          ))
           .toList(),
     );
   }
@@ -86,13 +88,14 @@ class CustomTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: params
-                      .map((param) => Text(
-                    param,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      color: Colors.grey,
-                    ),
-                  ))
+                      .map((param) =>
+                      Text(
+                        param,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          color: Colors.grey,
+                        ),
+                      ))
                       .toList(),
                 ),
               ),
@@ -126,8 +129,9 @@ class CustomTile extends StatelessWidget {
 }
 
 String formatDate(DateTime date) {
-  String day = date.day.toString().padLeft(2,'0');
-  String month = date.month.toString().padLeft(2, '0'); // Ensure two-digit month
+  String day = date.day.toString().padLeft(2, '0');
+  String month = date.month.toString().padLeft(
+      2, '0'); // Ensure two-digit month
   String year = date.year.toString();
   return '$day/$month/$year';
 }
@@ -138,13 +142,24 @@ String getCurrentUserId() {
 
 Future<bool> currentUserIsCompany() async {
   try {
-    final company = await Company.fetchCompany(FirebaseAuth.instance.currentUser!.uid);
+    final company = await Company.fetchCompany(
+        FirebaseAuth.instance.currentUser!.uid);
     return company != null;
   } catch (e) {
-    // Handle the exception (e.g., log the error or handle the case when the company doesn't exist)
     print("Error checking if current user is a company: $e");
     return false;
   }
 }
 
+
+Future<bool> currentUserIsUniversity() async {
+  try {
+    final university = await University.fetchUniversity(
+        FirebaseAuth.instance.currentUser!.uid);
+    return university != null;
+  } catch (e) {
+    print("Error checking if current user is a university: $e");
+    return false;
+  }
+}
 

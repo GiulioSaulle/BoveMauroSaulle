@@ -26,6 +26,15 @@
     DateTime? _endingDate;
     int? _monthsToAdd;
     DateTime _cvCollectionDeadline = DateTime.now();
+    bool _isPaid = false;
+    double _paymentAmount = 0.0;
+    bool _providesMentorship = false;
+    bool _providesTraining = false;
+    bool _healthInsurance = false;
+    bool _transportationAllowance = false;
+    bool _remoteWorkOption = false;
+    bool _gymMembership = false;
+    final List<String> _otherBenefits = [];
 
     Future<void> _submitInternship() async {
       //check on given date
@@ -62,9 +71,22 @@
             companyName: widget.company.name,
             applications: [],
             employee: '',
+            terms: {
+              'isPaid': _isPaid,
+              'paymentAmount': _paymentAmount,
+              'providesMentorship': _providesMentorship,
+              'providesTraining': _providesTraining,
+            },
+            benefits: {
+              'healthInsurance': _healthInsurance,
+              'transportationAllowance': _transportationAllowance,
+              'remoteWorkOption': _remoteWorkOption,
+              'gymMembership': _gymMembership,
+              'others': _otherBenefits,
+            },
           );
 
-          await internship.create(widget.company.uid);
+          await internship.createInternship(widget.company.uid);
 
           //TODO refetch the internships to the homepage after updating it
 
@@ -228,9 +250,72 @@
                     }
                   },
                 ),
+              //is paid
+              CheckboxListTile(
+                title: Text('Is Paid'),
+                value: _isPaid,
+                onChanged: (value) => setState(() => _isPaid = value!),
+              ),
+              //payment amount
+              if (_isPaid)
+                TextFormField(
+                  decoration: InputDecoration(labelText: 'Payment Amount'),
+                  keyboardType: TextInputType.number,
+                  onChanged: (value) =>
+                      _paymentAmount = double.tryParse(value) ?? 0.0,
+                ),
+              //provide mentorship
+              CheckboxListTile(
+                title: Text('Provides Mentorship'),
+                value: _providesMentorship,
+                onChanged: (value) =>
+                    setState(() => _providesMentorship = value!),
+              ),
+              //provides training
+              CheckboxListTile(
+                title: Text('Provides Training'),
+                value: _providesTraining,
+                onChanged: (value) =>
+                    setState(() => _providesTraining = value!),
+              ),
+              //health insurance
+              CheckboxListTile(
+                title: Text('Health Insurance'),
+                value: _healthInsurance,
+                onChanged: (value) => setState(() => _healthInsurance = value!),
+              ),
+              //transport allowance
+              CheckboxListTile(
+                title: Text('Transportation Allowance'),
+                value: _transportationAllowance,
+                onChanged: (value) =>
+                    setState(() => _transportationAllowance = value!),
+              ),
+              //remote work
+              CheckboxListTile(
+                title: Text('Remote Work Option'),
+                value: _remoteWorkOption,
+                onChanged: (value) =>
+                    setState(() => _remoteWorkOption = value!),
+              ),
+              //gym membership
+              CheckboxListTile(
+                title: Text('Gym Membership'),
+                value: _gymMembership,
+                onChanged: (value) => setState(() => _gymMembership = value!),
+              ),
+              //others
+              TextFormField(
+                decoration: InputDecoration(
+                    labelText: 'Other Benefits (comma separated)'),
+                onChanged: (value) => _otherBenefits
+                  ..clear()
+                  ..addAll(value.split(',').map((e) => e.trim())),
+              ),
+              SizedBox(height: 16),
 
-                SizedBox(height: 16),
-  
+              //TODO comment this
+                //DEBUG PURPOSE
                 DropdownButtonFormField<String>(
                   value: _selectedStatus,
                   items: Internship.statuses.map((status) {
@@ -247,7 +332,8 @@
                   decoration: InputDecoration(labelText: 'Status'),
                 ),
                 SizedBox(height: 32),
-  
+
+
                 ElevatedButton(
                   onPressed: _submitInternship,
                   child: Text('Create Internship'),

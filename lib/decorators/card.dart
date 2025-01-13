@@ -59,6 +59,60 @@ Widget buildStudentFeedbackCard({required StudentFeedbackModel feedback, require
   );
 }
 
+//build card for company feedback
+Widget buildCompanyFeedbackCard({required CompanyFeedbackModel feedback, required companyFeedback}) {
+  print("Feedback data: ${companyFeedback.length}");
+  return Card(
+    margin: EdgeInsets.symmetric(vertical: 8),
+    child: ListTile(
+      title: Text(formatDate(feedback.date), style: TextStyle(),),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(height: 16),
+          Text(feedback.comments, style: TextStyle(fontSize: 16)),
+          SizedBox(height: 8),
+          SizedBox(height: 16),
+          Text('Punctuality'),
+          RatingBarIndicator(
+            rating: feedback.punctuality,
+            itemBuilder: (context, _) => Icon(
+              Icons.star,
+              color: Colors.amber,
+            ),
+            itemCount: 5,
+            itemSize: 20.0,
+            direction: Axis.horizontal,
+          ),
+          SizedBox(height: 16),
+          Text('Skill Level'),
+          RatingBarIndicator(
+            rating: feedback.skillLevel,
+            itemBuilder: (context, _) => Icon(
+              Icons.star,
+              color: Colors.amber,
+            ),
+            itemCount: 5,
+            itemSize: 20.0,
+            direction: Axis.horizontal,
+          ),                         SizedBox(height: 16),
+          Text('Work Ethic'),
+          RatingBarIndicator(
+            rating: feedback.workEthic,
+            itemBuilder: (context, _) => Icon(
+              Icons.star,
+              color: Colors.amber,
+            ),
+            itemCount: 5,
+            itemSize: 20.0,
+            direction: Axis.horizontal,
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
 //build card for evaluation
 Widget buildEvaluationCards(List<InterviewEvaluation> evaluations) {
   return ListView.builder(

@@ -85,9 +85,11 @@ class _StudentCVPageState extends State<StudentCVPage> {
       FilePickerResult? result = await FilePicker.platform.pickFiles(
         type: FileType.custom,
         allowedExtensions: ['pdf'],
+        withData: true,
       );
 
       if (result != null) {
+
         String? path = result.files.single.path;
 
         if (path == null) return;
@@ -95,6 +97,7 @@ class _StudentCVPageState extends State<StudentCVPage> {
         File file = File(path);
         List<int> fileBytes = await file.readAsBytes();
         String base64File = base64Encode(fileBytes);
+
 
         await FirebaseFirestore.instance
             .collection('student')
@@ -110,6 +113,8 @@ class _StudentCVPageState extends State<StudentCVPage> {
         );
       }
     } catch (e) {
+      print(e);
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text("Failed to upload CV: $e")),
       );

@@ -69,7 +69,7 @@ class _StudentDetailEvaluationState extends State<StudentDetailEvaluation> with 
   Future<void> _hireStudent() async {
     try {
       //hire the student by adding to employee field and update the status
-      widget.internship.hireAppliant(widget.student.uid, widget.internship.title, widget.internship.id);
+      widget.internship.hireApplicant(widget.student.uid, widget.internship.title, widget.internship.id);
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Student hired successfully!')),

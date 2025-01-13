@@ -23,6 +23,15 @@ class _EditInternshipPageState extends State<EditInternshipPage> {
   late DateTime _startingDate;
   late DateTime? _endingDate;
   late DateTime _cvCollectionDeadline;
+  late bool _isPaid;
+  late double _paymentAmount;
+  late bool _providesMentorship;
+  late bool _providesTraining;
+  late bool _healthInsurance;
+  late bool _transportationAllowance;
+  late bool _remoteWorkOption;
+  late bool _gymMembership;
+  late List<String> _otherBenefits;
 
   @override
   void initState() {
@@ -37,6 +46,17 @@ class _EditInternshipPageState extends State<EditInternshipPage> {
     _startingDate = widget.internship.startingDate;
     _endingDate = widget.internship.endingDate;
     _cvCollectionDeadline = widget.internship.cvCollectionDeadline;
+
+    _isPaid = widget.internship.terms?['isPaid'] ?? false;
+    _paymentAmount = widget.internship.terms?['paymentAmount'] ?? 0.0;
+    _providesMentorship = widget.internship.terms?['providesMentorship'] ?? false;
+    _providesTraining = widget.internship.terms?['providesTraining'] ?? false;
+
+    _healthInsurance = widget.internship.benefits?['healthInsurance'] ?? false;
+    _transportationAllowance = widget.internship.benefits?['transportationAllowance'] ?? false;
+    _remoteWorkOption = widget.internship.benefits?['remoteWorkOption'] ?? false;
+    _gymMembership = widget.internship.benefits?['gymMembership'] ?? false;
+    _otherBenefits = List<String>.from(widget.internship.benefits?['others'] ?? []);
   }
 
   Future<void> _updateInternship() async {
@@ -51,6 +71,19 @@ class _EditInternshipPageState extends State<EditInternshipPage> {
           'endingDate': Timestamp.fromDate(_endingDate!),
           'cvCollectionDeadline': Timestamp.fromDate(_cvCollectionDeadline),
           'status': _selectedStatus,
+          'terms': {
+            'isPaid': _isPaid,
+            'paymentAmount': _paymentAmount,
+            'providesMentorship': _providesMentorship,
+            'providesTraining': _providesTraining,
+          },
+          'benefits': {
+            'healthInsurance': _healthInsurance,
+            'transportationAllowance': _transportationAllowance,
+            'remoteWorkOption': _remoteWorkOption,
+            'gymMembership': _gymMembership,
+            'others': _otherBenefits,
+          },
         };
 
         await widget.internship.update(updatedInternship);
@@ -189,6 +222,63 @@ class _EditInternshipPageState extends State<EditInternshipPage> {
                   }
                 },
               ),
+              //is paid
+              CheckboxListTile(
+                title: Text('Is Paid'),
+                value: _isPaid,
+                onChanged: (value) => setState(() => _isPaid = value!),
+              ),
+              //payment amount
+              if(_isPaid)
+                TextFormField(
+                  decoration: InputDecoration(labelText: 'Payment Amount'),
+                  keyboardType: TextInputType.number,
+                  onChanged: (value) => _paymentAmount = double.tryParse(value) ?? 0.0,
+                ),
+              //provide mentorship
+              CheckboxListTile(
+                title: Text('Provides Mentorship'),
+                value: _providesMentorship,
+                onChanged: (value) => setState(() => _providesMentorship = value!),
+              ),
+              //provides training
+              CheckboxListTile(
+                title: Text('Provides Training'),
+                value: _providesTraining,
+                onChanged: (value) => setState(() => _providesTraining = value!),
+              ),
+              //health insurance
+              CheckboxListTile(
+                title: Text('Health Insurance'),
+                value: _healthInsurance,
+                onChanged: (value) => setState(() => _healthInsurance = value!),
+              ),
+              //transport allowance
+              CheckboxListTile(
+                title: Text('Transportation Allowance'),
+                value: _transportationAllowance,
+                onChanged: (value) => setState(() => _transportationAllowance = value!),
+              ),
+              //remote work
+              CheckboxListTile(
+                title: Text('Remote Work Option'),
+                value: _remoteWorkOption,
+                onChanged: (value) => setState(() => _remoteWorkOption = value!),
+              ),
+              //gym membership
+              CheckboxListTile(
+                title: Text('Gym Membership'),
+                value: _gymMembership,
+                onChanged: (value) => setState(() => _gymMembership = value!),
+              ),
+              //others
+              TextFormField(
+                decoration: InputDecoration(labelText: 'Other Benefits (comma separated)'),
+                onChanged: (value) => _otherBenefits
+                  ..clear()
+                  ..addAll(value.split(',').map((e) => e.trim())),
+              ),
+              SizedBox(height: 16),
               DropdownButtonFormField<String>(
                 value: _selectedStatus,
                 items: Internship.statuses.map((status) {

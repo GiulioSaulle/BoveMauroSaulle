@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:swe2/decorators/webpage.dart';
 import 'package:swe2/services/utility_functions.dart';
@@ -20,6 +21,8 @@ class StudentDetailPage extends StatefulWidget {
 class _StudentDetailPageState extends State<StudentDetailPage> {
   late Future<Student> student;
   late Future<bool> isCompany;
+  late Future<bool> isUniversity;
+  late Future<bool> isValid;
 
   @override
   void initState() {
@@ -28,6 +31,7 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
     student = Student.getStudentByField('uid', widget.studentId);
     //check if current user is company
     isCompany = currentUserIsCompany();
+    isUniversity = currentUserIsUniversity();
   }
 
   //fetch and show the list of internships to invite the student
@@ -89,6 +93,38 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
   }
 
 
+  void _viewPdf(String base64Pdf) {
+    final pdfBytes = base64Decode(base64Pdf);
+    //TODO implement PDF viewer logic using a package like `flutter_pdfview`.
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => PdfViewerScreen(pdfBytes: pdfBytes),
+      ),
+    );
+  }
+
+  Widget _buildCvField(String title, dynamic content) {
+    if (content == null || content.isEmpty) {
+      return SizedBox.shrink();
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        ),
+        SizedBox(height: 5),
+        if (content is List || content is Set)
+          ...content.map((item) => Text('- $item')).toList()
+        else if (content is String)
+          Text(content),
+        SizedBox(height: 15),
+      ],
+    );
+  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -109,7 +145,12 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
             return Center(child: Text('Student not found.'));
           }
 
+          //student data snapshot
           final student = snapshot.data!;
+          //define cv for semplicity
+          final cv = student.cv;
+
+
           return Padding(
             padding: const EdgeInsets.all(16.0),
             child: Column(
@@ -142,14 +183,52 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
                   style: TextStyle(fontSize: 16),
                 ),
                 SizedBox(height: 20),
+                //print CV information if the user is company or university
+                FutureBuilder<bool>(
+                          future: isCompany,
+                          builder: (context, snapshot) {
+                            if (snapshot.connectionState == ConnectionState.waiting) {
+                              return SizedBox.shrink();
+                            }
+                            if (snapshot.hasData && snapshot.data == true) {
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  _buildCvField('Experience', cv['experience']),
+                                  _buildCvField('Skills', cv['skills']),
+                                  _buildCvField('Attitudes', cv['attitudes']),
+                                  SizedBox(height: 20),
+                                  Center(
+                                    child: ElevatedButton(
+                                      onPressed: () {
+                                        if (cv['curriculum'] != null && cv['curriculum'].isNotEmpty && cv['curriculum']!=" ") {
+                                          _viewPdf(cv['curriculum']);
+                                        } else {
+                                          ScaffoldMessenger.of(context).showSnackBar(
+                                            SnackBar(content: Text('No CV available for this student.')),
+                                          );
+                                        }
+                                      },
+                                      child: Text('View CV',
+                                        style: TextStyle(fontSize: 18, color: Colors.black),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              );
+                            }
+                            return SizedBox.shrink();
+                          },
+                        ),
                 //button to the bottom
                 Expanded(child: Container()),
-                //if it's the company making the request, then show this
+                //if it's the company making the request, then show button
+                //to invite to internship
                 FutureBuilder<bool>(
                   future: isCompany,
                   builder: (context, snapshot) {
                     if (snapshot.connectionState == ConnectionState.waiting) {
-                      return SizedBox.shrink(); // Show nothing while checking
+                      return SizedBox.shrink();
                     }
                     if (snapshot.hasData && snapshot.data == true) {
                       return Align(
@@ -178,6 +257,27 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+//this is the page for viewing files
+class PdfViewerScreen extends StatelessWidget {
+  final pdfBytes;
+
+  const PdfViewerScreen({Key? key, required this.pdfBytes}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('PDF Viewer'),
+        centerTitle: true,
+      ),
+      body: Center(
+        //use a package like flutter_pdfview to render the PDF.
+        child: Text('PDF Viewer implementation goes here.'),
       ),
     );
   }

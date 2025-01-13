@@ -1,20 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:swe2/screens/details/student_details.dart';
-import 'package:url_launcher/url_launcher_string.dart';
 import '../../decorators/webpage.dart';
 import '../../models/student.dart';
 import '../../models/university.dart';
-import '../../models/internship.dart';
 import '../../decorators/tiles.dart';
-import '../../services/utility_functions.dart';
-import '../internship/internship_student/internship_status_student.dart';
 
+//details for university
 class UniversityDetailPage extends StatelessWidget {
   final University university;
 
   UniversityDetailPage({Key? key, required this.university}) : super(key: key);
 
-  //TODO add a fetch from here of the students
+  //fetch students from db
   Future<List<Student>> _fetchStudents() async {
 
     //if no students are associated, return an empty list

@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../decorators/drawers/company_drawer.dart';
 import '../../models/company.dart';
 
+//this page permits to see the notifications to the company
 class CompanyNotificationPage extends StatefulWidget {
   final Company company;
 
@@ -25,13 +26,16 @@ class _CompanyNotificationPageState extends State<CompanyNotificationPage> {
         centerTitle: true,
       ),
       drawer: customDrawer(context, widget.company),
+      //list of messages
       body: StreamBuilder<QuerySnapshot>(
         stream: widget.company.getMessagesStream(widget.company.uid),
         builder: (context, snapshot) {
+          //check on connection
           if (snapshot.connectionState == ConnectionState.waiting) {
             return Center(child: CircularProgressIndicator());
           }
 
+          //check on snapshot data
           if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
             return Center(
               child: Text(
@@ -41,8 +45,10 @@ class _CompanyNotificationPageState extends State<CompanyNotificationPage> {
             );
           }
 
+          //assign messages
           final messages = snapshot.data!.docs;
 
+          //build list of messages
           return ListView.builder(
             itemCount: messages.length,
             itemBuilder: (context, index) {
@@ -55,6 +61,7 @@ class _CompanyNotificationPageState extends State<CompanyNotificationPage> {
                   ? DateFormat('dd/MM/yyyy HH:mm').format(timestamp)
                   : 'Unknown Date';
 
+              //build single message
               return ListTile(
                 title: Text(
                   message['title'] ?? '',
@@ -66,24 +73,29 @@ class _CompanyNotificationPageState extends State<CompanyNotificationPage> {
                 subtitle: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    //message
                     Text(
                       message['message'] ?? '',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
                     SizedBox(height: 4),
+                    //date
                     Text(
                       'Date: $formattedDate',
                       style: TextStyle(fontSize: 12, color: Colors.grey),
                     ),
                   ],
                 ),
+                //sender
                 trailing: Text(
                   'from:\n' + message['sender'] ?? '',
                   style: TextStyle(fontSize: 12, color: Colors.grey),
                 ),
                 onTap: () {
+                  //change isRead value
                   widget.company.markMessageAsRead(messages[index].id);
+                  //details of message
                   _showMessageDetails(context, message);
                 },
               );
@@ -94,6 +106,8 @@ class _CompanyNotificationPageState extends State<CompanyNotificationPage> {
     );
   }
 
+  //can be modified to show what is needed
+  //this method shows the message details of the current message tapped
   void _showMessageDetails(BuildContext context, Map<String, dynamic> message) {
     showDialog(
       context: context,

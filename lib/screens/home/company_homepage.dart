@@ -45,6 +45,12 @@ class _CompanyHomePageState extends State<CompanyHomePage> with SingleTickerProv
     super.initState();
     _tabController = TabController(length: 4, vsync: this);
     _scrollController = ScrollController();
+
+    //add listener to rebuild the page if tab index changes
+    _tabController.addListener(() {
+      //rebuild UI when tab changes
+      setState(() {});
+    });
   }
 
   //dispose local content
@@ -155,6 +161,7 @@ class _CompanyHomePageState extends State<CompanyHomePage> with SingleTickerProv
                         ],
                       ),
                     ),
+                    _tabController.index == 0 ?
                     Row(
                       children: [
                         Text('Show Mine Only'),
@@ -168,6 +175,11 @@ class _CompanyHomePageState extends State<CompanyHomePage> with SingleTickerProv
                             });
                           },
                         ),
+                      ],
+                    ) :
+                    Row(
+                      children: [
+                        SizedBox(width: 3),
                       ],
                     ),
                   ],

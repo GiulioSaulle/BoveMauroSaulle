@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:swe2/services/utility_functions.dart';
 import '../../models/internship.dart';
 import '../../models/student.dart';
 import '../../models/university.dart';
@@ -7,10 +8,11 @@ import '../models/company.dart';
 import '../screens/details/company_details.dart';
 import '../screens/details/university_details.dart';
 import '../screens/home/company_homepage.dart';
+import '../screens/internship/internship_company/internship_status_company.dart';
 import '../screens/selection_process/internship_interview.dart';
 import '../screens/internship/internship_student/internship_status_student.dart';
 import '../screens/internship/internship_university/internship_monitor_uni.dart';
-import '../screens/internship/internship_company/internship_status_company.dart';
+import '../screens/internship/internship_company/internship_application_company.dart';
 import '../screens/details/student_details.dart';
 
 //lists builder for the homepage
@@ -44,6 +46,7 @@ Widget buildInternshipList({required List<Internship> internships, required Stri
               ),
             ),
           );}
+          //if university is requesting the page
           else if(source == "university_homepage"){
             Navigator.push(
               context,
@@ -53,7 +56,9 @@ Widget buildInternshipList({required List<Internship> internships, required Stri
                 ),
               ),
             );}
+          //if the company is requesting the page
           else {
+            //if the status is CVcollection
             if(internship.status=='CVcollection'){
             Navigator.push(
               context,
@@ -66,6 +71,10 @@ Widget buildInternshipList({required List<Internship> internships, required Stri
               if (value == true) {
                 onRefresh!();
               }});}
+            //if the status is Interviewing
+            //fetch the internship interview page
+            //then inside the page do the check
+            //if this company is the same as the internship one
             else if (internship.status=='Interviewing'){
               Navigator.push(
                   context,
@@ -79,6 +88,21 @@ Widget buildInternshipList({required List<Internship> internships, required Stri
                   onRefresh!();
                 }
               });}
+            //other states must be dealt in this page
+            else {
+                Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => InternshipCompanyDetailPage(
+                        internship: internship, companyId: getCurrentUserId(),
+                      ),
+                    )
+                ).then((value){
+                  if (value == true) {
+                    onRefresh!();
+                  }
+                });
+              }
             }
           }
       );
@@ -88,16 +112,19 @@ Widget buildInternshipList({required List<Internship> internships, required Stri
 
 //build company list
 Widget buildCompanyList({required List<Company> companies, required String searchQuery, required String source}) {
+  //filter by company
   final filteredCompanies = companies.where((company) {
     final name = company.name.toLowerCase();
     final location = company.location.toLowerCase();
     return name.contains(searchQuery) || location.contains(searchQuery);
   }).toList();
 
+  //case is empty
   if (filteredCompanies.isEmpty) {
     return const Center(child: Text('No results found.'));
   }
 
+  //build the list of companies
   return ListView.builder(
     itemCount: filteredCompanies.length,
     itemBuilder: (context, index) {
