@@ -85,8 +85,14 @@ class _CompanyHomePageState extends State<CompanyHomePage> with SingleTickerProv
 
     //set local Lists correctly
     setState(() {
-      _internships = internships;
-      _companies = companies;
+      //DO NOT take internships with states Terminated, Archived or Interviewing that are NOT of this company
+      //also don't take Interviewing that this student is not applied to
+      _internships = internships
+          .where((internship) => (!(internship.status == 'Terminated' && internship.companyId != widget.company.uid) &&
+          !(internship.status == 'Archived' && internship.companyId != widget.company.uid) &&
+          !(internship.status == 'Interviewing' && internship.companyId != widget.company.uid)
+      ))
+          .toList();      _companies = companies;
       _students = students;
       _universities = universities;
     });

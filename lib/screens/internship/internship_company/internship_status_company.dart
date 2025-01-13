@@ -11,7 +11,8 @@ class InternshipCompanyDetailPage extends StatefulWidget {
   final Internship internship;
   final String companyId;
 
-  InternshipCompanyDetailPage({required this.internship, required this.companyId});
+  InternshipCompanyDetailPage(
+      {required this.internship, required this.companyId});
 
   @override
   _InternshipCompanyDetailPageState createState() =>
@@ -23,7 +24,6 @@ class _InternshipCompanyDetailPageState
   List<StudentFeedbackModel> studentFeedback = [];
   List<CompanyFeedbackModel> companyFeedback = [];
 
-
   @override
   void initState() {
     super.initState();
@@ -33,7 +33,8 @@ class _InternshipCompanyDetailPageState
   //load feedback data for the internship
   Future<void> _loadFeedbackData() async {
     try {
-      if (widget.internship.status == "Terminated" || widget.internship.status == "Archived") {
+      if (widget.internship.status == "Terminated" ||
+          widget.internship.status == "Archived") {
         studentFeedback = await StudentFeedbackModel.fetchFeedbackForStudent(
             widget.internship.id);
         companyFeedback = await CompanyFeedbackModel.fetchFeedbackForCompany(
@@ -87,30 +88,30 @@ class _InternshipCompanyDetailPageState
                             children: [
                               studentFeedback.isEmpty
                                   ? Center(
-                                  child: Text(
-                                      "No student feedback available"))
+                                      child:
+                                          Text("No student feedback available"))
                                   : ListView.builder(
-                                itemCount: studentFeedback.length,
-                                itemBuilder: (context, index) {
-                                  return buildStudentFeedbackCard(
-                                    feedback: studentFeedback[index],
-                                    studentFeedback: studentFeedback,
-                                  );
-                                },
-                              ),
+                                      itemCount: studentFeedback.length,
+                                      itemBuilder: (context, index) {
+                                        return buildStudentFeedbackCard(
+                                          feedback: studentFeedback[index],
+                                          studentFeedback: studentFeedback,
+                                        );
+                                      },
+                                    ),
                               companyFeedback.isEmpty
                                   ? Center(
-                                  child: Text(
-                                      "No company feedback available"))
+                                      child:
+                                          Text("No company feedback available"))
                                   : ListView.builder(
-                                itemCount: companyFeedback.length,
-                                itemBuilder: (context, index) {
-                                  return buildCompanyFeedbackCard(
-                                    feedback: companyFeedback[index],
-                                    companyFeedback: companyFeedback,
-                                  );
-                                },
-                              ),
+                                      itemCount: companyFeedback.length,
+                                      itemBuilder: (context, index) {
+                                        return buildCompanyFeedbackCard(
+                                          feedback: companyFeedback[index],
+                                          companyFeedback: companyFeedback,
+                                        );
+                                      },
+                                    ),
                             ],
                           ),
                         ),
@@ -123,33 +124,29 @@ class _InternshipCompanyDetailPageState
           ),
         ),
       ),
-      bottomNavigationBar: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-
-          Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: ElevatedButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => FeedbackCompany(
-                      internshipId: widget.internship.id,
-                      companyId: widget.companyId,
+      bottomNavigationBar: widget.internship.status != "Archived"
+          ? Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: ElevatedButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => FeedbackCompany(
+                        internshipId: widget.internship.id,
+                        companyId: widget.companyId,
+                      ),
                     ),
-                  ),
-                );
-              },
-              style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
-              child: Text(
-                "Give Feedback",
-                style: TextStyle(color: Colors.white),
+                  );
+                },
+                style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
+                child: Text(
+                  "Give Feedback",
+                  style: TextStyle(color: Colors.white),
+                ),
               ),
-            ),
-          ),
-        ],
-      )
+            )
+          : null,
     );
   }
 }
