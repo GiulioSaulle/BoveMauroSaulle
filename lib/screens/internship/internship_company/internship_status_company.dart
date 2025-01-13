@@ -59,53 +59,68 @@ class _InternshipCompanyDetailPageState
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
-        title: Text("Internship Details - Company"),
+        title: Text("Internship Details"),
         leading: BackButton(),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            InternshipHeader(internship: widget.internship),
-            SizedBox(height: 16),
-            if (widget.internship.status == "Terminated" ||
-                widget.internship.status == "Archived") ...[
-              Text(
-                "Student Feedback",
-                style: TextStyle(fontWeight: FontWeight.bold),
-              ),
-              studentFeedback.isEmpty
-                  ? Center(child: Text("No student feedback available"))
-                  : Expanded(
-                child: ListView.builder(
-                  itemCount: studentFeedback.length,
-                  itemBuilder: (context, index) {
-                    return buildStudentFeedbackCard(
-                        feedback: studentFeedback[index],
-                        studentFeedback: studentFeedback);
-                  },
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Center(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                InternshipHeader(internship: widget.internship),
+                SizedBox(height: 4),
+                DefaultTabController(
+                  length: 2,
+                  child: Expanded(
+                    child: Column(
+                      children: [
+                        TabBar(
+                          tabs: [
+                            Tab(text: "Student Feedback"),
+                            Tab(text: "Company Feedback"),
+                          ],
+                        ),
+                        Expanded(
+                          child: TabBarView(
+                            children: [
+                              studentFeedback.isEmpty
+                                  ? Center(
+                                  child: Text(
+                                      "No student feedback available"))
+                                  : ListView.builder(
+                                itemCount: studentFeedback.length,
+                                itemBuilder: (context, index) {
+                                  return buildStudentFeedbackCard(
+                                    feedback: studentFeedback[index],
+                                    studentFeedback: studentFeedback,
+                                  );
+                                },
+                              ),
+                              companyFeedback.isEmpty
+                                  ? Center(
+                                  child: Text(
+                                      "No company feedback available"))
+                                  : ListView.builder(
+                                itemCount: companyFeedback.length,
+                                itemBuilder: (context, index) {
+                                  return buildCompanyFeedbackCard(
+                                    feedback: companyFeedback[index],
+                                    companyFeedback: companyFeedback,
+                                  );
+                                },
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-              ),
-              SizedBox(height: 16),
-              Text(
-                "Company Feedback",
-                style: TextStyle(fontWeight: FontWeight.bold),
-              ),
-              companyFeedback.isEmpty
-                  ? Center(child: Text("No company feedback available"))
-                  : Expanded(
-                child: ListView.builder(
-                  itemCount: companyFeedback.length,
-                  itemBuilder: (context, index) {
-                    return buildCompanyFeedbackCard(
-                        feedback: companyFeedback[index],
-                        companyFeedback: companyFeedback);
-                  },
-                ),
-              ),
-            ]
-          ],
+              ],
+            ),
+          ),
         ),
       ),
       bottomNavigationBar: Column(

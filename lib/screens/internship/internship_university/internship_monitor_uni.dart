@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:percent_indicator/linear_percent_indicator.dart';
 import 'package:intl/intl.dart';
 import '../../../decorators/card.dart';
+import '../../../decorators/header_internship.dart';
 import '../../../models/feedback.dart';
 import '../../../models/internship.dart';
 import '../../../models/student.dart';
@@ -98,33 +99,8 @@ class _universityInternshipMonitorState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Center(
-              //title
-              child: Text(
-                widget.internship.title,
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-                textAlign: TextAlign.center,
-              ),
-            ),
-            SizedBox(height: 16),
-            //Start date
-            Text(
-              "Start Date: ${DateFormat('dd/MM/yyyy').format(startDate)}",
-              style: TextStyle(fontWeight: FontWeight.bold),
-            ),
-            SizedBox(height: 8),
-            //end date
-            Text(
-              "End Date: ${DateFormat('dd/MM/yyyy').format(endDate)}",
-              style: TextStyle(fontWeight: FontWeight.bold),
-            ),
-            SizedBox(height: 16),
-            //description
-            Text(
-              "Description:",
-              style: TextStyle(fontWeight: FontWeight.bold),
-            ),
-            Text(widget.internship.description),
+            //load internship header
+            InternshipHeader(internship: widget.internship),
             SizedBox(height: 16),
             //applicants
             Text(

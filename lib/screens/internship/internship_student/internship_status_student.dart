@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import '../../../decorators/header_internship.dart';
 import '../../../models/feedback.dart';
 import '../../../models/internship.dart';
 import '../../../services/notification_services/notification.dart';
@@ -153,45 +154,8 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            //title of internship
-            Center(
-              child: Text(
-                widget.internship.title,
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-                textAlign: TextAlign.center,
-              ),
-            ),
-            SizedBox(height: 8),
-            Wrap(
-              spacing: 8.0,
-              runSpacing: 4.0,
-              children: tasks.map((task) {
-                return Chip(
-                  label: Text(task),
-                  backgroundColor: Colors.blue.shade100,
-                );
-              }).toList(),
-            ),
-            SizedBox(height: 16),
-            //company
-            Text(
-              "Company: ${widget.internship.companyName}",
-              style: TextStyle(fontWeight: FontWeight.bold),
-            ),
-            SizedBox(height: 16),
-            //start date
-            Text(
-              "Start Date: ${_formatDate(startDate)}",
-              style: TextStyle(fontWeight: FontWeight.bold),
-            ),
-            SizedBox(height: 8),
-            //end date
-            Text(
-              "End Date: ${_formatDate(endDate)}",
-              style: TextStyle(fontWeight: FontWeight.bold),
-            ),
-            SizedBox(height: 16),
-            Text(widget.internship.description),
+            //load internship header
+            InternshipHeader(internship: widget.internship),
             //if ongoing show load feedbacks
             if (widget.internship.status == "Ongoing")
               FutureBuilder<void>(

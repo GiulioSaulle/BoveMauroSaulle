@@ -82,7 +82,14 @@ class _StudentHomePageState extends State<StudentHomePage>
 
     //set local Lists correctly
     setState(() {
-      _internships = internships;
+      //DO NOT take internships with states Terminated or Archived that are NOT of this student
+      //also don't take Interviewing that this student is not applied to
+      _internships = internships
+          .where((internship) => (!(internship.status == 'Terminated' && internship.employee != widget.student.uid) &&
+          !(internship.status == 'Archived' && internship.employee != widget.student.uid) &&
+          !(internship.status == 'Interviewing' && !(internship.applications.contains(widget.student.uid)))
+      ))
+          .toList();
       print(_internships);
       _companies = companies;
       print(_companies);
