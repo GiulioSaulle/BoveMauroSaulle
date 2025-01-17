@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:percent_indicator/linear_percent_indicator.dart';
-import 'package:intl/intl.dart';
 import '../../../decorators/card.dart';
 import '../../../decorators/header_internship.dart';
 import '../../../models/feedback.dart';
 import '../../../models/internship.dart';
-import '../../../models/student.dart';
 
 //this permits the university to see the status of the internship
 //and also its applicants, his feedback (ALL feedback MUST be visible to university)
@@ -13,7 +11,7 @@ import '../../../models/student.dart';
 class universityInternshipMonitor extends StatefulWidget {
   final Internship internship;
 
-  universityInternshipMonitor({required this.internship});
+  const universityInternshipMonitor({super.key, required this.internship});
 
   @override
   _universityInternshipMonitorState createState() =>
@@ -76,7 +74,7 @@ class _universityInternshipMonitorState
       setState(() {
         studentFeedback = fetchedStudentFeedback;
         companyFeedback = fetchedCompanyFeedback;
-      });;
+      });
         print(studentFeedback);
     } catch (e) {
       print('Error loading feedback: $e');
@@ -91,8 +89,8 @@ class _universityInternshipMonitorState
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
-        title: Text("Internship Details"),
-        leading: BackButton(),
+        title: const Text("Internship Details"),
+        leading: const BackButton(),
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -101,9 +99,9 @@ class _universityInternshipMonitorState
           children: [
             //load internship header
             InternshipHeader(internship: widget.internship),
-            SizedBox(height: 16),
+            const SizedBox(height: 4),
             //applicants
-            Text(
+            const Text(
               "Applicants:",
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
@@ -111,7 +109,7 @@ class _universityInternshipMonitorState
             //if there are none print a message
             _currentStatus == "CVcollection" || _currentStatus == "Interviewing"
                 ? _applicants.isEmpty
-                    ? Text("No applicants yet.")
+                    ? const Text("No applicants yet.")
                     : ListView.builder(
                         shrinkWrap: true,
                         itemCount: _applicants.length,
@@ -130,7 +128,7 @@ class _universityInternshipMonitorState
                     child: Expanded(
                       child: Column(
                         children: [
-                          TabBar(
+                          const TabBar(
                             tabs: [
                               Tab(text: "Student Feedback"),
                               Tab(text: "Company Feedback"),
@@ -140,7 +138,7 @@ class _universityInternshipMonitorState
                             child: TabBarView(
                               children: [
                                 studentFeedback.isEmpty
-                                    ? Center(
+                                    ? const Center(
                                         child: Text(
                                             "No student feedback available"))
                                     : ListView.builder(
@@ -153,7 +151,7 @@ class _universityInternshipMonitorState
                                         },
                                       ),
                                 companyFeedback.isEmpty
-                                    ? Center(
+                                    ? const Center(
                                         child: Text(
                                             "No company feedback available"))
                                     : ListView.builder(

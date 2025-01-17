@@ -1,11 +1,9 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import '../../services/videocall.dart';
 import '../../models/interview_evaluation.dart';
 import '../../models/student.dart';
 import '../../models/internship.dart';
-import '../details/student_details.dart';
 
 //this page is the actual page where the company can
 //give an evaluation on the internship and make a videocall
@@ -14,10 +12,10 @@ class InterviewCompanyPage extends StatefulWidget {
   final Internship internship;
 
   const InterviewCompanyPage({
-    Key? key,
+    super.key,
     required this.studentName,
     required this.internship,
-  }) : super(key: key);
+  });
 
   @override
   _InterviewCompanyPageState createState() => _InterviewCompanyPageState();
@@ -45,12 +43,8 @@ class _InterviewCompanyPageState extends State<InterviewCompanyPage> {
       print(widget.studentName);
       Student? student = await Student.getStudentByField('name', widget.studentName);
       print(student.uid);
-      if (student != null) {
-          this.student = student;
-      } else {
-        print('No student found with the name ${widget.studentName}');
-      }
-    } catch (e) {
+        this.student = student;
+        } catch (e) {
       print('Error fetching student: $e');
     }
   }

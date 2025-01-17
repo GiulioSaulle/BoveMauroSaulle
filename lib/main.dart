@@ -3,10 +3,11 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:swe2/loading_page.dart';
-import 'screens/authentication/signin.dart';
-import 'firebase_options.dart';
+import 'package:swe2/screens/authentication/signin.dart';
+import 'package:swe2/firebase_options.dart';
+import 'package:swe2/services/auth_service.dart';
+import 'package:swe2/test.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -14,10 +15,14 @@ void main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
-  FirebaseAuth auth = FirebaseAuth.instance;
-  User? user = auth.currentUser;
+  //define authService to get fireAuth methods
+  final authService = AuthService();
 
-  // Obtain push notification permissions
+  //call dedicated function to get the user
+  User? user = await authService.getCurrentUser();
+
+
+  //obtain push notification permissions
   final messaging = FirebaseMessaging.instance;
   final settings = await messaging.requestPermission(
     alert: true,
@@ -29,12 +34,12 @@ void main() async {
     sound: true,
   );
 
+
   //to debug purpose on authorization
   if (kDebugMode) {
     print('Permission granted: ${settings.authorizationStatus}');
   }
 
-  // Handle token asynchronously while running the app
   //debug print of user
   print("user is:");
   print(user);
@@ -55,14 +60,13 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Students & Companies',
       theme: ThemeData(
-        primarySwatch: Colors.orange,
         primaryColor: Colors.white,
       ),
       //charge loading page if user is not null => if user is already logged in
       //charge sign in page if user has logged out or is his first time
-      home: user != null ? LoadingPage(user: user!) : const SignIn(),
+      home: user != null ? LoadingPage(user: user!) : SignIn(),
       routes: {
-        '/signIn': (context) => const SignIn(),
+        '/signIn': (context) => SignIn(),
       },
     );
   }

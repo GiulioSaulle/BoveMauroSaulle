@@ -6,7 +6,7 @@ import '../../../models/internship.dart';
 class EditInternshipPage extends StatefulWidget {
   final Internship internship;
 
-  const EditInternshipPage({Key? key, required this.internship}) : super(key: key);
+  const EditInternshipPage({super.key, required this.internship});
 
   @override
   State<EditInternshipPage> createState() => _EditInternshipPageState();
@@ -89,7 +89,7 @@ class _EditInternshipPageState extends State<EditInternshipPage> {
         await widget.internship.update(updatedInternship);
 
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Internship updated successfully!')),
+          const SnackBar(content: Text('Internship updated successfully!')),
         );
 
         Navigator.pop(context, widget.internship);
@@ -105,7 +105,7 @@ class _EditInternshipPageState extends State<EditInternshipPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Edit Internship'),
+        title: const Text('Edit Internship'),
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -115,24 +115,24 @@ class _EditInternshipPageState extends State<EditInternshipPage> {
             children: [
               TextFormField(
                 controller: _titleController,
-                decoration: InputDecoration(labelText: 'Title'),
+                decoration: const InputDecoration(labelText: 'Title'),
                 validator: (value) => value == null || value.isEmpty ? 'Title is required' : null,
               ),
-              SizedBox(height: 16),
+              const SizedBox(height: 16),
               TextFormField(
                 controller: _descriptionController,
-                decoration: InputDecoration(labelText: 'Description'),
+                decoration: const InputDecoration(labelText: 'Description'),
                 maxLines: 3,
                 validator: (value) => value == null || value.isEmpty ? 'Description is required' : null,
               ),
-              SizedBox(height: 16),
+              const SizedBox(height: 16),
               TextFormField(
                 controller: _applicationDomainController,
-                decoration: InputDecoration(labelText: 'Application Domain'),
+                decoration: const InputDecoration(labelText: 'Application Domain'),
                 validator: (value) => value == null || value.isEmpty ? 'Application domain is required' : null,
               ),
-              SizedBox(height: 16),
-              Text('Tasks:', style: TextStyle(fontWeight: FontWeight.bold)),
+              const SizedBox(height: 16),
+              const Text('Tasks:', style: TextStyle(fontWeight: FontWeight.bold)),
               Wrap(
                 spacing: 8,
                 runSpacing: 4,
@@ -140,7 +140,7 @@ class _EditInternshipPageState extends State<EditInternshipPage> {
                     .map(
                       (task) => Chip(
                     label: Text(task),
-                    deleteIcon: Icon(Icons.close),
+                    deleteIcon: const Icon(Icons.close),
                     onDeleted: () => setState(() {
                       _tasks.remove(task);
                     }),
@@ -153,11 +153,11 @@ class _EditInternshipPageState extends State<EditInternshipPage> {
                   Expanded(
                     child: TextFormField(
                       controller: _taskController,
-                      decoration: InputDecoration(hintText: 'Add task'),
+                      decoration: const InputDecoration(hintText: 'Add task'),
                     ),
                   ),
                   IconButton(
-                    icon: Icon(Icons.add),
+                    icon: const Icon(Icons.add),
                     onPressed: () {
                       if (_taskController.text.trim().isNotEmpty) {
                         setState(() {
@@ -169,10 +169,10 @@ class _EditInternshipPageState extends State<EditInternshipPage> {
                   ),
                 ],
               ),
-              SizedBox(height: 16),
+              const SizedBox(height: 16),
               ListTile(
                 title: Text('Starting Date: ${DateFormat.yMMMd().format(_startingDate)}'),
-                trailing: Icon(Icons.calendar_today),
+                trailing: const Icon(Icons.calendar_today),
                 onTap: () async {
                   DateTime? date = await showDatePicker(
                     context: context,
@@ -187,10 +187,10 @@ class _EditInternshipPageState extends State<EditInternshipPage> {
                   }
                 },
               ),
-              SizedBox(height: 16),
+              const SizedBox(height: 16),
               ListTile(
                 title: Text('Ending Date: ${_endingDate != null ? DateFormat.yMMMd().format(_endingDate!) : 'Not set'}'),
-                trailing: Icon(Icons.calendar_today),
+                trailing: const Icon(Icons.calendar_today),
                 onTap: () async {
                   DateTime? date = await showDatePicker(
                     context: context,
@@ -207,7 +207,7 @@ class _EditInternshipPageState extends State<EditInternshipPage> {
               ),
               ListTile(
                 title: Text('CV Collection Deadline: ${DateFormat.yMMMd().format(_cvCollectionDeadline)}'),
-                trailing: Icon(Icons.calendar_today),
+                trailing: const Icon(Icons.calendar_today),
                 onTap: () async {
                   DateTime? date = await showDatePicker(
                     context: context,
@@ -224,61 +224,61 @@ class _EditInternshipPageState extends State<EditInternshipPage> {
               ),
               //is paid
               CheckboxListTile(
-                title: Text('Is Paid'),
+                title: const Text('Is Paid'),
                 value: _isPaid,
                 onChanged: (value) => setState(() => _isPaid = value!),
               ),
               //payment amount
               if(_isPaid)
                 TextFormField(
-                  decoration: InputDecoration(labelText: 'Payment Amount'),
+                  decoration: const InputDecoration(labelText: 'Payment Amount'),
                   keyboardType: TextInputType.number,
                   onChanged: (value) => _paymentAmount = double.tryParse(value) ?? 0.0,
                 ),
               //provide mentorship
               CheckboxListTile(
-                title: Text('Provides Mentorship'),
+                title: const Text('Provides Mentorship'),
                 value: _providesMentorship,
                 onChanged: (value) => setState(() => _providesMentorship = value!),
               ),
               //provides training
               CheckboxListTile(
-                title: Text('Provides Training'),
+                title: const Text('Provides Training'),
                 value: _providesTraining,
                 onChanged: (value) => setState(() => _providesTraining = value!),
               ),
               //health insurance
               CheckboxListTile(
-                title: Text('Health Insurance'),
+                title: const Text('Health Insurance'),
                 value: _healthInsurance,
                 onChanged: (value) => setState(() => _healthInsurance = value!),
               ),
               //transport allowance
               CheckboxListTile(
-                title: Text('Transportation Allowance'),
+                title: const Text('Transportation Allowance'),
                 value: _transportationAllowance,
                 onChanged: (value) => setState(() => _transportationAllowance = value!),
               ),
               //remote work
               CheckboxListTile(
-                title: Text('Remote Work Option'),
+                title: const Text('Remote Work Option'),
                 value: _remoteWorkOption,
                 onChanged: (value) => setState(() => _remoteWorkOption = value!),
               ),
               //gym membership
               CheckboxListTile(
-                title: Text('Gym Membership'),
+                title: const Text('Gym Membership'),
                 value: _gymMembership,
                 onChanged: (value) => setState(() => _gymMembership = value!),
               ),
               //others
               TextFormField(
-                decoration: InputDecoration(labelText: 'Other Benefits (comma separated)'),
+                decoration: const InputDecoration(labelText: 'Other Benefits (comma separated)'),
                 onChanged: (value) => _otherBenefits
                   ..clear()
                   ..addAll(value.split(',').map((e) => e.trim())),
               ),
-              SizedBox(height: 16),
+              const SizedBox(height: 16),
               DropdownButtonFormField<String>(
                 value: _selectedStatus,
                 items: Internship.statuses.map((status) {
@@ -292,12 +292,12 @@ class _EditInternshipPageState extends State<EditInternshipPage> {
                     _selectedStatus = value!;
                   });
                 },
-                decoration: InputDecoration(labelText: 'Status'),
+                decoration: const InputDecoration(labelText: 'Status'),
               ),
-              SizedBox(height: 32),
+              const SizedBox(height: 32),
               ElevatedButton(
                 onPressed: _updateInternship,
-                child: Text('Update Internship'),
+                child: const Text('Update Internship'),
               ),
             ],
           ),

@@ -12,8 +12,7 @@ class CompanyDetailPage extends StatelessWidget {
   final Company company;
   final String source;
 
-  CompanyDetailPage({Key? key, required this.company, required this.source})
-      : super(key: key);
+  const CompanyDetailPage({super.key, required this.company, required this.source});
 
   //fetch internships using model company existing method
   //then filter it by rules:
@@ -39,7 +38,7 @@ class CompanyDetailPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Company Details'),
+        title: const Text('Company Details'),
         centerTitle: true,
       ),
       body: Padding(
@@ -50,24 +49,24 @@ class CompanyDetailPage extends StatelessWidget {
             //name of company
             Text(
               'Name: ${company.name}',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
-            SizedBox(height: 10),
+            const SizedBox(height: 10),
             //location
             Text(
               'Location: ${company.location}',
-              style: TextStyle(fontSize: 16),
+              style: const TextStyle(fontSize: 16),
             ),
-            SizedBox(height: 10),
+            const SizedBox(height: 10),
             //email
             Text(
               'Contact Email: ${company.email}',
-              style: TextStyle(fontSize: 16),
+              style: const TextStyle(fontSize: 16),
             ),
-            SizedBox(height: 20),
+            const SizedBox(height: 20),
             //webpage
             WebpageHyperlink(webpage: company.webpage),
-            SizedBox(height: 20),
+            const SizedBox(height: 20),
             //list of available internships of the company
             Expanded(
               child: FutureBuilder<List<Internship>>(
@@ -77,9 +76,9 @@ class CompanyDetailPage extends StatelessWidget {
                   //handle errors in the snapshot
                   print(snapshot.data);
                   if (snapshot.connectionState == ConnectionState.waiting) {
-                    return Center(child: CircularProgressIndicator());
+                    return const Center(child: CircularProgressIndicator());
                   } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                    return Center(child: Text('No internships available.'));
+                    return const Center(child: Text('No internships available.'));
                   }
 
 

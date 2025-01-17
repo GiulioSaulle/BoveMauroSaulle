@@ -9,7 +9,7 @@ class InternshipTile extends StatelessWidget {
   final Internship internship;
   final VoidCallback onTap;
 
-  const InternshipTile({Key? key, required this.internship, required this.onTap}) : super(key: key);
+  const InternshipTile({super.key, required this.internship, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -57,7 +57,7 @@ class InternshipTile extends StatelessWidget {
                 children: [
                   Text(
                   internship.status,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
                     color: Colors.black,
@@ -107,7 +107,7 @@ class StudentTile extends StatelessWidget {
   final Student student;
   final VoidCallback onTap;
 
-  const StudentTile({Key? key, required this.student, required this.onTap}) : super(key: key);
+  const StudentTile({super.key, required this.student, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -131,7 +131,7 @@ class StudentTile extends StatelessWidget {
           contentPadding: const EdgeInsets.all(16.0),
           leading: const Icon(Icons.person, size: 40.0),
           title: Text(
-            student.name + " " + student.surname,
+            "${student.name} ${student.surname}",
             style: const TextStyle(fontWeight: FontWeight.bold),
           ),
           subtitle: Text('Email: ${student.email}'),
@@ -146,7 +146,7 @@ class UniversityTile extends StatelessWidget {
   final University university;
   final VoidCallback onTap;
 
-  const UniversityTile({Key? key, required this.university, required this.onTap}) : super(key: key);
+  const UniversityTile({super.key, required this.university, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -192,7 +192,7 @@ class CompanyTile extends StatelessWidget {
   final Company company;
   final VoidCallback onTap;
 
-  const CompanyTile({Key? key, required this.company, required this.onTap}) : super(key: key);
+  const CompanyTile({super.key, required this.company, required this.onTap});
 
   @override
   Widget build(BuildContext context) {

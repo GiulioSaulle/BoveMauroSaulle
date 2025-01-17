@@ -5,7 +5,7 @@ import 'package:url_launcher/url_launcher_string.dart';
   class WebpageHyperlink extends StatelessWidget {
   final String webpage;
 
-  const WebpageHyperlink({Key? key, required this.webpage}) : super(key: key);
+  const WebpageHyperlink({super.key, required this.webpage});
 
   @override
   Widget build(BuildContext context) {

@@ -1,19 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:swe2/loading_page.dart';
+import '../../services/auth_service.dart';
 import '../registration/signup.dart';
 
 //regulates the sign in of the user, permitting to access via mail and password
 //permits also to access the sign up selection page for different type of user
 class SignIn extends StatefulWidget {
-  const SignIn({super.key});
+  final AuthService authService;
+
+  SignIn({super.key, AuthService? authService}): authService=authService??AuthService();
 
   @override
   _SignInState createState() => _SignInState();
 }
 
 class _SignInState extends State<SignIn> {
-  final FirebaseAuth _auth = FirebaseAuth.instance;
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   //check if is loading already
@@ -28,10 +30,9 @@ class _SignInState extends State<SignIn> {
       _errorMessage = '';
     });
 
-
     try {
       //firebase auth function to sign in a user with email and password
-      UserCredential userCredential = await _auth.signInWithEmailAndPassword(
+      UserCredential userCredential = await widget.authService.signInWithEmailAndPassword(
         email: _emailController.text.trim(),
         password: _passwordController.text.trim(),
       );
@@ -40,13 +41,13 @@ class _SignInState extends State<SignIn> {
       // Navigate to the next screen
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (context) => LoadingPage()),
+        MaterialPageRoute(builder: (context) => LoadingPage(authService: widget.authService,)),
       );
-    } on FirebaseAuthException catch (e) {
+    } catch (e) {
       //error handling from firebase auth function
       //if an error is caught, clear the textfields for email and password
-      print(e.code);
-        if (e.code == 'invalid-credential') {
+      print(e);
+        if (e == 'invalid-credential') {
           _errorMessage = 'Email or password is incorrect, please retry with correct credentials.';
           _emailController.clear();
           _passwordController.clear();
@@ -83,11 +84,11 @@ class _SignInState extends State<SignIn> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Container(
+              SizedBox(
                 //screen sizes responsive
                 width: MediaQuery.of(context).size.width * 0.5,
                 height: MediaQuery.of(context).size.height * 0.5,
-                child: Image(
+                child: const Image(
                   image: AssetImage("images/S&Clogo.jpeg"),
                   fit: BoxFit.contain,
                 ),
@@ -115,7 +116,10 @@ class _SignInState extends State<SignIn> {
                   ? const CircularProgressIndicator()
                   : ElevatedButton(
                     onPressed: _signIn,
-                    child: const Text('Login', style: TextStyle(color: Colors.black),),
+                    child: Text('Login',
+                      style: const TextStyle(color: Colors.black),
+                      key:  Key("LoginButton"),
+                    ),
               ),
               const SizedBox(height: 20),
               //sign up button

@@ -4,13 +4,13 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
-import '../../decorators/drawers/student_drawer.dart';
-import '../../models/student.dart';
+import 'package:swe2/decorators/drawers/student_drawer.dart';
+import 'package:swe2/models/student.dart';
 
 class StudentCVPage extends StatefulWidget {
   final Student student;
 
-  const StudentCVPage({Key? key, required this.student}) : super(key: key);
+  const StudentCVPage({super.key, required this.student});
 
   @override
   State<StudentCVPage> createState() => _StudentCVPageState();
@@ -62,7 +62,7 @@ class _StudentCVPageState extends State<StudentCVPage> {
             .update({'cv': updatedCV});
 
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('CV updated successfully')),
+          const SnackBar(content: Text('CV updated successfully')),
         );
       } catch (e) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -109,7 +109,7 @@ class _StudentCVPageState extends State<StudentCVPage> {
         });
 
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("CV uploaded successfully!")),
+          const SnackBar(content: Text("CV uploaded successfully!")),
         );
       }
     } catch (e) {
@@ -129,11 +129,11 @@ class _StudentCVPageState extends State<StudentCVPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text("Modify CV"),
+        title: const Text("Modify CV"),
       ),
       drawer: customDrawer(context, widget.student),
       body: _isLoading
-          ? Center(child: CircularProgressIndicator())
+          ? const Center(child: CircularProgressIndicator())
           : Padding(
         padding: const EdgeInsets.all(16.0),
         child: Form(
@@ -141,14 +141,14 @@ class _StudentCVPageState extends State<StudentCVPage> {
           child: ListView(
             children: [
               // Experience
-              Text(
+              const Text(
                 'Experience:',
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
               ..._experiences.map((experience) => ListTile(
                 title: Text('- $experience'),
                 trailing: IconButton(
-                  icon: Icon(Icons.delete, color: Colors.red),
+                  icon: const Icon(Icons.delete, color: Colors.red),
                   onPressed: () {
                     setState(() {
                       _experiences.remove(experience);
@@ -158,7 +158,7 @@ class _StudentCVPageState extends State<StudentCVPage> {
               )),
               TextFormField(
                 controller: _experienceController,
-                decoration: InputDecoration(hintText: 'Add experience'),
+                decoration: const InputDecoration(hintText: 'Add experience'),
               ),
               ElevatedButton(
                 onPressed: () {
@@ -169,19 +169,19 @@ class _StudentCVPageState extends State<StudentCVPage> {
                     });
                   }
                 },
-                child: Text('Add Experience'),
+                child: const Text('Add Experience'),
               ),
-              SizedBox(height: 16),
+              const SizedBox(height: 16),
 
               // Skills
-              Text(
+              const Text(
                 'Skills:',
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
               ..._skills.map((skill) => ListTile(
                 title: Text('- $skill'),
                 trailing: IconButton(
-                  icon: Icon(Icons.delete, color: Colors.red),
+                  icon: const Icon(Icons.delete, color: Colors.red),
                   onPressed: () {
                     setState(() {
                       _skills.remove(skill);
@@ -191,7 +191,7 @@ class _StudentCVPageState extends State<StudentCVPage> {
               )),
               TextFormField(
                 controller: _skillsController,
-                decoration: InputDecoration(hintText: 'Add skill'),
+                decoration: const InputDecoration(hintText: 'Add skill'),
               ),
               ElevatedButton(
                 onPressed: () {
@@ -202,19 +202,19 @@ class _StudentCVPageState extends State<StudentCVPage> {
                     });
                   }
                 },
-                child: Text('Add Skill'),
+                child: const Text('Add Skill'),
               ),
-              SizedBox(height: 16),
+              const SizedBox(height: 16),
 
               // Attitudes
-              Text(
+              const Text(
                 'Attitudes:',
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
               ..._attitudes.map((attitude) => ListTile(
                 title: Text('- $attitude'),
                 trailing: IconButton(
-                  icon: Icon(Icons.delete, color: Colors.red),
+                  icon: const Icon(Icons.delete, color: Colors.red),
                   onPressed: () {
                     setState(() {
                       _attitudes.remove(attitude);
@@ -224,7 +224,7 @@ class _StudentCVPageState extends State<StudentCVPage> {
               )),
               TextFormField(
                 controller: _attitudesController,
-                decoration: InputDecoration(hintText: 'Add attitude'),
+                decoration: const InputDecoration(hintText: 'Add attitude'),
               ),
               ElevatedButton(
                 onPressed: () {
@@ -235,28 +235,28 @@ class _StudentCVPageState extends State<StudentCVPage> {
                     });
                   }
                 },
-                child: Text('Add Attitude'),
+                child: const Text('Add Attitude'),
               ),
-              SizedBox(height: 32),
+              const SizedBox(height: 32),
 
               // PDF Upload
               ElevatedButton(
                 onPressed: _uploadPDF,
-                child: Text("Upload PDF Curriculum"),
+                child: const Text("Upload PDF Curriculum"),
               ),
               if (_cvMessage != null)
                 Padding(
                   padding: const EdgeInsets.all(8.0),
                   child: Text(
                     _cvMessage!,
-                    style: TextStyle(color: Colors.green),
+                    style: const TextStyle(color: Colors.green),
                   ),
                 ),
 
               // Save Button
               ElevatedButton(
                 onPressed: _updateCVData,
-                child: Text("Save CV"),
+                child: const Text("Save CV"),
               ),
             ],
           ),

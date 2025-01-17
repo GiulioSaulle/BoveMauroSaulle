@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:percent_indicator/linear_percent_indicator.dart';
-import 'package:intl/intl.dart';
 import 'package:swe2/screens/selection_process/student_detail_evaluation.dart';
 import '../../decorators/header_internship.dart';
 import '../../models/student.dart';
@@ -12,7 +11,7 @@ import '../../models/internship.dart';
 class CompanyInternshipInterview extends StatefulWidget {
   final Internship internship;
 
-  CompanyInternshipInterview({required this.internship});
+  const CompanyInternshipInterview({super.key, required this.internship});
 
   @override
   _CompanyInternshipInterviewState createState() =>
@@ -82,7 +81,7 @@ class _CompanyInternshipInterviewState
 
       //TODO send notification to user
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Internship deleted successfully.')),
+        const SnackBar(content: Text('Internship deleted successfully.')),
       );
       Navigator.pop(context, true);
     } catch (e) {
@@ -104,25 +103,25 @@ class _CompanyInternshipInterviewState
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
-        title: Text("Internship Interview"),
-        leading: BackButton(),
+        title: const Text("Internship Interview"),
+        leading: const BackButton(),
         actions: [
           IconButton(
-            icon: Icon(Icons.delete),
+            icon: const Icon(Icons.delete),
             onPressed: () async {
               bool confirm = await showDialog(
                 context: context,
                 builder: (context) => AlertDialog(
-                  title: Text("Delete Internship"),
+                  title: const Text("Delete Internship"),
                   content:
-                      Text("Are you sure you want to delete this internship?"),
+                      const Text("Are you sure you want to delete this internship?"),
                   actions: [
                     TextButton(
-                      child: Text("Cancel"),
+                      child: const Text("Cancel"),
                       onPressed: () => Navigator.of(context).pop(false),
                     ),
                     TextButton(
-                      child: Text("Delete"),
+                      child: const Text("Delete"),
                       onPressed: () => Navigator.of(context).pop(true),
                     ),
                   ],
@@ -142,13 +141,13 @@ class _CompanyInternshipInterviewState
           children: [
             //load internship header
             InternshipHeader(internship: widget.internship),
-            SizedBox(height: 16),
-            Text(
+            const SizedBox(height: 16),
+            const Text(
               "Applicants:",
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
             _applicants.isEmpty
-                ? Text("No applicants yet. ")
+                ? const Text("No applicants yet. ")
                 : ListView.builder(
                     shrinkWrap: true,
                     itemCount: _applicants.length,
@@ -164,7 +163,7 @@ class _CompanyInternshipInterviewState
                               foregroundColor: Colors.white,
                               backgroundColor: Colors.green,
                             ),
-                            child: Text("Review"),
+                            child: const Text("Review"),
                             onPressed: () async {
                               // Navigate to the StudentDetailPage
                               Student? student =
@@ -181,14 +180,14 @@ class _CompanyInternshipInterviewState
                               );
                             },
                           ),
-                          SizedBox(width: 8), // Add spacing between buttons
+                          const SizedBox(width: 8), // Add spacing between buttons
 
                           ElevatedButton(
                             style: ElevatedButton.styleFrom(
                               foregroundColor: Colors.white,
                               backgroundColor: Colors.blue, // Text color
                             ),
-                            child: Text("Interview"),
+                            child: const Text("Interview"),
                             onPressed: () {
                               // Navigate to the StudentDetailPage
                               Navigator.push(

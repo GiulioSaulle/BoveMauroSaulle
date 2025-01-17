@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import '../models/feedback.dart';
@@ -9,20 +8,20 @@ import '../services/utility_functions.dart';
 Widget buildStudentFeedbackCard({required StudentFeedbackModel feedback, required studentFeedback}) {
   print("Feedback data: ${studentFeedback.length}");
   return Card(
-    margin: EdgeInsets.symmetric(vertical: 8),
+    margin: const EdgeInsets.symmetric(vertical: 8),
     child: ListTile(
-      title: Text(formatDate(feedback.date), style: TextStyle(),),
+      title: Text(formatDate(feedback.date), style: const TextStyle(),),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(height: 16),
-          Text(feedback.comment, style: TextStyle(fontSize: 16)),
-          SizedBox(height: 8),
-          SizedBox(height: 16),
-          Text('Flexibility'),
+          const SizedBox(height: 16),
+          Text(feedback.comment, style: const TextStyle(fontSize: 16)),
+          const SizedBox(height: 8),
+          const SizedBox(height: 16),
+          const Text('Flexibility'),
           RatingBarIndicator(
             rating: feedback.flexibility,
-            itemBuilder: (context, _) => Icon(
+            itemBuilder: (context, _) => const Icon(
               Icons.star,
               color: Colors.amber,
             ),
@@ -30,22 +29,22 @@ Widget buildStudentFeedbackCard({required StudentFeedbackModel feedback, require
             itemSize: 20.0,
             direction: Axis.horizontal,
           ),
-          SizedBox(height: 16),
-          Text('Learning Experience'),
+          const SizedBox(height: 16),
+          const Text('Learning Experience'),
           RatingBarIndicator(
             rating: feedback.learningExperience,
-            itemBuilder: (context, _) => Icon(
+            itemBuilder: (context, _) => const Icon(
               Icons.star,
               color: Colors.amber,
             ),
             itemCount: 5,
             itemSize: 20.0,
             direction: Axis.horizontal,
-          ),                         SizedBox(height: 16),
-          Text('Management Support'),
+          ),                         const SizedBox(height: 16),
+          const Text('Management Support'),
           RatingBarIndicator(
             rating: feedback.managementSupport,
-            itemBuilder: (context, _) => Icon(
+            itemBuilder: (context, _) => const Icon(
               Icons.star,
               color: Colors.amber,
             ),
@@ -63,20 +62,20 @@ Widget buildStudentFeedbackCard({required StudentFeedbackModel feedback, require
 Widget buildCompanyFeedbackCard({required CompanyFeedbackModel feedback, required companyFeedback}) {
   print("Feedback data: ${companyFeedback.length}");
   return Card(
-    margin: EdgeInsets.symmetric(vertical: 8),
+    margin: const EdgeInsets.symmetric(vertical: 8),
     child: ListTile(
-      title: Text(formatDate(feedback.date), style: TextStyle(),),
+      title: Text(formatDate(feedback.date), style: const TextStyle(),),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(height: 16),
-          Text(feedback.comments, style: TextStyle(fontSize: 16)),
-          SizedBox(height: 8),
-          SizedBox(height: 16),
-          Text('Punctuality'),
+          const SizedBox(height: 16),
+          Text(feedback.comments, style: const TextStyle(fontSize: 16)),
+          const SizedBox(height: 8),
+          const SizedBox(height: 16),
+          const Text('Punctuality'),
           RatingBarIndicator(
             rating: feedback.punctuality,
-            itemBuilder: (context, _) => Icon(
+            itemBuilder: (context, _) => const Icon(
               Icons.star,
               color: Colors.amber,
             ),
@@ -84,22 +83,22 @@ Widget buildCompanyFeedbackCard({required CompanyFeedbackModel feedback, require
             itemSize: 20.0,
             direction: Axis.horizontal,
           ),
-          SizedBox(height: 16),
-          Text('Skill Level'),
+          const SizedBox(height: 16),
+          const Text('Skill Level'),
           RatingBarIndicator(
             rating: feedback.skillLevel,
-            itemBuilder: (context, _) => Icon(
+            itemBuilder: (context, _) => const Icon(
               Icons.star,
               color: Colors.amber,
             ),
             itemCount: 5,
             itemSize: 20.0,
             direction: Axis.horizontal,
-          ),                         SizedBox(height: 16),
-          Text('Work Ethic'),
+          ),                         const SizedBox(height: 16),
+          const Text('Work Ethic'),
           RatingBarIndicator(
             rating: feedback.workEthic,
-            itemBuilder: (context, _) => Icon(
+            itemBuilder: (context, _) => const Icon(
               Icons.star,
               color: Colors.amber,
             ),
@@ -131,10 +130,10 @@ Widget buildEvaluationCards(List<InterviewEvaluation> evaluations) {
                 style: const TextStyle(fontSize: 16.0),
               ),
               const SizedBox(height: 8),
-              Text('Communication Skills:'),
+              const Text('Communication Skills:'),
               RatingBarIndicator(
                 rating: evaluation.communicationSkills,
-                itemBuilder: (context, _) => Icon(
+                itemBuilder: (context, _) => const Icon(
                   Icons.star,
                   color: Colors.amber,
                 ),
@@ -143,10 +142,10 @@ Widget buildEvaluationCards(List<InterviewEvaluation> evaluations) {
                 direction: Axis.horizontal,
               ),
               const SizedBox(height: 8),
-              Text('Technical Knowledge:'),
+              const Text('Technical Knowledge:'),
               RatingBarIndicator(
                 rating: evaluation.technicalKnowledge,
-                itemBuilder: (context, _) => Icon(
+                itemBuilder: (context, _) => const Icon(
                   Icons.star,
                   color: Colors.amber,
                 ),
@@ -155,10 +154,10 @@ Widget buildEvaluationCards(List<InterviewEvaluation> evaluations) {
                 direction: Axis.horizontal,
               ),
               const SizedBox(height: 8),
-              Text('Problem Solving:'),
+              const Text('Problem Solving:'),
               RatingBarIndicator(
                 rating: evaluation.problemSolving,
-                itemBuilder: (context, _) => Icon(
+                itemBuilder: (context, _) => const Icon(
                   Icons.star,
                   color: Colors.amber,
                 ),
@@ -167,10 +166,10 @@ Widget buildEvaluationCards(List<InterviewEvaluation> evaluations) {
                 direction: Axis.horizontal,
               ),
               const SizedBox(height: 8),
-              Text('Cultural Fit:'),
+              const Text('Cultural Fit:'),
               RatingBarIndicator(
                 rating: evaluation.culturalFit,
-                itemBuilder: (context, _) => Icon(
+                itemBuilder: (context, _) => const Icon(
                   Icons.star,
                   color: Colors.amber,
                 ),

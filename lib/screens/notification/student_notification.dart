@@ -11,7 +11,7 @@ import '../../services/notification_services/notification.dart';
 class StudentNotificationPage extends StatefulWidget {
   final Student student;
 
-  const StudentNotificationPage({Key? key, required this.student}) : super(key: key);
+  const StudentNotificationPage({super.key, required this.student});
 
   @override
   _StudentNotificationPageState createState() => _StudentNotificationPageState();
@@ -24,12 +24,12 @@ class _StudentNotificationPageState extends State<StudentNotificationPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Notifications'),
+        title: const Text('Notifications'),
         centerTitle: true,
         actions: [
           //to delete messages
           IconButton(
-            icon: Icon(Icons.delete),
+            icon: const Icon(Icons.delete),
             onPressed: _clearMessages,
             tooltip: 'Clear Messages',
           ),
@@ -42,7 +42,7 @@ class _StudentNotificationPageState extends State<StudentNotificationPage> {
         stream: widget.student.getMessagesStream(widget.student.uid),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return Center(child: CircularProgressIndicator());
+            return const Center(child: CircularProgressIndicator());
           }
           if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
             return const Center(
@@ -87,18 +87,18 @@ class _StudentNotificationPageState extends State<StudentNotificationPage> {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    SizedBox(height: 4),
+                    const SizedBox(height: 4),
                     //date
                     Text(
                       'Date: $formattedDate',
-                      style: TextStyle(fontSize: 12, color: Colors.grey),
+                      style: const TextStyle(fontSize: 12, color: Colors.grey),
                     ),
                   ],
                 ),
                 //sender
                 trailing: Text(
                     'from:\n' + message['sender'] ?? '',
-                style: TextStyle(fontSize: 12, color: Colors.grey),
+                style: const TextStyle(fontSize: 12, color: Colors.grey),
               ),
               onTap: () {
                   //when tapped, the message is rendered opaque
@@ -134,11 +134,11 @@ class _StudentNotificationPageState extends State<StudentNotificationPage> {
       );
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('You have accepted the position.')),
+        const SnackBar(content: Text('You have accepted the position.')),
       );
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error accepting the position.')),
+        const SnackBar(content: Text('Error accepting the position.')),
       );
     }
   }
@@ -161,11 +161,11 @@ class _StudentNotificationPageState extends State<StudentNotificationPage> {
       );
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('You have rejected the position.')),
+        const SnackBar(content: Text('You have rejected the position.')),
       );
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error rejecting the position.')),
+        const SnackBar(content: Text('Error rejecting the position.')),
       );
     }
   }
@@ -189,7 +189,7 @@ class _StudentNotificationPageState extends State<StudentNotificationPage> {
                 _acceptPosition(message);
                 Navigator.pop(context);
               },
-              child: Text('Accept', style: TextStyle(color: Colors.green)),
+              child: const Text('Accept', style: TextStyle(color: Colors.green)),
             ),
             //reject
             TextButton(
@@ -197,13 +197,13 @@ class _StudentNotificationPageState extends State<StudentNotificationPage> {
                 _rejectPosition(message);
                 Navigator.pop(context);
               },
-              child: Text('Reject', style: TextStyle(color: Colors.red)),
+              child: const Text('Reject', style: TextStyle(color: Colors.red)),
             ),
           ],
           //close button
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text('Close'),
+            child: const Text('Close'),
           ),
         ],
       ),
@@ -221,12 +221,12 @@ class _StudentNotificationPageState extends State<StudentNotificationPage> {
       );
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('All messages cleared')),
+        const SnackBar(content: Text('All messages cleared')),
       );
     } catch (e) {
       print('Error clearing messages: $e');
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to clear messages')),
+        const SnackBar(content: Text('Failed to clear messages')),
       );
     }
   }

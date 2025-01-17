@@ -3,6 +3,7 @@ import '../../decorators/card.dart';
 import '../../models/interview_evaluation.dart';
 import '../../models/student.dart';
 import '../../models/internship.dart';
+import '../../services/matching_algorithm_statistical.dart';
 
 //this gives a page where the company can see the evaluations that the student had
 //received for this page and from the previous interviews that has been done
@@ -11,12 +12,12 @@ class StudentDetailEvaluation extends StatefulWidget {
   final String companyId;
   final Internship internship;
 
-  StudentDetailEvaluation({
-    Key? key,
+  const StudentDetailEvaluation({
+    super.key,
     required this.student,
     required this.companyId,
     required this.internship,
-  }) : super(key: key);
+  });
 
   @override
   _StudentDetailEvaluationState createState() => _StudentDetailEvaluationState();
@@ -71,6 +72,12 @@ class _StudentDetailEvaluationState extends State<StudentDetailEvaluation> with 
       //hire the student by adding to employee field and update the status
       widget.internship.hireApplicant(widget.student.uid, widget.internship.title, widget.internship.id);
 
+      //add interaction hired
+      await addInteraction(
+          studentId: widget.student.uid,
+          internshipId: widget.internship.id,
+          action: 'hired');
+
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Student hired successfully!')),
       );
@@ -87,6 +94,12 @@ class _StudentDetailEvaluationState extends State<StudentDetailEvaluation> with 
     try {
       //reject the student and cancel his application from the db
       await  widget.internship.rejectApplicant(widget.student.uid, widget.internship.id);
+
+      //add interaction rejected
+      await addInteraction(
+          studentId: widget.student.uid,
+          internshipId: widget.internship.id,
+          action: 'rejected');
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Student rejected successfully!')),

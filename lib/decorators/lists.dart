@@ -1,19 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:swe2/services/utility_functions.dart';
-import '../../models/internship.dart';
-import '../../models/student.dart';
-import '../../models/university.dart';
-import '../../decorators/tiles.dart';
-import '../models/company.dart';
-import '../screens/details/company_details.dart';
-import '../screens/details/university_details.dart';
-import '../screens/home/company_homepage.dart';
-import '../screens/internship/internship_company/internship_status_company.dart';
-import '../screens/selection_process/internship_interview.dart';
-import '../screens/internship/internship_student/internship_status_student.dart';
-import '../screens/internship/internship_university/internship_monitor_uni.dart';
-import '../screens/internship/internship_company/internship_application_company.dart';
-import '../screens/details/student_details.dart';
+import 'package:swe2/models/internship.dart';
+import 'package:swe2/models/student.dart';
+import 'package:swe2/models/university.dart';
+import 'package:swe2/decorators/tiles.dart';
+import 'package:swe2/models/company.dart';
+import 'package:swe2/screens/details/company_details.dart';
+import 'package:swe2/screens/details/university_details.dart';
+import 'package:swe2/screens/internship/internship_company/internship_status_company.dart';
+import 'package:swe2/screens/selection_process/internship_interview.dart';
+import 'package:swe2/screens/internship/internship_student/internship_status_student.dart';
+import 'package:swe2/screens/internship/internship_university/internship_monitor_uni.dart';
+import 'package:swe2/screens/internship/internship_company/internship_application_company.dart';
+import 'package:swe2/screens/details/student_details.dart';
 
 //lists builder for the homepage
 //lists selected through tiles

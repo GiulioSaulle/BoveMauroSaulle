@@ -1,8 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import '../../models/internship.dart';
-import '../../models/student.dart';
-import '../../models/university.dart';
-import '../../models/company.dart';
+import 'package:swe2/models/internship.dart';
+import 'package:swe2/models/student.dart';
+import 'package:swe2/models/university.dart';
+import 'package:swe2/models/company.dart';
 
 //from where the fetch is done for homepage
 //with relative ordering and adjustments

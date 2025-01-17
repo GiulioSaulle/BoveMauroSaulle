@@ -5,8 +5,7 @@ import '../../../models/internship.dart';
 class InternshipHeader extends StatelessWidget {
   final Internship internship;
 
-  const InternshipHeader({Key? key, required this.internship})
-      : super(key: key);
+  const InternshipHeader({super.key, required this.internship});
 
   String _formatDate(DateTime date) {
     return DateFormat('dd/MM/yyyy').format(date);
@@ -27,16 +26,16 @@ class InternshipHeader extends StatelessWidget {
           Center(
             child: Text(
               internship.title,
-              style: TextStyle(fontWeight: FontWeight.bold, height: 2),
+              style: const TextStyle(fontWeight: FontWeight.bold, height: 2),
               textAlign: TextAlign.center,
             ),
           ),
-          SizedBox(height: 2),
+          const SizedBox(height: 2),
           Text(
             "Company: ${internship.companyName}",
-            style: TextStyle(fontWeight: FontWeight.bold),
+            style: const TextStyle(fontWeight: FontWeight.bold),
           ),
-          SizedBox(height: 2),
+          const SizedBox(height: 2),
           Wrap(
             spacing: 8.0,
             runSpacing: 4.0,
@@ -47,53 +46,53 @@ class InternshipHeader extends StatelessWidget {
               );
             }).toList(),
           ),
-          SizedBox(height: 4),
+          const SizedBox(height: 4),
           Text(
             "Start Date: ${_formatDate(startDate)}",
-            style: TextStyle(fontWeight: FontWeight.bold),
+            style: const TextStyle(fontWeight: FontWeight.bold),
           ),
-          SizedBox(height: 2),
+          const SizedBox(height: 2),
           Text(
             "End Date: ${_formatDate(endDate)}",
-            style: TextStyle(fontWeight: FontWeight.bold),
+            style: const TextStyle(fontWeight: FontWeight.bold),
           ),
-          SizedBox(height: 4),
-          Text(
+          const SizedBox(height: 4),
+          const Text(
             "Description:",
             style: TextStyle(fontWeight: FontWeight.bold),
           ),
-          SizedBox(height: 2),
+          const SizedBox(height: 2),
           Text(
             internship.description,
-            style: TextStyle(),
+            style: const TextStyle(),
           ),
-          SizedBox(height: 2),
-          Text(
+          const SizedBox(height: 2),
+          const Text(
             "Terms:",
             style: TextStyle(fontWeight: FontWeight.bold),
           ),
-          SizedBox(height: 2),
+          const SizedBox(height: 2),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
               //is paid
               Row(
                 children: [
-                  Icon(Icons.attach_money, color: Colors.green),
-                  SizedBox(width: 4),
+                  const Icon(Icons.attach_money, color: Colors.green),
+                  const SizedBox(width: 4),
                   Text("Paid: ${internship.terms?['isPaid'] ? 'Yes' : 'No'}"),
                 ],
               ),
               if(internship.terms?['isPaid'] == true)
                 Text(
                   "Paid: ${internship.terms?['paymentAmount']}",
-                  style: TextStyle(fontWeight: FontWeight.bold),
+                  style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
               //mentorship
               Row(
                 children: [
-                  Icon(Icons.school, color: Colors.blue),
-                  SizedBox(width: 4),
+                  const Icon(Icons.school, color: Colors.blue),
+                  const SizedBox(width: 4),
                   Text("Mentorship: ${internship.terms?['providesMentorship']
                       ? 'Yes'
                       : 'No'}"),
@@ -103,7 +102,7 @@ class InternshipHeader extends StatelessWidget {
               Row(
                 children: [
                   Icon(Icons.people, color: Colors.blue[200]),
-                  SizedBox(width: 4),
+                  const SizedBox(width: 4),
                   Text("Training: ${internship.terms?['providesTraining']
                       ? 'Yes'
                       : 'No'}"),
@@ -111,8 +110,8 @@ class InternshipHeader extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(height: 8),
-          Text(
+          const SizedBox(height: 8),
+          const Text(
             "Benefits:",
             style: TextStyle(fontWeight: FontWeight.bold),
           ),
@@ -124,8 +123,8 @@ class InternshipHeader extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.health_and_safety, color: Colors.red),
-                      SizedBox(width: 4),
+                      const Icon(Icons.health_and_safety, color: Colors.red),
+                      const SizedBox(width: 4),
                       Text(
                           "Health Insurance: ${internship.benefits?['healthInsurance']
                               ? 'Yes'
@@ -135,8 +134,8 @@ class InternshipHeader extends StatelessWidget {
                   //transportation
                   Row(
                     children: [
-                      Icon(Icons.directions_car, color: Colors.orange),
-                      SizedBox(width: 4),
+                      const Icon(Icons.directions_car, color: Colors.orange),
+                      const SizedBox(width: 4),
                       Text("Transportation: ${internship
                           .benefits?['transportationAllowance'] ? 'Yes' : 'No'}"),
                     ],
@@ -144,8 +143,8 @@ class InternshipHeader extends StatelessWidget {
                   //remote work
                   Row(
                     children: [
-                      Icon(Icons.computer, color: Colors.black),
-                      SizedBox(width: 4),
+                      const Icon(Icons.computer, color: Colors.black),
+                      const SizedBox(width: 4),
                       Text("Smart working: ${internship
                           .benefits?['remoteWorkOption'] ? 'Yes' : 'No'}"),
                     ],
@@ -153,8 +152,8 @@ class InternshipHeader extends StatelessWidget {
                   //gym membership
                   Row(
                     children: [
-                      Icon(Icons.sports_gymnastics, color: Colors.black),
-                      SizedBox(width: 4),
+                      const Icon(Icons.sports_gymnastics, color: Colors.black),
+                      const SizedBox(width: 4),
                       Text("Gym membership: ${internship
                           .benefits?['gymMembership'] ? 'Yes' : 'No'}"),
                     ],
@@ -166,8 +165,8 @@ class InternshipHeader extends StatelessWidget {
                 ...internship.benefits?['others'].map<Widget>((benefit) {
                   return Row(
                     children: [
-                      Icon(Icons.add, color: Colors.grey),
-                      SizedBox(width: 4),
+                      const Icon(Icons.add, color: Colors.grey),
+                      const SizedBox(width: 4),
                       Text(benefit),
                     ],
                   );

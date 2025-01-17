@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 
 //this is to update the sort option and reload the sorting
 //newValue is the value of sorting updated

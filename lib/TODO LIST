@@ -1,11 +1,9 @@
 TODO:
-    - refactor general code: add library import file
-    - matching algorithm => CLIP or GLOW
-    - programmazione del interview
-    - fix notification uni
-    - add report bug drawer button
-    - fixare internship_status_company
-    - fare in modo che si possano non vedere le terminated internships
+    - refactor general code & commenting
+    - matching algorithm => CLIP or GLOVE troppo grandi
+    - testing
+    - programmazione del interview ??
+    - add notification uni??
 
 
 TODO ADDITIONAL:
@@ -14,6 +12,8 @@ TODO ADDITIONAL:
     - push notification
     - pdf view
     - make pages scrollable
+    - add report bug drawer button
+
 
 
 

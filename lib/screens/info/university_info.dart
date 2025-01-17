@@ -6,7 +6,7 @@ import '../../models/university.dart';
 class universityInfo extends StatefulWidget {
   final University university;
 
-  universityInfo({super.key, required this.university});
+  const universityInfo({super.key, required this.university});
 
   @override
   State<universityInfo> createState() => _universityInfoState();
@@ -51,7 +51,7 @@ class _universityInfoState extends State<universityInfo> {
         //call model method
         await widget.university.updateFirestore(updatedData);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('University data updated successfully')),
+          const SnackBar(content: Text('University data updated successfully')),
         );
         //error check
       } catch (e) {
@@ -71,11 +71,11 @@ class _universityInfoState extends State<universityInfo> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text("University Info"),
+        title: const Text("University Info"),
         centerTitle: true,
       ),
       body: _isLoading
-          ? Center(child: CircularProgressIndicator())
+          ? const Center(child: CircularProgressIndicator())
           : Padding(
               padding: const EdgeInsets.all(16.0),
               child: Form(
@@ -83,13 +83,13 @@ class _universityInfoState extends State<universityInfo> {
                 child: ListView(
                   children: [
                     //name
-                    Text(
+                    const Text(
                       'Name:',
                       style: TextStyle(fontWeight: FontWeight.bold),
                     ),
                     TextFormField(
                       controller: _nameController,
-                      decoration: InputDecoration(hintText: 'Enter name'),
+                      decoration: const InputDecoration(hintText: 'Enter name'),
                       validator: (value) {
                         if (value == null || value.isEmpty) {
                           return 'Name cannot be empty';
@@ -97,27 +97,27 @@ class _universityInfoState extends State<universityInfo> {
                         return null;
                       },
                     ),
-                    SizedBox(height: 16),
+                    const SizedBox(height: 16),
 
                     //email
-                    Text(
+                    const Text(
                       'Email:',
                       style: TextStyle(fontWeight: FontWeight.bold),
                     ),
                     Text(
                       widget.university.email,
-                      style: TextStyle(fontSize: 16),
+                      style: const TextStyle(fontSize: 16),
                     ),
-                    SizedBox(height: 16),
+                    const SizedBox(height: 16),
 
                     //webpage
-                    Text(
+                    const Text(
                       'Webpage:',
                       style: TextStyle(fontWeight: FontWeight.bold),
                     ),
                     TextFormField(
                       controller: _webpageController,
-                      decoration: InputDecoration(hintText: 'Enter webpage'),
+                      decoration: const InputDecoration(hintText: 'Enter webpage'),
                       validator: (value) {
                         if (value == null || value.isEmpty) {
                           return 'Webpage cannot be empty';
@@ -125,16 +125,16 @@ class _universityInfoState extends State<universityInfo> {
                         return null;
                       },
                     ),
-                    SizedBox(height: 16),
+                    const SizedBox(height: 16),
 
                     //location
-                    Text(
+                    const Text(
                       'Location:',
                       style: TextStyle(fontWeight: FontWeight.bold),
                     ),
                     TextFormField(
                       controller: _locationController,
-                      decoration: InputDecoration(hintText: 'Enter location'),
+                      decoration: const InputDecoration(hintText: 'Enter location'),
                       validator: (value) {
                         if (value == null || value.isEmpty) {
                           return 'Location cannot be empty';
@@ -142,12 +142,12 @@ class _universityInfoState extends State<universityInfo> {
                         return null;
                       },
                     ),
-                    SizedBox(height: 32),
+                    const SizedBox(height: 32),
 
                     //update button
                     ElevatedButton(
                       onPressed: _updateFirestore,
-                      child: Text('Update Information'),
+                      child: const Text('Update Information'),
                     ),
                   ],
                 ),

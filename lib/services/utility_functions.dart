@@ -9,10 +9,10 @@ class CustomTabBar extends StatelessWidget {
   final List<String> tabTitles;
 
   const CustomTabBar({
-    Key? key,
+    super.key,
     required this.tabController,
     required this.tabTitles,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -43,12 +43,12 @@ class CustomTile extends StatelessWidget {
 
   //TODO decide if this design is deprecated
   const CustomTile({
-    Key? key,
+    super.key,
     required this.title,
     required this.params,
     required this.image,
     required this.footer,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

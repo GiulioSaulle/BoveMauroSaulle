@@ -11,8 +11,8 @@ class InternshipCompanyDetailPage extends StatefulWidget {
   final Internship internship;
   final String companyId;
 
-  InternshipCompanyDetailPage(
-      {required this.internship, required this.companyId});
+  const InternshipCompanyDetailPage(
+      {super.key, required this.internship, required this.companyId});
 
   @override
   _InternshipCompanyDetailPageState createState() =>
@@ -60,8 +60,8 @@ class _InternshipCompanyDetailPageState
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
-        title: Text("Internship Details"),
-        leading: BackButton(),
+        title: const Text("Internship Details"),
+        leading: const BackButton(),
       ),
       body: Center(
         child: Padding(
@@ -71,13 +71,13 @@ class _InternshipCompanyDetailPageState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 InternshipHeader(internship: widget.internship),
-                SizedBox(height: 4),
+                const SizedBox(height: 4),
                 DefaultTabController(
                   length: 2,
                   child: Expanded(
                     child: Column(
                       children: [
-                        TabBar(
+                        const TabBar(
                           tabs: [
                             Tab(text: "Student Feedback"),
                             Tab(text: "Company Feedback"),
@@ -87,7 +87,7 @@ class _InternshipCompanyDetailPageState
                           child: TabBarView(
                             children: [
                               studentFeedback.isEmpty
-                                  ? Center(
+                                  ? const Center(
                                       child:
                                           Text("No student feedback available"))
                                   : ListView.builder(
@@ -100,7 +100,7 @@ class _InternshipCompanyDetailPageState
                                       },
                                     ),
                               companyFeedback.isEmpty
-                                  ? Center(
+                                  ? const Center(
                                       child:
                                           Text("No company feedback available"))
                                   : ListView.builder(
@@ -140,7 +140,7 @@ class _InternshipCompanyDetailPageState
                   );
                 },
                 style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
-                child: Text(
+                child: const Text(
                   "Give Feedback",
                   style: TextStyle(color: Colors.white),
                 ),

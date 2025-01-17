@@ -12,7 +12,7 @@ class StudentDetailPage extends StatefulWidget {
   final String? source;
   final String companyId;
 
-  StudentDetailPage({Key? key, required this.studentId, this.source, required this.companyId}) : super(key: key);
+  const StudentDetailPage({super.key, required this.studentId, this.source, required this.companyId});
 
   @override
   _StudentDetailPageState createState() => _StudentDetailPageState();
@@ -53,7 +53,7 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
       builder: (BuildContext context) {
         return Container(
           //add horizontal padding
-          padding: EdgeInsets.symmetric(horizontal: 1.0),
+          padding: const EdgeInsets.symmetric(horizontal: 1.0),
           //sets height
           height: MediaQuery.of(context).size.height * 0.7,
           child: ListView.builder(
@@ -80,7 +80,7 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
                     Navigator.pop(context);
                   } catch (e) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Failed to send invitation')),
+                      const SnackBar(content: Text('Failed to send invitation')),
                     );
                   }
                 },
@@ -106,21 +106,21 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
 
   Widget _buildCvField(String title, dynamic content) {
     if (content == null || content.isEmpty) {
-      return SizedBox.shrink();
+      return const SizedBox.shrink();
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           title,
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
         ),
-        SizedBox(height: 5),
+        const SizedBox(height: 5),
         if (content is List || content is Set)
           ...content.map((item) => Text('- $item')).toList()
         else if (content is String)
           Text(content),
-        SizedBox(height: 15),
+        const SizedBox(height: 15),
       ],
     );
   }
@@ -130,7 +130,7 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Student Details'),
+        title: const Text('Student Details'),
         centerTitle: true,
       ),
       //fetch student, handle errors in case
@@ -138,11 +138,11 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
         future: student,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return Center(child: CircularProgressIndicator());
+            return const Center(child: CircularProgressIndicator());
           } else if (snapshot.hasError) {
             return Center(child: Text('Error: ${snapshot.error}'));
           } else if (!snapshot.hasData) {
-            return Center(child: Text('Student not found.'));
+            return const Center(child: Text('Student not found.'));
           }
 
           //student data snapshot
@@ -159,36 +159,36 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
                 //name
                 Text(
                   'Name: ${student.name} ${student.surname}',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                 ),
-                SizedBox(height: 10),
+                const SizedBox(height: 10),
                 //surname
                 Text(
                   'Email: ${student.email}',
-                  style: TextStyle(fontSize: 16),
+                  style: const TextStyle(fontSize: 16),
                 ),
-                SizedBox(height: 10),
+                const SizedBox(height: 10),
                 //university
                 Text(
                   'University: ${student.university}',
-                  style: TextStyle(fontSize: 16),
+                  style: const TextStyle(fontSize: 16),
                 ),
-                SizedBox(height: 10),
+                const SizedBox(height: 10),
                 //webpage link
                 WebpageHyperlink(webpage: student.webpage),
-                SizedBox(height: 10),
+                const SizedBox(height: 10),
                 //phone, if not provided states it
                 Text(
                   'Phone: ${student.phone.isNotEmpty ? student.phone : 'Not provided'}',
-                  style: TextStyle(fontSize: 16),
+                  style: const TextStyle(fontSize: 16),
                 ),
-                SizedBox(height: 20),
+                const SizedBox(height: 20),
                 //print CV information if the user is company or university
                 FutureBuilder<bool>(
                           future: isCompany,
                           builder: (context, snapshot) {
                             if (snapshot.connectionState == ConnectionState.waiting) {
-                              return SizedBox.shrink();
+                              return const SizedBox.shrink();
                             }
                             if (snapshot.hasData && snapshot.data == true) {
                               return Column(
@@ -197,7 +197,7 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
                                   _buildCvField('Experience', cv['experience']),
                                   _buildCvField('Skills', cv['skills']),
                                   _buildCvField('Attitudes', cv['attitudes']),
-                                  SizedBox(height: 20),
+                                  const SizedBox(height: 20),
                                   Center(
                                     child: ElevatedButton(
                                       onPressed: () {
@@ -205,11 +205,11 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
                                           _viewPdf(cv['curriculum']);
                                         } else {
                                           ScaffoldMessenger.of(context).showSnackBar(
-                                            SnackBar(content: Text('No CV available for this student.')),
+                                            const SnackBar(content: Text('No CV available for this student.')),
                                           );
                                         }
                                       },
-                                      child: Text('View CV',
+                                      child: const Text('View CV',
                                         style: TextStyle(fontSize: 18, color: Colors.black),
                                       ),
                                     ),
@@ -217,7 +217,7 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
                                 ],
                               );
                             }
-                            return SizedBox.shrink();
+                            return const SizedBox.shrink();
                           },
                         ),
                 //button to the bottom
@@ -228,7 +228,7 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
                   future: isCompany,
                   builder: (context, snapshot) {
                     if (snapshot.connectionState == ConnectionState.waiting) {
-                      return SizedBox.shrink();
+                      return const SizedBox.shrink();
                     }
                     if (snapshot.hasData && snapshot.data == true) {
                       return Align(
@@ -236,13 +236,13 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
                         child: ElevatedButton(
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.green,
-                            padding: EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+                            padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8),
                             ),
                           ),
                           onPressed: () => _showInternshipList(context),
-                          child: Text(
+                          child: const Text(
                             'Invite to Internship',
                             style: TextStyle(fontSize: 18, color: Colors.white),
                           ),
@@ -250,7 +250,7 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
                       );
                     }
                     //hide button if not a company
-                    return SizedBox.shrink();
+                    return const SizedBox.shrink();
                   },
                 ),
               ],
@@ -266,16 +266,16 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
 class PdfViewerScreen extends StatelessWidget {
   final pdfBytes;
 
-  const PdfViewerScreen({Key? key, required this.pdfBytes}) : super(key: key);
+  const PdfViewerScreen({super.key, required this.pdfBytes});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('PDF Viewer'),
+        title: const Text('PDF Viewer'),
         centerTitle: true,
       ),
-      body: Center(
+      body: const Center(
         //use a package like flutter_pdfview to render the PDF.
         child: Text('PDF Viewer implementation goes here.'),
       ),

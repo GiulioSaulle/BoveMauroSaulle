@@ -9,7 +9,7 @@ import '../../models/company.dart';
 class CompanyNotificationPage extends StatefulWidget {
   final Company company;
 
-  const CompanyNotificationPage({Key? key, required this.company}) : super(key: key);
+  const CompanyNotificationPage({super.key, required this.company});
 
   @override
   _CompanyNotificationPageState createState() => _CompanyNotificationPageState();
@@ -22,7 +22,7 @@ class _CompanyNotificationPageState extends State<CompanyNotificationPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Company Notifications'),
+        title: const Text('Company Notifications'),
         centerTitle: true,
       ),
       drawer: customDrawer(context, widget.company),
@@ -32,12 +32,12 @@ class _CompanyNotificationPageState extends State<CompanyNotificationPage> {
         builder: (context, snapshot) {
           //check on connection
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return Center(child: CircularProgressIndicator());
+            return const Center(child: CircularProgressIndicator());
           }
 
           //check on snapshot data
           if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-            return Center(
+            return const Center(
               child: Text(
                 'You have no messages',
                 style: TextStyle(fontSize: 18, color: Colors.grey),
@@ -79,18 +79,18 @@ class _CompanyNotificationPageState extends State<CompanyNotificationPage> {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    SizedBox(height: 4),
+                    const SizedBox(height: 4),
                     //date
                     Text(
                       'Date: $formattedDate',
-                      style: TextStyle(fontSize: 12, color: Colors.grey),
+                      style: const TextStyle(fontSize: 12, color: Colors.grey),
                     ),
                   ],
                 ),
                 //sender
                 trailing: Text(
                   'from:\n' + message['sender'] ?? '',
-                  style: TextStyle(fontSize: 12, color: Colors.grey),
+                  style: const TextStyle(fontSize: 12, color: Colors.grey),
                 ),
                 onTap: () {
                   //change isRead value
@@ -117,7 +117,7 @@ class _CompanyNotificationPageState extends State<CompanyNotificationPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text('Close'),
+            child: const Text('Close'),
           ),
         ],
       ),

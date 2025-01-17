@@ -11,7 +11,7 @@ import 'internship_edit.dart';
 class CompanyInternshipStatus extends StatefulWidget {
   final Internship internship;
 
-  CompanyInternshipStatus({required this.internship});
+  const CompanyInternshipStatus({super.key, required this.internship});
 
   @override
   _CompanyInternshipStatusState createState() => _CompanyInternshipStatusState();
@@ -76,7 +76,7 @@ class _CompanyInternshipStatusState extends State<CompanyInternshipStatus> {
       });
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Applicant rejected successfully.')),
+        const SnackBar(content: Text('Applicant rejected successfully.')),
       );
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -116,7 +116,7 @@ class _CompanyInternshipStatusState extends State<CompanyInternshipStatus> {
 
       //TODO send notification to user
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Internship deleted successfully.')),
+        const SnackBar(content: Text('Internship deleted successfully.')),
       );
       Navigator.pop(context, true);
     } catch (e) {
@@ -139,11 +139,11 @@ class _CompanyInternshipStatusState extends State<CompanyInternshipStatus> {
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
-        title: Text("Internship Details"),
-        leading: BackButton(),
+        title: const Text("Internship Details"),
+        leading: const BackButton(),
         actions: [
           IconButton(
-            icon: Icon(Icons.edit),
+            icon: const Icon(Icons.edit),
             onPressed: () async {
               // Navigate to the edit page and await updated internship
               final updatedInternship = await Navigator.push(
@@ -164,20 +164,20 @@ class _CompanyInternshipStatusState extends State<CompanyInternshipStatus> {
               }
             },
           ),          IconButton(
-            icon: Icon(Icons.delete),
+            icon: const Icon(Icons.delete),
             onPressed: () async {
               bool confirm = await showDialog(
                 context: context,
                 builder: (context) => AlertDialog(
-                  title: Text("Delete Internship"),
-                  content: Text("Are you sure you want to delete this internship?"),
+                  title: const Text("Delete Internship"),
+                  content: const Text("Are you sure you want to delete this internship?"),
                   actions: [
                     TextButton(
-                      child: Text("Cancel"),
+                      child: const Text("Cancel"),
                       onPressed: () => Navigator.of(context).pop(false),
                     ),
                     TextButton(
-                      child: Text("Delete"),
+                      child: const Text("Delete"),
                       onPressed: () => Navigator.of(context).pop(true),
                     ),
                   ],
@@ -197,13 +197,13 @@ class _CompanyInternshipStatusState extends State<CompanyInternshipStatus> {
           children: [
             //load internship header
             InternshipHeader(internship: widget.internship),
-            SizedBox(height: 16),
-            Text(
+            const SizedBox(height: 16),
+            const Text(
               "Applicants:",
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
             _applicants.isEmpty
-                ? Text("No applicants yet.")
+                ? const Text("No applicants yet.")
                 : ListView.builder(
               shrinkWrap: true,
               itemCount: _applicants.length,
@@ -218,7 +218,7 @@ class _CompanyInternshipStatusState extends State<CompanyInternshipStatus> {
                         style: ElevatedButton.styleFrom(
                           foregroundColor: Colors.white, backgroundColor: Colors.blue, // Text color
                         ),
-                        child: Text("Review"),
+                        child: const Text("Review"),
                         onPressed: () {
                           // Navigate to the StudentDetailPage
                           Navigator.push(
@@ -229,26 +229,26 @@ class _CompanyInternshipStatusState extends State<CompanyInternshipStatus> {
                             );
                         },
                       ),
-                      SizedBox(width: 8), // Add spacing between buttons
+                      const SizedBox(width: 8), // Add spacing between buttons
                     ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       foregroundColor: Colors.white, backgroundColor: Colors.red, // Text color
                     ),
-                    child: Text("Reject"),
+                    child: const Text("Reject"),
                     onPressed: () async {
                       bool confirm = await showDialog(
                         context: context,
                         builder: (context) => AlertDialog(
-                          title: Text("Reject Applicant"),
+                          title: const Text("Reject Applicant"),
                           content: Text(
                               "Are you sure you want to reject ${applicant['name']} ${applicant['surname']}?"),
                           actions: [
                             TextButton(
-                              child: Text("Cancel"),
+                              child: const Text("Cancel"),
                               onPressed: () => Navigator.of(context).pop(false),
                             ),
                             TextButton(
-                              child: Text("Reject"),
+                              child: const Text("Reject"),
                               onPressed: () => Navigator.of(context).pop(true),
                             ),
                           ],

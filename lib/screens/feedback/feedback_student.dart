@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
-import 'package:intl/intl.dart';
 import '../../models/feedback.dart';
 
 class FeedbackStudent extends StatefulWidget {
   final String internshipId;
   final String studentId;
 
-  FeedbackStudent({required this.internshipId, required this.studentId});
+  const FeedbackStudent({super.key, required this.internshipId, required this.studentId});
 
   @override
   _FeedbackStudentState createState() => _FeedbackStudentState();
@@ -37,14 +36,14 @@ class _FeedbackStudentState extends State<FeedbackStudent> {
       await feedback.updateFirestore();
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Feedback submitted successfully.')),
+        const SnackBar(content: Text('Feedback submitted successfully.')),
       );
 
       Navigator.pop(context);
     } catch (e) {
       print('Error submitting feedback: $e');
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error submitting feedback. Please try again.')),
+        const SnackBar(content: Text('Error submitting feedback. Please try again.')),
       );
     }
   }
@@ -53,7 +52,7 @@ class _FeedbackStudentState extends State<FeedbackStudent> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Give Feedback'),
+        title: const Text('Give Feedback'),
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -64,20 +63,20 @@ class _FeedbackStudentState extends State<FeedbackStudent> {
               TextField(
                 controller: _commentController,
                 maxLines: 3,
-                decoration: InputDecoration(
+                decoration: const InputDecoration(
                   labelText: 'Comment',
                   border: OutlineInputBorder(),
                 ),
               ),
-              SizedBox(height: 16),
-              Text('Flexibility'),
+              const SizedBox(height: 16),
+              const Text('Flexibility'),
               RatingBar.builder(
                 initialRating: 0,
                 minRating: 1,
                 direction: Axis.horizontal,
                 allowHalfRating: true,
                 itemCount: 5,
-                itemBuilder: (context, _) => Icon(
+                itemBuilder: (context, _) => const Icon(
                   Icons.star,
                   color: Colors.amber,
                 ),
@@ -87,15 +86,15 @@ class _FeedbackStudentState extends State<FeedbackStudent> {
                   });
                 },
               ),
-              SizedBox(height: 16),
-              Text('Learning Experience'),
+              const SizedBox(height: 16),
+              const Text('Learning Experience'),
               RatingBar.builder(
                 initialRating: 0,
                 minRating: 1,
                 direction: Axis.horizontal,
                 allowHalfRating: true,
                 itemCount: 5,
-                itemBuilder: (context, _) => Icon(
+                itemBuilder: (context, _) => const Icon(
                   Icons.star,
                   color: Colors.amber,
                 ),
@@ -105,15 +104,15 @@ class _FeedbackStudentState extends State<FeedbackStudent> {
                   });
                 },
               ),
-              SizedBox(height: 16),
-              Text('Management Support'),
+              const SizedBox(height: 16),
+              const Text('Management Support'),
               RatingBar.builder(
                 initialRating: 0,
                 minRating: 1,
                 direction: Axis.horizontal,
                 allowHalfRating: true,
                 itemCount: 5,
-                itemBuilder: (context, _) => Icon(
+                itemBuilder: (context, _) => const Icon(
                   Icons.star,
                   color: Colors.amber,
                 ),
@@ -123,11 +122,11 @@ class _FeedbackStudentState extends State<FeedbackStudent> {
                   });
                 },
               ),
-              SizedBox(height: 32),
+              const SizedBox(height: 32),
               Center(
                 child: ElevatedButton(
                   onPressed: _submitFeedback,
-                  child: Text('Submit Feedback'),
+                  child: const Text('Submit Feedback'),
                 ),
               ),
             ],

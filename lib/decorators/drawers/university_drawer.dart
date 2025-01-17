@@ -59,7 +59,7 @@ Widget customDrawer(BuildContext context, University university) {
                 children: [
                   const Icon(Icons.notifications),
                   if (hasUnreadMessages)
-                    Positioned(
+                    const Positioned(
                       right: 0,
                       child: CircleAvatar(
                         radius: 5,
@@ -99,7 +99,7 @@ Widget customDrawer(BuildContext context, University university) {
                 await FirebaseAuth.instance.signOut();
                 Navigator.pushAndRemoveUntil(
                   context,
-                  MaterialPageRoute(builder: (context) => const SignIn()),
+                  MaterialPageRoute(builder: (context) => SignIn()),
                   (Route<dynamic> route) => false,
                 );
               },

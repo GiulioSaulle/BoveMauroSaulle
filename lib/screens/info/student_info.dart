@@ -9,7 +9,7 @@ import '../student_cv.dart';
 class StudentInfo extends StatefulWidget {
   final Student student;
 
-  const StudentInfo({Key? key, required this.student}) : super(key: key);
+  const StudentInfo({super.key, required this.student});
 
   @override
   State<StudentInfo> createState() => _StudentInfoState();
@@ -61,7 +61,7 @@ class _StudentInfoState extends State<StudentInfo> {
         await widget.student.updateFirestore(updatedData);
 
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Student data updated successfully')),
+          const SnackBar(content: Text('Student data updated successfully')),
         );
         //error check
       } catch (e) {
@@ -77,7 +77,7 @@ class _StudentInfoState extends State<StudentInfo> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text("Student Info"),
+        title: const Text("Student Info"),
         centerTitle: true,
       ),
       drawer: customDrawer(context, widget.student),
@@ -88,13 +88,13 @@ class _StudentInfoState extends State<StudentInfo> {
           child: ListView(
             children: [
               //name
-              Text(
+              const Text(
                 'Name:',
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
               TextFormField(
                 controller: _nameController,
-                decoration: InputDecoration(hintText: 'Enter name'),
+                decoration: const InputDecoration(hintText: 'Enter name'),
                 validator: (value) {
                   if (value == null || value.isEmpty) {
                     return 'Name cannot be empty';
@@ -102,16 +102,16 @@ class _StudentInfoState extends State<StudentInfo> {
                   return null;
                 },
               ),
-              SizedBox(height: 16),
+              const SizedBox(height: 16),
 
               //surname
-              Text(
+              const Text(
                 'Surname:',
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
               TextFormField(
                 controller: _surnameController,
-                decoration: InputDecoration(hintText: 'Enter surname'),
+                decoration: const InputDecoration(hintText: 'Enter surname'),
                 validator: (value) {
                   if (value == null || value.isEmpty) {
                     return 'Surname cannot be empty';
@@ -119,75 +119,75 @@ class _StudentInfoState extends State<StudentInfo> {
                   return null;
                 },
               ),
-              SizedBox(height: 16),
+              const SizedBox(height: 16),
 
               //email
-              Text(
+              const Text(
                 'Email:',
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
               Text(
                 widget.student.email,
-                style: TextStyle(fontSize: 16.0),
+                style: const TextStyle(fontSize: 16.0),
               ),
-              SizedBox(height: 16),
+              const SizedBox(height: 16),
 
               //enrollment Year
-              Text(
+              const Text(
                 'Enrollment Year:',
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
               TextFormField(
                 controller: _enrollmentYearController,
-                decoration: InputDecoration(hintText: 'Enter enrollment year'),
+                decoration: const InputDecoration(hintText: 'Enter enrollment year'),
               ),
-              SizedBox(height: 16),
+              const SizedBox(height: 16),
 
               //webpage
-              Text(
+              const Text(
                 'Link to Webpage:',
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
               TextFormField(
                 controller: _linkToWebpageController,
-                decoration: InputDecoration(hintText: 'Enter link to webpage'),
+                decoration: const InputDecoration(hintText: 'Enter link to webpage'),
               ),
-              SizedBox(height: 32),
+              const SizedBox(height: 32),
 
               //university
-              Text(
+              const Text(
                 'University:',
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
               Text(
                 widget.student.university,
-                style: TextStyle(fontSize: 16.0),
+                style: const TextStyle(fontSize: 16.0),
               ),
-              SizedBox(height: 16),
+              const SizedBox(height: 16),
 
               //phone
-              Text(
+              const Text(
                 'Phone:',
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
               TextFormField(
                 controller: _phoneController,
-                decoration: InputDecoration(hintText: 'Enter phone number'),
+                decoration: const InputDecoration(hintText: 'Enter phone number'),
                 keyboardType: TextInputType.phone,
               ),
-              SizedBox(height: 16),
+              const SizedBox(height: 16),
 
               //bio
-              Text(
+              const Text(
                 'Bio:',
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
               TextFormField(
                 controller: _bioController,
-                decoration: InputDecoration(hintText: 'Enter bio'),
+                decoration: const InputDecoration(hintText: 'Enter bio'),
                 maxLines: 3,
               ),
-              SizedBox(height: 32),
+              const SizedBox(height: 32),
 
               //location
               Container(
@@ -203,9 +203,9 @@ class _StudentInfoState extends State<StudentInfo> {
               //update button
               ElevatedButton(
                 onPressed: _updateStudentInfo,
-                child: Text('Update Information'),
+                child: const Text('Update Information'),
               ),
-              SizedBox(height: 16),
+              const SizedBox(height: 16),
 
               //navigate to Modify CV Page
               ElevatedButton(
@@ -219,7 +219,7 @@ class _StudentInfoState extends State<StudentInfo> {
                                 widget.student)),
                   );
                 },
-                child: Text('Modify CV'),
+                child: const Text('Modify CV'),
               ),
             ],
           ),

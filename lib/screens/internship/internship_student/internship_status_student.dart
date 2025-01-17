@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../../../decorators/header_internship.dart';
 import '../../../models/feedback.dart';
 import '../../../models/internship.dart';
+import '../../../services/matching_algorithm_statistical.dart';
 import '../../../services/notification_services/notification.dart';
 import '../../feedback/feedback_student.dart';
 import '../../../decorators/card.dart';
@@ -15,7 +16,7 @@ class InternshipDetailPage extends StatefulWidget {
   final Internship internship;
   final String studentId;
 
-  InternshipDetailPage({required this.internship, required this.studentId});
+  const InternshipDetailPage({super.key, required this.internship, required this.studentId});
 
   @override
   _InternshipDetailPageState createState() => _InternshipDetailPageState();
@@ -27,7 +28,7 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
   final PageController _pageController = PageController(viewportFraction: 0.8);
   List<StudentFeedbackModel> studentFeedback = [];
   List<CompanyFeedbackModel> companyFeedback = [];
-  int _currentIndex = 0;
+  final int _currentIndex = 0;
 
 
   @override
@@ -78,8 +79,14 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
         _isApplied = true;
       });
 
+      //add interaction applied
+      await addInteraction(
+          studentId: widget.studentId,
+          internshipId: widget.internship.id,
+          action: 'applied');
+
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Applied successfully')),
+        const SnackBar(content: Text('Applied successfully')),
       );
     } catch (e) {
       print("Error applying: $e");
@@ -107,7 +114,7 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
       });
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Retired from application')),
+        const SnackBar(content: Text('Retired from application')),
       );
     } catch (e) {
       print("Error retiring: $e");
@@ -146,8 +153,8 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
-        title: Text(""),
-        leading: BackButton(),
+        title: const Text(""),
+        leading: const BackButton(),
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -162,11 +169,11 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
                 future: _loadFeedbackData(),
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
-                    return Center(child: CircularProgressIndicator());
+                    return const Center(child: CircularProgressIndicator());
                   } else if (snapshot.hasError) {
-                    return Center(child: Text("Error loading feedback"));
+                    return const Center(child: Text("Error loading feedback"));
                   } else if (studentFeedback.isEmpty) {
-                    return Center(child: Text("No feedback available"));
+                    return const Center(child: Text("No feedback available"));
                   } else {
                     return Expanded(
                       child: PageView.builder(
@@ -186,6 +193,8 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
                   controller: _pageController,
                   itemCount: companyFeedback.length,
                   itemBuilder: (context, index) {
+                    return null;
+                  
                     //return _buildAllFeedbackCard(feedback: companyFeedback[index]);
                   },
                 ),
@@ -202,7 +211,7 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
             child: Text( !_isApplied ?
               "Application Deadline: ${_formatDate(cvDeadline)}" :
               "You applied for this internship!",
-              style: TextStyle(fontWeight: FontWeight.bold),
+              style: const TextStyle(fontWeight: FontWeight.bold),
             ),
           ),
           Padding(
@@ -215,7 +224,7 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
                     ElevatedButton(
                       onPressed: _retire,
                       style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-                      child: Text(
+                      child: const Text(
                         "Retire",
                         style: TextStyle(color: Colors.white),
                       ),
@@ -224,7 +233,7 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
                     ElevatedButton(
                       onPressed: _apply,
                       style: ElevatedButton.styleFrom(backgroundColor: Colors.blue),
-                      child: Text(
+                      child: const Text(
                         "Apply",
                         style: TextStyle(color: Colors.white),
                       ),
@@ -247,7 +256,7 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.green,
                         ),
-                        child: Text(
+                        child: const Text(
                           "Give Feedback",
                           style: TextStyle(color: Colors.white),
                         ),

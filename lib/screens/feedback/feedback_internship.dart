@@ -6,7 +6,7 @@ class FeedbackInternship extends StatefulWidget {
   final String internshipId;
   final String companyId;
 
-  FeedbackInternship({required this.internshipId, required this.companyId});
+  const FeedbackInternship({super.key, required this.internshipId, required this.companyId});
 
   @override
   _FeedbackInternshipState createState() => _FeedbackInternshipState();
@@ -31,14 +31,14 @@ class _FeedbackInternshipState extends State<FeedbackInternship> {
       print('Date: ${DateFormat('yyyy-MM-dd').format(DateTime.now())}');
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Feedback submitted successfully.')),
+        const SnackBar(content: Text('Feedback submitted successfully.')),
       );
 
       Navigator.pop(context);
     } catch (e) {
       print('Error submitting feedback: $e');
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error submitting feedback. Please try again.')),
+        const SnackBar(content: Text('Error submitting feedback. Please try again.')),
       );
     }
   }
@@ -47,7 +47,7 @@ class _FeedbackInternshipState extends State<FeedbackInternship> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Give Company Feedback'),
+        title: const Text('Give Company Feedback'),
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -58,20 +58,20 @@ class _FeedbackInternshipState extends State<FeedbackInternship> {
               TextField(
                 controller: _commentController,
                 maxLines: 3,
-                decoration: InputDecoration(
+                decoration: const InputDecoration(
                   labelText: 'Personal Comment',
                   border: OutlineInputBorder(),
                 ),
               ),
-              SizedBox(height: 16),
-              Text('Communication Skills'),
+              const SizedBox(height: 16),
+              const Text('Communication Skills'),
               RatingBar.builder(
                 initialRating: 0,
                 minRating: 1,
                 direction: Axis.horizontal,
                 allowHalfRating: true,
                 itemCount: 5,
-                itemBuilder: (context, _) => Icon(
+                itemBuilder: (context, _) => const Icon(
                   Icons.star,
                   color: Colors.amber,
                 ),
@@ -81,15 +81,15 @@ class _FeedbackInternshipState extends State<FeedbackInternship> {
                   });
                 },
               ),
-              SizedBox(height: 16),
-              Text('Technical Knowledge'),
+              const SizedBox(height: 16),
+              const Text('Technical Knowledge'),
               RatingBar.builder(
                 initialRating: 0,
                 minRating: 1,
                 direction: Axis.horizontal,
                 allowHalfRating: true,
                 itemCount: 5,
-                itemBuilder: (context, _) => Icon(
+                itemBuilder: (context, _) => const Icon(
                   Icons.star,
                   color: Colors.amber,
                 ),
@@ -99,15 +99,15 @@ class _FeedbackInternshipState extends State<FeedbackInternship> {
                   });
                 },
               ),
-              SizedBox(height: 16),
-              Text('Problem Solving'),
+              const SizedBox(height: 16),
+              const Text('Problem Solving'),
               RatingBar.builder(
                 initialRating: 0,
                 minRating: 1,
                 direction: Axis.horizontal,
                 allowHalfRating: true,
                 itemCount: 5,
-                itemBuilder: (context, _) => Icon(
+                itemBuilder: (context, _) => const Icon(
                   Icons.star,
                   color: Colors.amber,
                 ),
@@ -117,15 +117,15 @@ class _FeedbackInternshipState extends State<FeedbackInternship> {
                   });
                 },
               ),
-              SizedBox(height: 16),
-              Text('Cultural Fit'),
+              const SizedBox(height: 16),
+              const Text('Cultural Fit'),
               RatingBar.builder(
                 initialRating: 0,
                 minRating: 1,
                 direction: Axis.horizontal,
                 allowHalfRating: true,
                 itemCount: 5,
-                itemBuilder: (context, _) => Icon(
+                itemBuilder: (context, _) => const Icon(
                   Icons.star,
                   color: Colors.amber,
                 ),
@@ -135,11 +135,11 @@ class _FeedbackInternshipState extends State<FeedbackInternship> {
                   });
                 },
               ),
-              SizedBox(height: 32),
+              const SizedBox(height: 32),
               Center(
                 child: ElevatedButton(
                   onPressed: _submitFeedback,
-                  child: Text('Submit Feedback'),
+                  child: const Text('Submit Feedback'),
                 ),
               ),
             ],

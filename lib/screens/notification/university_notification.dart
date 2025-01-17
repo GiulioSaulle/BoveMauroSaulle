@@ -1,7 +1,6 @@
 import 'package:intl/intl.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import '../../decorators/drawers/university_drawer.dart';
@@ -10,7 +9,7 @@ import '../../models/university.dart';
 class UniversityNotificationPage extends StatefulWidget {
   final University university;
 
-  const UniversityNotificationPage({Key? key, required this.university}) : super(key: key);
+  const UniversityNotificationPage({super.key, required this.university});
 
   @override
   _UniversityNotificationPageState createState() => _UniversityNotificationPageState();
@@ -23,11 +22,11 @@ class _UniversityNotificationPageState extends State<UniversityNotificationPage>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Notifications'),
+        title: const Text('Notifications'),
         centerTitle: true,
         actions: [
           IconButton(
-            icon: Icon(Icons.delete),
+            icon: const Icon(Icons.delete),
             onPressed: _clearMessages,
             tooltip: 'Clear Messages',
           ),
@@ -39,11 +38,11 @@ class _UniversityNotificationPageState extends State<UniversityNotificationPage>
         stream: widget.university.getMessagesStream(widget.university.uid),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return Center(child: CircularProgressIndicator());
+            return const Center(child: CircularProgressIndicator());
           }
 
           if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-            return Center(
+            return const Center(
               child: Text(
                 'You have no messages',
                 style: TextStyle(fontSize: 18, color: Colors.grey),
@@ -81,16 +80,16 @@ class _UniversityNotificationPageState extends State<UniversityNotificationPage>
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    SizedBox(height: 4),
+                    const SizedBox(height: 4),
                     Text(
                       'Date: $formattedDate',
-                      style: TextStyle(fontSize: 12, color: Colors.grey),
+                      style: const TextStyle(fontSize: 12, color: Colors.grey),
                     ),
                   ],
                 ),
                 trailing: Text(
                   'from:\n' + message['sender'] ?? '',
-                  style: TextStyle(fontSize: 12, color: Colors.grey),
+                  style: const TextStyle(fontSize: 12, color: Colors.grey),
                 ),
                 onTap: () {
                   widget.university.markMessageAsRead(messages[index].id);
@@ -117,7 +116,7 @@ class _UniversityNotificationPageState extends State<UniversityNotificationPage>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text('Close'),
+            child: const Text('Close'),
           ),
         ],
       ),
@@ -137,7 +136,7 @@ class _UniversityNotificationPageState extends State<UniversityNotificationPage>
     }
 
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('All messages cleared')),
+      const SnackBar(content: Text('All messages cleared')),
     );
   }
 

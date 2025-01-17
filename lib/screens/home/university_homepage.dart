@@ -1,9 +1,7 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../../models/company.dart';
 import '../../models/internship.dart';
-import '../../services/sorting_list.dart';
 import '../../decorators/drawers/university_drawer.dart';
 import '../../models/university.dart';
 import '../../models/student.dart';
@@ -17,7 +15,7 @@ class UniversityHomePage extends StatefulWidget {
   final User? user;
   final University university;
 
-  UniversityHomePage({super.key, this.user, required this.university});
+  const UniversityHomePage({super.key, this.user, required this.university});
 
   @override
   State<UniversityHomePage> createState() => _UniversityHomePageState();
@@ -27,7 +25,7 @@ class _UniversityHomePageState extends State<UniversityHomePage>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
   late ScrollController _scrollController;
-  String _searchQuery = '';
+  final String _searchQuery = '';
   String _sortOption = 'Name';
   bool _showMineOnly = false;
   List<Internship> _internships = [];
@@ -95,12 +93,12 @@ class _UniversityHomePageState extends State<UniversityHomePage>
     return Scaffold(
       extendBody: true,
       appBar: AppBar(
-        iconTheme: IconThemeData(color: Colors.black),
+        iconTheme: const IconThemeData(color: Colors.black),
         backgroundColor: Colors.transparent,
         centerTitle: true,
         title: const Text(''),
         bottom: PreferredSize(
-          preferredSize: Size.fromHeight(120),
+          preferredSize: const Size.fromHeight(120),
           child: Column(
             children: [
               Padding(
@@ -109,7 +107,7 @@ class _UniversityHomePageState extends State<UniversityHomePage>
                 child: TextField(
                   decoration: InputDecoration(
                     hintText: 'Search...',
-                    prefixIcon: Icon(Icons.search),
+                    prefixIcon: const Icon(Icons.search),
                     filled: true,
                     fillColor: Colors.white,
                     border: OutlineInputBorder(
@@ -128,16 +126,16 @@ class _UniversityHomePageState extends State<UniversityHomePage>
                     Expanded(
                       child: Row(
                         children: [
-                          Text(
+                          const Text(
                             'Sort by:',
                             style: TextStyle(fontWeight: FontWeight.bold),
                           ),
-                          SizedBox(width: 10),
+                          const SizedBox(width: 10),
                           Expanded(
                             child: DropdownButton<String>(
                               value: _sortOption,
                               isExpanded: true,
-                              items: [
+                              items: const [
                                 DropdownMenuItem(
                                     value: 'Name', child: Text('Name')),
                                 DropdownMenuItem(
@@ -157,8 +155,8 @@ class _UniversityHomePageState extends State<UniversityHomePage>
                     if (_tabController.index == 1)
                       Row(
                         children: [
-                          Text('Show Mine Only'),
-                          SizedBox(width: 3),
+                          const Text('Show Mine Only'),
+                          const SizedBox(width: 3),
                           Switch(
                             value: _showMineOnly,
                             onChanged: (value) {
@@ -182,7 +180,7 @@ class _UniversityHomePageState extends State<UniversityHomePage>
         children: [
           TabBar(
             controller: _tabController,
-            tabs: [
+            tabs: const [
               Tab(text: "Internships"),
               Tab(text: "Companies"),
               Tab(text: "Students"),

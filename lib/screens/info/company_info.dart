@@ -7,7 +7,7 @@ import '../../models/company.dart';
 class CompanyInfo extends StatefulWidget {
   final Company company;
 
-  CompanyInfo({super.key, required this.company});
+  const CompanyInfo({super.key, required this.company});
 
   @override
   State<CompanyInfo> createState() => _CompanyInfoState();
@@ -51,7 +51,7 @@ class _CompanyInfoState extends State<CompanyInfo> {
         //call model method
         await widget.company.updateFirestore(updatedData);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Company data updated successfully')),
+          const SnackBar(content: Text('Company data updated successfully')),
         );
         //error check
       } catch (e) {
@@ -71,11 +71,11 @@ class _CompanyInfoState extends State<CompanyInfo> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text("Company Info"),
+        title: const Text("Company Info"),
         centerTitle: true,
       ),
       body: _isLoading
-          ? Center(child: CircularProgressIndicator())
+          ? const Center(child: CircularProgressIndicator())
           : Padding(
               padding: const EdgeInsets.all(16.0),
               child: Form(
@@ -83,13 +83,13 @@ class _CompanyInfoState extends State<CompanyInfo> {
                 child: ListView(
                   children: [
                     //name
-                    Text(
+                    const Text(
                       'Name:',
                       style: TextStyle(fontWeight: FontWeight.bold),
                     ),
                     TextFormField(
                       controller: _nameController,
-                      decoration: InputDecoration(hintText: 'Enter name'),
+                      decoration: const InputDecoration(hintText: 'Enter name'),
                       validator: (value) {
                         if (value == null || value.isEmpty) {
                           return 'Name cannot be empty';
@@ -97,25 +97,25 @@ class _CompanyInfoState extends State<CompanyInfo> {
                         return null;
                       },
                     ),
-                    SizedBox(height: 16),
+                    const SizedBox(height: 16),
                     //email
-                    Text(
+                    const Text(
                       'Email:',
                       style: TextStyle(fontWeight: FontWeight.bold),
                     ),
                     Text(
                       widget.company.email,
-                      style: TextStyle(fontSize: 16),
+                      style: const TextStyle(fontSize: 16),
                     ),
-                    SizedBox(height: 16),
+                    const SizedBox(height: 16),
                     //webpage
-                    Text(
+                    const Text(
                       'Webpage:',
                       style: TextStyle(fontWeight: FontWeight.bold),
                     ),
                     TextFormField(
                       controller: _webpageController,
-                      decoration: InputDecoration(hintText: 'Enter webpage'),
+                      decoration: const InputDecoration(hintText: 'Enter webpage'),
                       validator: (value) {
                         if (value == null || value.isEmpty) {
                           return 'Webpage cannot be empty';
@@ -123,7 +123,7 @@ class _CompanyInfoState extends State<CompanyInfo> {
                         return null;
                       },
                     ),
-                    SizedBox(height: 16),
+                    const SizedBox(height: 16),
                     //location
                     Container(
                       child: LocationPicker(
@@ -135,11 +135,11 @@ class _CompanyInfoState extends State<CompanyInfo> {
                       ),
                     ),
 
-                    SizedBox(height: 16),
+                    const SizedBox(height: 16),
                     //update button
                     ElevatedButton(
                       onPressed: _updateFirestore,
-                      child: Text('Update Information'),
+                      child: const Text('Update Information'),
                     ),
                   ],
                 ),

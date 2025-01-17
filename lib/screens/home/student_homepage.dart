@@ -1,4 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:swe2/models/company.dart';
@@ -20,7 +19,7 @@ class StudentHomePage extends StatefulWidget {
   final User? user;
   final Student student;
 
-  StudentHomePage({super.key, this.user, required this.student});
+  const StudentHomePage({super.key, this.user, required this.student});
 
   @override
   State<StudentHomePage> createState() => _StudentHomePageState();
@@ -103,12 +102,12 @@ class _StudentHomePageState extends State<StudentHomePage>
     return Scaffold(
       extendBody: true,
       appBar: AppBar(
-        iconTheme: IconThemeData(color: Colors.black),
+        iconTheme: const IconThemeData(color: Colors.black),
         backgroundColor: Colors.transparent,
         centerTitle: true,
         title: const Text(''),
         bottom: PreferredSize(
-          preferredSize: Size.fromHeight(120),
+          preferredSize: const Size.fromHeight(120),
           child: Column(
             children: [
               Padding(
@@ -122,7 +121,7 @@ class _StudentHomePageState extends State<StudentHomePage>
                   },
                   decoration: InputDecoration(
                     hintText: 'Search...',
-                    prefixIcon: Icon(Icons.search),
+                    prefixIcon: const Icon(Icons.search),
                     filled: true,
                     fillColor: Colors.white,
                     border: OutlineInputBorder(
@@ -137,11 +136,11 @@ class _StudentHomePageState extends State<StudentHomePage>
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 child: Row(
                   children: [
-                    Text(
+                    const Text(
                       'Sort by:',
                       style: TextStyle(fontWeight: FontWeight.bold),
                     ),
-                    SizedBox(width: 20),
+                    const SizedBox(width: 20),
                     //selector
                     DropdownButton<String>(
                       value: _sortOption,

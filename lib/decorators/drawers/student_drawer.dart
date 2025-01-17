@@ -58,7 +58,7 @@ Widget customDrawer(BuildContext context, Student student) {
                 children: [
                   const Icon(Icons.notifications),
                   if (hasUnreadMessages)
-                    Positioned(
+                    const Positioned(
                       right: 0,
                       child: CircleAvatar(
                         radius: 5,
@@ -78,7 +78,7 @@ Widget customDrawer(BuildContext context, Student student) {
             //student info page
             ListTile(
               leading: const Icon(Icons.info),
-              title: Text('Student Info'),
+              title: const Text('Student Info'),
               onTap: () => Navigator.push(
                 context,
                 MaterialPageRoute(
@@ -105,7 +105,7 @@ Widget customDrawer(BuildContext context, Student student) {
                 await FirebaseAuth.instance.signOut();
                 Navigator.pushAndRemoveUntil(
                   context,
-                  MaterialPageRoute(builder: (context) => const SignIn()),
+                  MaterialPageRoute(builder: (context) => SignIn()),
                       (Route<dynamic> route) => false,
                 );
               },

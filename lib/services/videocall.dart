@@ -21,7 +21,7 @@ Future<void> joinMeeting(String roomName, String email, String user) async {
     //start call
     await JitsiMeet().join(options);
 
-    print("Joined meeting: ${roomName}");
+    print("Joined meeting: $roomName");
   } catch (error) {
     print("Error: $error");
   }

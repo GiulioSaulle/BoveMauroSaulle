@@ -9,25 +9,24 @@ import '../../decorators/tiles.dart';
 class UniversityDetailPage extends StatelessWidget {
   final University university;
 
-  UniversityDetailPage({Key? key, required this.university}) : super(key: key);
+  const UniversityDetailPage({super.key, required this.university});
 
   //fetch students from db
   Future<List<Student>> _fetchStudents() async {
-
     //if no students are associated, return an empty list
     if (university.students.isEmpty) {
       return [];
     }
-      //fetch student details for each student UID
-      List<Student> students = [];
-      for (String studentId in university.students) {
-        try {
-          Student student = await Student.fetchStudent(studentId);
-          students.add(student);
-        } catch (e) {
-          debugPrint('Error fetching student with ID $studentId: $e');
-        }
+    //fetch student details for each student UID
+    List<Student> students = [];
+    for (String studentId in university.students) {
+      try {
+        Student student = await Student.fetchStudent(studentId, );
+        students.add(student);
+      } catch (e) {
+        debugPrint('Error fetching student with ID $studentId: $e');
       }
+    }
     return students;
   }
 
@@ -35,7 +34,7 @@ class UniversityDetailPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('University Details'),
+        title: const Text('University Details'),
         centerTitle: true,
       ),
       body: Padding(
@@ -46,27 +45,27 @@ class UniversityDetailPage extends StatelessWidget {
             //name
             Text(
               'Name: ${university.name}',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
-            SizedBox(height: 10),
+            const SizedBox(height: 10),
             //location
             Text(
               'Location: ${university.location}',
-              style: TextStyle(fontSize: 16),
+              style: const TextStyle(fontSize: 16),
             ),
-            SizedBox(height: 10),
+            const SizedBox(height: 10),
             //webpage
             WebpageHyperlink(webpage: university.webpage),
-            SizedBox(height: 20),
-            //internship list
+            const SizedBox(height: 20),
+            //internship list of student enrolled
             Expanded(
               child: FutureBuilder<List<Student>>(
                 future: _fetchStudents(),
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
-                    return Center(child: CircularProgressIndicator());
+                    return const Center(child: CircularProgressIndicator());
                   } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                    return Center(child: Text('No student enrolled.'));
+                    return const Center(child: Text('No student enrolled.'));
                   }
 
                   final students = snapshot.data!;
