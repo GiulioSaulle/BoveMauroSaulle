@@ -3,16 +3,16 @@ import '../../models/university.dart';
 
 //update the information of university by fetching and updating it in the db
 //email is not editable
-class universityInfo extends StatefulWidget {
+class UniversityInfo extends StatefulWidget {
   final University university;
 
-  const universityInfo({super.key, required this.university});
+  const UniversityInfo({super.key, required this.university});
 
   @override
-  State<universityInfo> createState() => _universityInfoState();
+  State<UniversityInfo> createState() => _UniversityInfoState();
 }
 
-class _universityInfoState extends State<universityInfo> {
+class _UniversityInfoState extends State<UniversityInfo> {
   final _formKey = GlobalKey<FormState>();
   late TextEditingController _nameController;
   late TextEditingController _webpageController;
@@ -116,6 +116,7 @@ class _universityInfoState extends State<universityInfo> {
                       style: TextStyle(fontWeight: FontWeight.bold),
                     ),
                     TextFormField(
+                      key: Key('webpage'),
                       controller: _webpageController,
                       decoration: const InputDecoration(hintText: 'Enter webpage'),
                       validator: (value) {

@@ -4,6 +4,7 @@ import '../../decorators/webpage.dart';
 import '../../models/student.dart';
 import '../../models/university.dart';
 import '../../decorators/tiles.dart';
+import '../../services/firestore_service.dart';
 
 //details for university
 class UniversityDetailPage extends StatelessWidget {
@@ -13,6 +14,8 @@ class UniversityDetailPage extends StatelessWidget {
 
   //fetch students from db
   Future<List<Student>> _fetchStudents() async {
+    final FirestoreService firestoreService = FirestoreService();
+
     //if no students are associated, return an empty list
     if (university.students.isEmpty) {
       return [];
@@ -21,7 +24,7 @@ class UniversityDetailPage extends StatelessWidget {
     List<Student> students = [];
     for (String studentId in university.students) {
       try {
-        Student student = await Student.fetchStudent(studentId, );
+        Student student = await Student.fetchStudent(studentId, firestoreService);
         students.add(student);
       } catch (e) {
         debugPrint('Error fetching student with ID $studentId: $e');

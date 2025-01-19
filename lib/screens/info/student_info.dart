@@ -61,7 +61,8 @@ class _StudentInfoState extends State<StudentInfo> {
         await widget.student.updateFirestore(updatedData);
 
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Student data updated successfully')),
+          const SnackBar(content: Text('Student data updated successfully'),
+          duration: Duration(seconds: 2)),
         );
         //error check
       } catch (e) {
@@ -174,6 +175,7 @@ class _StudentInfoState extends State<StudentInfo> {
                 controller: _phoneController,
                 decoration: const InputDecoration(hintText: 'Enter phone number'),
                 keyboardType: TextInputType.phone,
+
               ),
               const SizedBox(height: 16),
 
@@ -183,6 +185,8 @@ class _StudentInfoState extends State<StudentInfo> {
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
               TextFormField(
+                //for testing
+                key: Key('bio'),
                 controller: _bioController,
                 decoration: const InputDecoration(hintText: 'Enter bio'),
                 maxLines: 3,

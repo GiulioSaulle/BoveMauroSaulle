@@ -14,7 +14,6 @@ import 'package:swe2/screens/home/student_homepage.dart';
 import 'package:swe2/services/auth_service.dart';
 import 'package:swe2/services/firestore_service.dart';
 import 'package:swe2/services/notification_services/messaging_service.dart';
-import 'package:swe2/test.dart';
 
 @GenerateNiceMocks([MockSpec<AuthService>()])
 @GenerateNiceMocks([MockSpec<FirestoreService>()])
@@ -46,12 +45,12 @@ import 'loading_page_test.mocks.dart';
      when(mockUser.email).thenReturn('test@example.com');
    });
 
-  testWidgets('MyApp shows SignIn if user is null', (WidgetTester tester) async {
+  testWidgets('MyApp shows circular indicator if user is null', (WidgetTester tester) async {
     when(mockAuthService.getCurrentUser()).thenAnswer((_) async => null);
 
     await tester.pumpWidget(
       MaterialApp(
-        home: LoadingPage(authService: mockAuthService),
+        home: LoadingPage(authService: mockAuthService, firestoreService: MockFirestoreService()),
       ),
     );
 
@@ -62,6 +61,7 @@ import 'loading_page_test.mocks.dart';
 
    testWidgets('Redirects to StudentHomePage when user is a student', (WidgetTester tester) async {
      final mockUser = MockUser();
+
      when(mockUser.uid).thenReturn('student123');
      when(mockAuthService.getCurrentUser()).thenAnswer((_) async => mockUser);
      final mockDocumentSnapshot = MockDocumentSnapshot<Map<String, dynamic>>();
@@ -70,10 +70,13 @@ import 'loading_page_test.mocks.dart';
      when(mockDocumentSnapshot.exists).thenReturn(true);
 
 
-     await tester.pumpWidget(MaterialApp(home: LoadingPage(authService: mockAuthService)));
+     await tester.pumpWidget(MaterialApp(home: LoadingPage(authService: mockAuthService, firestoreService: MockFirestoreService(),)));
 
-     //expect(find.byType(StudentHomePage), findsOneWidget);
+     await tester.pumpAndSettle();
+
+     expect(find.byType(StudentHomePage), findsOneWidget);
    });
+
 
 
 }

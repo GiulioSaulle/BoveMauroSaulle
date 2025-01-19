@@ -1,3 +1,4 @@
+/*
 import 'package:jitsi_meet_flutter_sdk/jitsi_meet_flutter_sdk.dart';
 
 //logic for joining a meeting
@@ -26,3 +27,5 @@ Future<void> joinMeeting(String roomName, String email, String user) async {
     print("Error: $error");
   }
 }
+
+ */

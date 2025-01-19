@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:swe2/services/firestore_service.dart';
 
 class Student {
   late String uid;
@@ -14,7 +15,7 @@ class Student {
   late String bio;
   late String location;
 
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  final FirestoreService firestoreService = FirestoreService();
 
   Student({
     required this.uid,
@@ -34,16 +35,19 @@ class Student {
   factory Student.fromDocument(DocumentSnapshot<Map<String, dynamic>> doc) {
     Map<String, dynamic> data = doc.data()!;
     return Student(
-      uid: doc.id, // Use the document ID as the UID
+      uid: doc.id,
+      // Use the document ID as the UID
       name: data['name'] ?? 'Unknown',
       surname: data['surname'] ?? 'Unknown',
       email: data['email'] ?? 'Unknown',
-      cv: data['cv'] ?? {
-        'experience': <String>{},
-        'skills': <String>{},
-        'attitudes': <String>{},
-        'curriculum': '',
-      }, // Default values for CV
+      cv: data['cv'] ??
+          {
+            'experience': <String>{},
+            'skills': <String>{},
+            'attitudes': <String>{},
+            'curriculum': '',
+          },
+      // Default values for CV
       enrollmentYear: data['enrollmentYear'] ?? '',
       webpage: data['linkToWebpage'] ?? '',
       university: data['university'] ?? '',
@@ -64,7 +68,7 @@ class Student {
     String? location,
   }) async {
     final FirebaseAuth auth = FirebaseAuth.instance;
-    final FirebaseFirestore firestore = FirebaseFirestore.instance;
+    final FirestoreService firestoreService = FirestoreService();
 
     try {
       // Create user with Firebase Authentication
@@ -79,7 +83,7 @@ class Student {
       }
 
       //save student details in Firestore
-      await firestore.collection('student').doc(user.uid).set({
+      await firestoreService.setDocument('student', user.uid, {
         'uid': user.uid,
         'name': name,
         'surname': surname,
@@ -98,7 +102,8 @@ class Student {
       });
 
       //fetch the university id from the name
-      QuerySnapshot universityQuery = await firestore.collection('university').where('name', isEqualTo: university).get();
+      QuerySnapshot universityQuery =
+          await firestoreService.getDocumentFromName('university', university);
 
       //check this exists
       if (universityQuery.docs.isEmpty) {
@@ -109,7 +114,9 @@ class Student {
       DocumentSnapshot universityDoc = universityQuery.docs.first;
 
       //add student to university's students field
-      await firestore.collection('university').doc(universityDoc.id).update({'students': FieldValue.arrayUnion([user.uid]),});
+      await firestoreService.updateDocument('university', universityDoc.id, {
+        'students': FieldValue.arrayUnion([user.uid]),
+      });
 
       //no error
       return null;
@@ -124,15 +131,15 @@ class Student {
 
   // Get a list of universities
   static Stream<List<String>> getUniversities() {
-    return FirebaseFirestore.instance
-        .collection('university')
-        .snapshots()
-        .map((snapshot) => snapshot.docs.map((doc) => doc['name'].toString()).toList());
+    return FirebaseFirestore.instance.collection('university').snapshots().map(
+        (snapshot) =>
+            snapshot.docs.map((doc) => doc['name'].toString()).toList());
   }
+
   // Update Firestore with local data
   Future<void> updateFirestore(Map<String, dynamic> updatedData) async {
     try {
-      await _firestore.collection('student').doc(uid).update(updatedData);
+      await firestoreService.updateDocument('student', uid, updatedData);
 
       if (updatedData.containsKey('name')) {
         name = updatedData['name'];
@@ -170,10 +177,13 @@ class Student {
   }
 
   // Fetches and creates a Student instance corresponding to the user id passed as param
-  static Future<Student> fetchStudent(String uid) async {
+  static Future<Student> fetchStudent(
+      String uid, FirestoreService firestoreService) async {
     try {
       DocumentSnapshot<Map<String, dynamic>> snapshot =
-      await FirebaseFirestore.instance.collection('student').doc(uid).get();
+          await firestoreService.getDocument('student', uid);
+
+      //DocumentSnapshot<Map<String, dynamic>> snapshot = await FirebaseFirestore.instance.collection('student').doc(uid).get();
 
       if (!snapshot.exists) {
         throw Exception("Student document does not exist!");
@@ -202,7 +212,8 @@ class Student {
   //add an experience to the CV
   Future<void> addExperience(String experience) async {
     try {
-      cv['experience'] = Set<String>.from(cv['experience'] ?? {})..add(experience);
+      cv['experience'] = Set<String>.from(cv['experience'] ?? {})
+        ..add(experience);
       await updateFirestore({'cv': cv});
     } catch (e) {
       throw Exception("Error adding experience: $e");
@@ -240,13 +251,15 @@ class Student {
   }
 
   //fetches a student by a specific field and its value
-  static Future<Student> getStudentByField(String fieldName, dynamic value) async {
+  static Future<Student> getStudentByField(
+      String fieldName, dynamic value) async {
     try {
-      QuerySnapshot<Map<String, dynamic>> querySnapshot = await FirebaseFirestore.instance
-          .collection('student')
-          .where(fieldName, isEqualTo: value)
-          .limit(1)
-          .get();
+      QuerySnapshot<Map<String, dynamic>> querySnapshot =
+          await FirebaseFirestore.instance
+              .collection('student')
+              .where(fieldName, isEqualTo: value)
+              .limit(1)
+              .get();
 
       if (querySnapshot.docs.isEmpty) {
         throw Exception("No student found with $fieldName equal to $value");
@@ -261,33 +274,44 @@ class Student {
 
   //fetch the notification that are not yet read
   Stream<QuerySnapshot> getUnreadMessagesStream(String studentId) {
-    return _firestore
+    return firestoreService.getMessageSubcollecionWhere(
+        'message', 'application', studentId, 'isRead');
+    /*
         .collection('messages')
         .doc(studentId)
         .collection('application')
         .where('isRead', isEqualTo: false)
         .snapshots();
+     */
   }
 
   //fetch the notification from db
   Stream<QuerySnapshot> getMessagesStream(String studentId) {
-    return _firestore
+    return firestoreService.getMessageSubcollecionOrdered(
+        'message', 'application', studentId, 'timestamp');
+    /*
         .collection('messages')
         .doc(studentId)
         .collection('application')
         .orderBy('timestamp', descending: true)
         .snapshots();
+
+     */
   }
 
   //mark as read a message (update the field on db)
   Future<void> markMessageAsRead(String messageId) async {
     try {
-      await _firestore
+      await firestoreService.updateMessage(
+          'messages', uid, 'application', messageId, {'isRead': true});
+      /*
           .collection('messages')
           .doc(uid)
           .collection('application')
           .doc(messageId)
           .update({'isRead': true});
+
+     */
       print("Message $messageId marked as read.");
     } catch (e) {
       print("Error marking message as read: $e");

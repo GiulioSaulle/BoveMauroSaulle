@@ -65,7 +65,7 @@ class _InterviewCompanyPageState extends State<InterviewCompanyPage> {
       final userName = "${student!.name} ${student!.surname}";
 
       //call the joinMeeting method from videocall.dart
-      await joinMeeting(roomName, email, userName);
+      //await joinMeeting(roomName, email, userName);
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Video call started with ${student!.name}.')),

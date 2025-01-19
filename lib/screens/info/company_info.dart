@@ -114,6 +114,7 @@ class _CompanyInfoState extends State<CompanyInfo> {
                       style: TextStyle(fontWeight: FontWeight.bold),
                     ),
                     TextFormField(
+                      key: Key('webpage'),
                       controller: _webpageController,
                       decoration: const InputDecoration(hintText: 'Enter webpage'),
                       validator: (value) {

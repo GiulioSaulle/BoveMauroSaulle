@@ -13,6 +13,7 @@ import '../../screens/notification/student_notification.dart';
 //the time complexity is O(n), where n is the number of matching documents.
 Widget customDrawer(BuildContext context, Student student) {
   return Drawer(
+    key: Key("Student Drawer"),
     child: StreamBuilder<QuerySnapshot>(
       //call the stream fetch from model file
       stream: student.getUnreadMessagesStream(student.uid),

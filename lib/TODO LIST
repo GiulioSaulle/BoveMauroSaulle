@@ -1,9 +1,7 @@
 TODO:
     - refactor general code & commenting
     - matching algorithm => CLIP or GLOVE troppo grandi
-    - testing
-    - programmazione del interview ??
-    - add notification uni??
+    - add notification uni
     - aggiungi location a internship
 
 
@@ -14,7 +12,13 @@ TODO ADDITIONAL:
     - pdf view
     - make pages scrollable
     - add report bug drawer button
+    - programmazione del interview
 
+
+
+TODO TESTING:
+    WIDGET:
+        - internship creation: fai la coverage dell'error check
 
 
 

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../../models/internship.dart';
+import 'package:flutter_slidable/flutter_slidable.dart';
+
 
 class InternshipHeader extends StatelessWidget {
   final Internship internship;
@@ -72,41 +74,47 @@ class InternshipHeader extends StatelessWidget {
             style: TextStyle(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 2),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          Column(
             children: [
-              //is paid
-              Row(
-                children: [
-                  const Icon(Icons.attach_money, color: Colors.green),
-                  const SizedBox(width: 4),
-                  Text("Paid: ${internship.terms?['isPaid'] ? 'Yes' : 'No'}"),
-                ],
-              ),
-              if(internship.terms?['isPaid'] == true)
-                Text(
-                  "Paid: ${internship.terms?['paymentAmount']}",
-                  style: const TextStyle(fontWeight: FontWeight.bold),
+              Slidable(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    //is paid
+                    Row(
+                      children: [
+                        const Icon(Icons.attach_money, color: Colors.green),
+                        const SizedBox(width: 4),
+                        Text("Paid: ${internship.terms?['isPaid'] ? 'Yes' : 'No'}"),
+                      ],
+                    ),
+                    if(internship.terms?['isPaid'] == true)
+                      Text(
+                        "Paid: ${internship.terms?['paymentAmount']}",
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                    //mentorship
+                    Row(
+                      children: [
+                        const Icon(Icons.school, color: Colors.blue),
+                        const SizedBox(width: 4),
+                        Text("Mentorship: ${internship.terms?['providesMentorship']
+                            ? 'Yes'
+                            : 'No'}"),
+                      ],
+                    ),
+                    //training
+                    Row(
+                      children: [
+                        Icon(Icons.people, color: Colors.blue[200]),
+                        const SizedBox(width: 4),
+                        Text("Training: ${internship.terms?['providesTraining']
+                            ? 'Yes'
+                            : 'No'}"),
+                      ],
+                    ),
+                  ],
                 ),
-              //mentorship
-              Row(
-                children: [
-                  const Icon(Icons.school, color: Colors.blue),
-                  const SizedBox(width: 4),
-                  Text("Mentorship: ${internship.terms?['providesMentorship']
-                      ? 'Yes'
-                      : 'No'}"),
-                ],
-              ),
-              //training
-              Row(
-                children: [
-                  Icon(Icons.people, color: Colors.blue[200]),
-                  const SizedBox(width: 4),
-                  Text("Training: ${internship.terms?['providesTraining']
-                      ? 'Yes'
-                      : 'No'}"),
-                ],
               ),
             ],
           ),

@@ -85,7 +85,7 @@ Widget customDrawer(BuildContext context, University university) {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                      builder: (context) => universityInfo(
+                      builder: (context) => UniversityInfo(
                             university: university,
                           )),
                 );

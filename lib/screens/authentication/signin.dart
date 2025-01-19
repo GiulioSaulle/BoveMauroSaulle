@@ -32,7 +32,7 @@ class _SignInState extends State<SignIn> {
 
     try {
       //firebase auth function to sign in a user with email and password
-      UserCredential userCredential = await widget.authService.signInWithEmailAndPassword(
+      UserCredential userCredential = await FirebaseAuth.instance.signInWithEmailAndPassword(
         email: _emailController.text.trim(),
         password: _passwordController.text.trim(),
       );
@@ -43,19 +43,28 @@ class _SignInState extends State<SignIn> {
         context,
         MaterialPageRoute(builder: (context) => LoadingPage(authService: widget.authService,)),
       );
-    } catch (e) {
+    } on FirebaseAuthException catch (e) {
       //error handling from firebase auth function
       //if an error is caught, clear the textfields for email and password
-      print(e);
-        if (e == 'invalid-credential') {
-          _errorMessage = 'Email or password is incorrect, please retry with correct credentials.';
-          _emailController.clear();
-          _passwordController.clear();
-        } else {
-          _errorMessage = 'An unexpected error occurred. Please try again.';
-          _emailController.clear();
-          _passwordController.clear();
-        }
+      switch (e.code) {
+        case 'invalid-email':
+          _errorMessage = 'The email address is badly formatted.';
+          break;
+        case 'user-not-found':
+          _errorMessage = 'No user found for this email.';
+          break;
+        case 'wrong-password':
+          _errorMessage = 'Incorrect password provided.';
+          break;
+        case 'network-request-failed':
+          _errorMessage = 'Network error. Please try again.';
+          break;
+        default:
+          _errorMessage = 'An unexpected error occurred: Please try again.';
+      }
+      _emailController.clear();
+      _passwordController.clear();
+      print('Error: ${e.code}, Message: ${e.message}');
     } finally {
       setState(() {
         _isLoading = false;

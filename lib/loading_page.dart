@@ -19,10 +19,11 @@ import 'package:swe2/services/notification_services/messaging_service.dart';
 class LoadingPage extends StatefulWidget {
   User? user;
   final AuthService authService;
+  final FirestoreService firestoreService;
 
 
-  LoadingPage({super.key, this.user,   AuthService? authService,
-  }): authService=authService??AuthService();
+  LoadingPage({super.key, this.user, AuthService? authService, FirestoreService? firestoreService})
+      : authService=authService??AuthService(), firestoreService=firestoreService??FirestoreService();
 
   @override
   _LoadingPageState createState() => _LoadingPageState();
@@ -31,7 +32,6 @@ class LoadingPage extends StatefulWidget {
 //this uses the auth option of fireauth to create an authenticated user
 //also create a corresponding insance in the DB as a Doc with the same id as the user id
 class _LoadingPageState extends State<LoadingPage> {
-  late final FirestoreService _firestoreService = FirebaseFirestoreService();
   late final MessagingService _messagingService = FirebaseMessagingService();
 
   @override
@@ -52,7 +52,7 @@ class _LoadingPageState extends State<LoadingPage> {
           'platform': defaultTargetPlatform.toString(),
         };
 
-        await _firestoreService.setDocument('tokens', uid, tokenData);
+        await widget.firestoreService.setDocument('tokens', uid, tokenData);
         print('Token saved for user $uid');
 
       }
@@ -66,7 +66,7 @@ class _LoadingPageState extends State<LoadingPage> {
   //check the existence of a document in a given collection
   Future<bool> checkExistence(String collection, String uid) async {
     try {
-      DocumentSnapshot doc = await _firestoreService.getDocument(collection, uid);
+      DocumentSnapshot doc = await widget.firestoreService.getDocument(collection, uid);
       return doc.exists;
     } catch (e) {
       print("Error checking existence in $collection: $e");
@@ -90,7 +90,7 @@ class _LoadingPageState extends State<LoadingPage> {
       //check user role and navigate, if it exist, login
       //student
       if (await checkExistence('student', uid)) {
-        Student student = await Student.fetchStudent(uid);
+        Student student = await Student.fetchStudent(uid, widget.firestoreService);
         _redirectTo(StudentHomePage(student: student));
         return;
       }
@@ -99,14 +99,14 @@ class _LoadingPageState extends State<LoadingPage> {
       //university
       if (await checkExistence('university', uid)) {
         University university = await University.fetchUniversity(uid);
-        //_redirectTo(UniversityHomePage(university: university));
+        _redirectTo(UniversityHomePage(university: university));
         return;
       }
 
       //company
       if (await checkExistence('company', uid)) {
         Company company = await Company.fetchCompany(uid);
-        //_redirectTo(CompanyHomePage(company: company));
+        _redirectTo(CompanyHomePage(company: company));
         return;
       }
 

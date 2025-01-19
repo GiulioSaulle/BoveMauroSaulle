@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../models/company.dart';
 import '../models/university.dart';
+import 'firestore_service.dart';
 
 class CustomTabBar extends StatelessWidget {
   final TabController tabController;
@@ -151,7 +152,6 @@ Future<bool> currentUserIsCompany() async {
   }
 }
 
-
 Future<bool> currentUserIsUniversity() async {
   try {
     final university = await University.fetchUniversity(
@@ -160,6 +160,34 @@ Future<bool> currentUserIsUniversity() async {
   } catch (e) {
     print("Error checking if current user is a university: $e");
     return false;
+  }
+}
+
+Future<void> cleanUp({
+  required String email,
+  required String password,
+  required FirestoreService firestoreService,
+}) async {
+  try {
+    //delete the user from Firebase Authentication
+    User? user = (await FirebaseAuth.instance.signInWithEmailAndPassword(
+      email: email,
+      password: password,
+    )).user;
+
+    if (user != null) {
+      await user.delete();
+    }
+
+    //delete the user document from Firestore
+    final snapshot = await firestoreService.getDocument('student', user!.uid);
+    if (snapshot.exists) {
+      await firestoreService.deleteDocument('student', user.uid);
+    }
+
+    print('Cleanup completed: User and Firestore document deleted.');
+  } catch (e) {
+    print('Error during cleanup: $e');
   }
 }
 

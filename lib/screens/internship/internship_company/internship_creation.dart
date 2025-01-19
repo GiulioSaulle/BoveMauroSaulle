@@ -88,8 +88,6 @@
 
           await internship.createInternship(widget.company.uid);
 
-          //TODO refetch the internships to the homepage after updating it
-
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('Internship created successfully!')),
           );
@@ -259,6 +257,7 @@
               //payment amount
               if (_isPaid)
                 TextFormField(
+                  key: Key('amount'),
                   decoration: const InputDecoration(labelText: 'Payment Amount'),
                   keyboardType: TextInputType.number,
                   onChanged: (value) =>
