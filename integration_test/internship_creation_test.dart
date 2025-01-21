@@ -178,11 +178,13 @@ void main() {
       await tester.drag(find.byType(MaterialApp), const Offset(0.0, -300),);
       await Future.delayed(Duration(seconds: 2));
 
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle();
+
       //submit the internship form
-      final createButton = find.text('Create Internship');
+      final createButton = find.byType(ElevatedButton);
       await tester.tap(createButton);
       await tester.pumpAndSettle();
-      await Future.delayed(Duration(seconds: 3));
 
       //verify successful submission by snackbar
       //expect(find.text('Internship created successfully!'), findsOneWidget);

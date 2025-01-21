@@ -2,7 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:location_picker_text_field/open_street_location_picker.dart';
-import 'package:swe2/loading_page.dart';
+import 'package:swe2/services/loading_page.dart';
 
 import '../../models/university.dart';
 
@@ -22,7 +22,7 @@ class _SignUpUniversityState extends State<SignUpUniversity> {
   bool _isLoading = false;
   String? _errorMessage = '';
 
-  //TODO (if wanted)
+  //METHOD TO SEND REQUESTS TO ADMIN
   //sending pending request to be accepted by supervisor
   Future<void> _submitRequest() async {
     setState(() {

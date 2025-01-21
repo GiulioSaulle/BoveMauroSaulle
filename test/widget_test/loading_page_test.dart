@@ -9,7 +9,7 @@ import 'package:swe2/firebase_options.dart';
 import 'package:swe2/main.dart';
 import 'package:swe2/models/student.dart';
 import 'package:swe2/screens/authentication/signin.dart';
-import 'package:swe2/loading_page.dart';
+import 'package:swe2/services/loading_page.dart';
 import 'package:swe2/screens/home/student_homepage.dart';
 import 'package:swe2/services/auth_service.dart';
 import 'package:swe2/services/firestore_service.dart';

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:swe2/loading_page.dart';
+import 'package:swe2/services/loading_page.dart';
 import '../../services/auth_service.dart';
 import '../registration/signup.dart';
 

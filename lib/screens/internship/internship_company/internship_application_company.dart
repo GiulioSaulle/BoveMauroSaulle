@@ -91,15 +91,15 @@ class _CompanyInternshipStatusState extends State<CompanyInternshipStatus> {
     final remainingDays = cvDeadline.difference(now).inDays;
 
     //ensure the value is clamped between 0 and 1
-    return (remainingDays / totalDays).clamp(0.0, 1.0);
+    return 1 - (remainingDays / totalDays).clamp(0.0, 1.0);
   }
 
-  Color _getBarColor(double progress, ) {
+  Color _getBarColor(double progress) {
     //convert progress back to days for color decision
-    final remainingDays = (1 - progress) * 100; // Map progress to remaining days
-    if (remainingDays >= 100) {
+    print(progress);
+    if (progress <0.35) {
       return Colors.green;
-    } else if (remainingDays < 100 && remainingDays > 50) {
+    } else if (progress > 0.35 && progress <0.75) {
       return Colors.yellow;
     } else {
       return Colors.red;

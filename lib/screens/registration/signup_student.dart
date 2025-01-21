@@ -1,7 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:location_picker_text_field/open_street_location_picker.dart';
-import 'package:swe2/loading_page.dart';
+import 'package:swe2/services/loading_page.dart';
 
 import '../../models/student.dart';
 

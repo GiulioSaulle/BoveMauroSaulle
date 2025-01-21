@@ -82,13 +82,11 @@ class InternshipTile extends StatelessWidget {
   Color _getStatusColor(String status) {
     switch (status) {
       case 'CVcollection':
-        return Colors.orange;
+        return Colors.green;
       case 'Applied':
         return Colors.blue;
       case 'Interviewing':
         return Colors.orange;
-      case 'Accepted':
-        return Colors.purple;
       case 'Ongoing':
         return Colors.teal;
       case 'Completed':

@@ -3,11 +3,10 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:swe2/loading_page.dart';
+import 'package:swe2/services/loading_page.dart';
 import 'package:swe2/screens/authentication/signin.dart';
 import 'package:swe2/firebase_options.dart';
 import 'package:swe2/services/auth_service.dart';
-import 'package:swe2/test.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();

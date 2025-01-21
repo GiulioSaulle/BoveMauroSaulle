@@ -38,6 +38,10 @@ class InternshipHeader extends StatelessWidget {
             style: const TextStyle(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 2),
+          Text(
+            "Location: ${internship.location}",
+          ),
+          const SizedBox(height: 2),
           Wrap(
             spacing: 8.0,
             runSpacing: 4.0,
@@ -49,14 +53,18 @@ class InternshipHeader extends StatelessWidget {
             }).toList(),
           ),
           const SizedBox(height: 4),
-          Text(
-            "Start Date: ${_formatDate(startDate)}",
-            style: const TextStyle(fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            "End Date: ${_formatDate(endDate)}",
-            style: const TextStyle(fontWeight: FontWeight.bold),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              Text(
+                "Start Date: ${_formatDate(startDate)}",
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              Text(
+                "End Date: ${_formatDate(endDate)}",
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ],
           ),
           const SizedBox(height: 4),
           const Text(

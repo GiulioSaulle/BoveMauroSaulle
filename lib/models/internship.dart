@@ -17,6 +17,7 @@ class Internship {
   String employee;
   Map<String, dynamic>? terms;
   Map<String, dynamic>? benefits;
+  String location;
 
 
 
@@ -50,6 +51,7 @@ class Internship {
     required this.employee,
     this.terms,
     this.benefits,
+    required this.location,
   });
 
   Map<String, dynamic> toMap() {
@@ -69,6 +71,7 @@ class Internship {
       'employee': employee,
       'terms': terms,
       'benefits': benefits,
+      'location': location,
     };
   }
 
@@ -103,6 +106,7 @@ class Internship {
         'gymMembership': false,
         'others': [],
       },
+      location: data['location'] ?? '',
     );
   }
 

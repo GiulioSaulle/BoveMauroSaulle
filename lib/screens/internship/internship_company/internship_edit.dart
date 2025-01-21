@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
+import 'package:location_picker_text_field/open_street_location_picker.dart';
 import '../../../models/internship.dart';
 
 class EditInternshipPage extends StatefulWidget {
@@ -18,6 +19,7 @@ class _EditInternshipPageState extends State<EditInternshipPage> {
   late TextEditingController _descriptionController;
   late TextEditingController _applicationDomainController;
   late TextEditingController _taskController;
+  late TextEditingController _locationController;
   late List<String> _tasks;
   late String _selectedStatus;
   late DateTime _startingDate;
@@ -57,6 +59,7 @@ class _EditInternshipPageState extends State<EditInternshipPage> {
     _remoteWorkOption = widget.internship.benefits?['remoteWorkOption'] ?? false;
     _gymMembership = widget.internship.benefits?['gymMembership'] ?? false;
     _otherBenefits = List<String>.from(widget.internship.benefits?['others'] ?? []);
+    _locationController = TextEditingController(text:widget.internship.location);
   }
 
   Future<void> _updateInternship() async {
@@ -84,6 +87,7 @@ class _EditInternshipPageState extends State<EditInternshipPage> {
             'gymMembership': _gymMembership,
             'others': _otherBenefits,
           },
+          'location':_locationController.text.trim(),
         };
 
         await widget.internship.update(updatedInternship);
@@ -293,6 +297,18 @@ class _EditInternshipPageState extends State<EditInternshipPage> {
                   });
                 },
                 decoration: const InputDecoration(labelText: 'Status'),
+              ),
+
+              const SizedBox(height: 16),
+              //location
+              Container(
+                child: LocationPicker(
+                  label: "Location",
+                  controller: _locationController,
+                  onSelect: (data) {
+                    _locationController.text = data.displayname;
+                  },
+                ),
               ),
               const SizedBox(height: 32),
               ElevatedButton(

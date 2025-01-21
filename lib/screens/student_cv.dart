@@ -7,6 +7,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:swe2/decorators/drawers/student_drawer.dart';
 import 'package:swe2/models/student.dart';
 
+//this is used to modify cv by student
 class StudentCVPage extends StatefulWidget {
   final Student student;
 
@@ -22,7 +23,6 @@ class _StudentCVPageState extends State<StudentCVPage> {
   final TextEditingController _experienceController = TextEditingController();
   final TextEditingController _skillsController = TextEditingController();
   final TextEditingController _attitudesController = TextEditingController();
-
   List<String> _experiences = [];
   List<String> _skills = [];
   List<String> _attitudes = [];
@@ -35,6 +35,7 @@ class _StudentCVPageState extends State<StudentCVPage> {
     _initializeCVData();
   }
 
+  //initialize list data
   void _initializeCVData() {
     setState(() {
       _experiences = List<String>.from(widget.student.cv['experience'] ?? []);
@@ -43,6 +44,7 @@ class _StudentCVPageState extends State<StudentCVPage> {
     });
   }
 
+  //update cv data with ones from db
   Future<void> _updateCVData() async {
     if (_formKey.currentState!.validate()) {
       setState(() {
@@ -76,12 +78,14 @@ class _StudentCVPageState extends State<StudentCVPage> {
     }
   }
 
+  //upload the cv from button
   Future<void> _uploadPDF() async {
     setState(() {
       _isLoading = true;
     });
 
     try {
+      //THIS WORKS ON ANDROID NOT IN WEB
       FilePickerResult? result = await FilePicker.platform.pickFiles(
         type: FileType.custom,
         allowedExtensions: ['pdf'],

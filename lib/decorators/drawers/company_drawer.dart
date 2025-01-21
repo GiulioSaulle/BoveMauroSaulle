@@ -45,7 +45,13 @@ Widget customDrawer(BuildContext context, Company company) {
                 ListTile(
                   leading: const Icon(Icons.home),
                   title: const Text('Home'),
-                  onTap: () => CompanyHomePage(company: company),
+                  onTap: () =>
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => CompanyHomePage(company: company),
+                        ),
+                      ),
                 ),
                 //notification page
                 ListTile(

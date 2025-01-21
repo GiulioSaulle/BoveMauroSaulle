@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:swe2/loading_page.dart';
+import 'package:swe2/services/loading_page.dart';
 import 'package:swe2/models/student.dart';
 import 'package:swe2/screens/authentication/signin.dart';
 import 'package:swe2/screens/home/student_homepage.dart';
