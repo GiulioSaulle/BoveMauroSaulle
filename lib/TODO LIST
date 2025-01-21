@@ -1,10 +1,8 @@
 TODO:
     - refactor general code & commenting
-    - matching algorithm => CLIP or GLOVE troppo grandi
-    - add notification uni
-    - aggiungi location a internship
-    - university feedback
-
+    - add notification uni quando arriva un feedback a un internship seguito
+    - match algo message & highlight
+    - inserisci matching algo e db struct + tutte le funct di backend
 
 
 TODO ADDITIONAL:
@@ -15,6 +13,7 @@ TODO ADDITIONAL:
     - make pages scrollable
     - add report bug drawer button
     - programmazione del interview
+    - SISTEMA APPLICATION A INTERNSHIP
 
 
 
