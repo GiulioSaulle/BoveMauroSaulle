@@ -59,14 +59,45 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Students & Companies',
       theme: ThemeData(
-        primaryColor: Colors.white,
+        primarySwatch: Colors.blueGrey, // Change the primary color
+        scaffoldBackgroundColor: Colors.white, // Default background color
+        appBarTheme: AppBarTheme(
+          color: Colors.blueGrey[700], // AppBar background color
+          iconTheme: IconThemeData(color: Colors.white), // Icon color
+          titleTextStyle: TextStyle(color: Colors.white, fontSize: 20), // Title style
+        ),
+        drawerTheme: DrawerThemeData(
+          backgroundColor: Colors.blueGrey[50], // Drawer background color
+        ),
+        cardColor: Colors.white, // Default Card background
+        listTileTheme: ListTileThemeData(
+          tileColor: Colors.grey[200], // Background color for ListTile
+          selectedTileColor: Colors.blueGrey[100], // Selected tile color
+        ),
+        inputDecorationTheme: InputDecorationTheme(
+          fillColor: Colors.grey[100], // Background for TextField
+          filled: true,
+          focusedBorder: OutlineInputBorder(
+            borderSide: BorderSide(color: Colors.blueGrey),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderSide: BorderSide(color: Colors.grey),
+          ),
+        ),
+        bottomNavigationBarTheme: BottomNavigationBarThemeData(
+          backgroundColor: Colors.blueGrey[100], // Background for BottomNavigationBar
+          selectedItemColor: Colors.blueGrey[900], // Selected item color
+          unselectedItemColor: Colors.grey[600], // Unselected item color
+        ),
       ),
-      //charge loading page if user is not null => if user is already logged in
-      //charge sign in page if user has logged out or is his first time
+      // Charge loading page if user is already logged in
+      // Charge sign-in page if user has logged out or is visiting for the first time
       home: user != null ? LoadingPage(user: user!) : SignIn(),
       routes: {
         '/signIn': (context) => SignIn(),
       },
     );
   }
+
+
 }
