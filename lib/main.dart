@@ -89,6 +89,25 @@ class MyApp extends StatelessWidget {
           selectedItemColor: Colors.blueGrey[900], // Selected item color
           unselectedItemColor: Colors.grey[600], // Unselected item color
         ),
+        elevatedButtonTheme: ElevatedButtonThemeData(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Colors.blueGrey,  // Default background color
+            foregroundColor: Colors.white,     // Default text (and icon) color
+            // You can also configure additional properties like padding, shape, etc.
+          ),
+        ),
+
+        textButtonTheme: TextButtonThemeData(
+           style: TextButton.styleFrom(
+             foregroundColor: Colors.blueGrey,
+           ),
+        ),
+
+        outlinedButtonTheme: OutlinedButtonThemeData(
+           style: OutlinedButton.styleFrom(
+             foregroundColor: Colors.blueGrey,
+           ),
+        ),
       ),
       // Charge loading page if user is already logged in
       // Charge sign-in page if user has logged out or is visiting for the first time

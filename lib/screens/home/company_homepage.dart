@@ -162,6 +162,12 @@ class _CompanyHomePageState extends State<CompanyHomePage> with SingleTickerProv
                                 sortOption: _sortOption,
                               ), _updateSortOption),
                               isDense: true,
+                              style: const TextStyle(
+                                fontSize: 16, // Set text size
+                                color: Colors.blueGrey, // Dropdown text color
+                              ),
+                              dropdownColor: Colors.white, // Dropdown menu background color
+                              iconEnabledColor: Colors.blueGrey, // Dropdown icon color
                             ),
                           ),
                         ],
