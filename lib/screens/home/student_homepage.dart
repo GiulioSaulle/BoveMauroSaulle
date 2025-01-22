@@ -89,9 +89,7 @@ class _StudentHomePageState extends State<StudentHomePage>
           !(internship.status == 'Interviewing' && !(internship.applications.contains(widget.student.uid)))
       ))
           .toList();
-      print(_internships);
       _companies = companies;
-      print(_companies);
       _students = students;
       _universities = universities;
     });

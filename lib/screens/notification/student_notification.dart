@@ -24,7 +24,7 @@ class _StudentNotificationPageState extends State<StudentNotificationPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Notifications'),
+        title: const Text('Student Notifications'),
         centerTitle: true,
         actions: [
           //to delete messages
@@ -211,7 +211,7 @@ class _StudentNotificationPageState extends State<StudentNotificationPage> {
   }
 
   //clear all messages of the user
-  //COMPREHENDING the job offers
+  //COMPREHENDING the job offers and matches
   void _clearMessages() async {
     try {
       NotificationService notificationService = NotificationService();

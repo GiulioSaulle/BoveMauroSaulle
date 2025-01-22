@@ -265,7 +265,7 @@ class Internship {
     }
   }
 
-  // Retrieves a specific internship by ID
+  //retrieves a specific internship by ID
   static Future<Internship> getById(String id) async {
     try {
       DocumentSnapshot doc = await FirebaseFirestore.instance.collection('internships').doc(id).get();
@@ -276,6 +276,24 @@ class Internship {
       }
     } catch (e) {
       throw Exception("Error fetching internship: $e");
+    }
+  }
+
+  //retrieves title of internship by ID
+  static Future<String> getTitleById(String id) async {
+    try {
+      DocumentSnapshot<Map<String, dynamic>> doc = await FirebaseFirestore.instance
+          .collection('internships')
+          .doc(id)
+          .get();
+
+      if (doc.exists) {
+        return doc.data()?['title'] ?? 'No Title';
+      } else {
+        throw Exception("Internship with ID $id does not exist");
+      }
+    } catch (e) {
+      throw Exception("Error fetching internship title: $e");
     }
   }
 
