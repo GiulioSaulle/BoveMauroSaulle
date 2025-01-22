@@ -90,7 +90,7 @@ class _LoadingPageState extends State<LoadingPage> {
       //check user role and navigate, if it exist, login
       //student
       if (await checkExistence('student', uid)) {
-        Student student = await Student.fetchStudent(uid, widget.firestoreService);
+        Student student = await Student.fetchStudent(uid);
         _redirectTo(StudentHomePage(student: student));
         return;
       }
