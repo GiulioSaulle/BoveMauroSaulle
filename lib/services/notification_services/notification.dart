@@ -91,7 +91,7 @@ class NotificationService {
         //send notification to company
         await sendNotificationToCompany(
           companyId: companyId,
-          collection: 'companyMessages',
+          collection: 'application',
           title: 'New Application Received',
           message: 'A student has applied for the internship: $internshipTitle',
           sender: studentName,
@@ -145,7 +145,7 @@ class NotificationService {
         await FirebaseFirestore.instance
             .collection('messages')
             .doc(companyId)
-            .collection('companyMessages')
+            .collection('application')
             .add({
           'title': 'Application Withdrawn',
           'message': 'A student has retired from the internship: $internshipTitle',
@@ -229,4 +229,109 @@ class NotificationService {
     } catch (e) {
       throw Exception('Failed to clear messages');
     }
-  }}
+  }
+
+  //fetch matched internships for a student
+  Future<List<Map<String, dynamic>>> fetchMatchedInternships(String studentId) async {
+    try {
+      //retrieve match
+      DocumentSnapshot matchSnapshot = await _firestore.collection('match').doc(studentId).get();
+
+      //existence check
+      if (!matchSnapshot.exists) {
+        print('No matches found for student: $studentId');
+        return [];
+      }
+
+      //extract internships
+      List<dynamic> internshipIds = matchSnapshot['matches'];
+
+      //fetch details on internships
+      QuerySnapshot internshipsSnapshot = await _firestore
+          .collection('internships')
+          .where(FieldPath.documentId, whereIn: internshipIds)
+          .get();
+
+      return internshipsSnapshot.docs.map((doc) => doc.data() as Map<String, dynamic>).toList();
+    } catch (e) {
+      print('Error fetching matched internships for student: $e');
+      throw Exception('Failed to fetch matched internships');
+    }
+  }
+
+  //fetch matched students for a company
+  Future<List<Map<String, dynamic>>> fetchStudentsForInternship(String internshipId) async {
+    try {
+      // 1. Recupera i documenti di match per l'internship specificato
+      QuerySnapshot<Map<String, dynamic>> matchSnapshots = await FirebaseFirestore.instance
+          .collection('match')
+          .where('matches', arrayContains: internshipId)
+          .get();
+
+      if (matchSnapshots.docs.isEmpty) {
+        print('No students found for internship: $internshipId');
+        return [];
+      }
+
+      // 2. Estrai gli ID degli studenti associati
+      List<String> studentIds = matchSnapshots.docs.map((doc) => doc.id).toList();
+
+      // 3. Recupera i dettagli degli studenti utilizzando gli ID
+      QuerySnapshot<Map<String, dynamic>> studentSnapshots = await FirebaseFirestore.instance
+          .collection('student')
+          .where(FieldPath.documentId, whereIn: studentIds)
+          .get();
+
+      // 4. Restituisci i dati degli studenti
+      return studentSnapshots.docs.map((doc) => doc.data()).toList();
+    } catch (e) {
+      print('Error fetching students for internship: $e');
+      throw Exception('Failed to fetch students for internship.');
+    }
+  }
+
+  //retrieve the company ids in match
+  Future<List<String>> getMatchedInternships(String companyId) async {
+    try {
+      // Recupera gli ID degli internship della company
+      DocumentSnapshot<Map<String, dynamic>> companySnapshot =
+      await _firestore.collection('company').doc(companyId).get();
+
+      if (!companySnapshot.exists) {
+        print('Company not found: $companyId');
+        return [];
+      }
+
+      List<String> internshipIds = List<String>.from(companySnapshot.data()?['internshipIds'] ?? []);
+
+      if (internshipIds.isEmpty) {
+        print('No internships associated with company: $companyId');
+        return [];
+      }
+
+      // Cerca gli internship con status `CVcollection` tra quelli della company
+      QuerySnapshot<Map<String, dynamic>> internshipsSnapshot = await _firestore
+          .collection('internships')
+          .where(FieldPath.documentId, whereIn: internshipIds)
+          .where('status', isEqualTo: 'CVcollection')
+          .get();
+
+      if (internshipsSnapshot.docs.isEmpty) {
+        print('No internships in CVcollection status found for company.');
+        return [];
+      }
+
+      // Ritorna gli ID degli internship filtrati
+      return internshipsSnapshot.docs.map((doc) => doc.id).toList();
+    } catch (e) {
+      print('Error fetching matched internships: $e');
+      return [];
+    }
+  }
+
+
+
+}
+
+
+
