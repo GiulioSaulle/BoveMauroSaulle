@@ -59,64 +59,95 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Students & Companies',
       theme: ThemeData(
-        primarySwatch: Colors.blueGrey, // Change the primary color
-        scaffoldBackgroundColor: Colors.white, // Default background color
+        primarySwatch: Colors.teal, // Updated primary color
+        scaffoldBackgroundColor: Colors.grey[50], // Lighter background color for better contrast
         appBarTheme: AppBarTheme(
-          color: Colors.blueGrey[700], // AppBar background color
+          color: Colors.teal[700], // AppBar background color
           iconTheme: IconThemeData(color: Colors.white), // Icon color
           titleTextStyle: TextStyle(color: Colors.white, fontSize: 20), // Title style
         ),
         drawerTheme: DrawerThemeData(
-          backgroundColor: Colors.blueGrey[50], // Drawer background color
+          backgroundColor: Colors.white // Drawer background color
         ),
         cardColor: Colors.white, // Default Card background
         listTileTheme: ListTileThemeData(
-          tileColor: Colors.grey[200], // Background color for ListTile
-          selectedTileColor: Colors.blueGrey[100], // Selected tile color
+          tileColor: Colors.grey[100], // Background color for ListTile
+          selectedTileColor: Colors.teal[100], // Selected tile color
         ),
         inputDecorationTheme: InputDecorationTheme(
-          fillColor: Colors.grey[100], // Background for TextField
+          fillColor: Colors.grey[200], // Background for TextField
           filled: true,
           focusedBorder: OutlineInputBorder(
-            borderSide: BorderSide(color: Colors.blueGrey),
+            borderSide: BorderSide(color: Colors.teal),
           ),
           enabledBorder: OutlineInputBorder(
             borderSide: BorderSide(color: Colors.grey),
           ),
         ),
         bottomNavigationBarTheme: BottomNavigationBarThemeData(
-          backgroundColor: Colors.blueGrey[100], // Background for BottomNavigationBar
-          selectedItemColor: Colors.blueGrey[900], // Selected item color
+          backgroundColor: Colors.teal[50], // Background for BottomNavigationBar
+          selectedItemColor: Colors.teal[900], // Selected item color
           unselectedItemColor: Colors.grey[600], // Unselected item color
         ),
         elevatedButtonTheme: ElevatedButtonThemeData(
           style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.blueGrey,  // Default background color
+            backgroundColor: Colors.teal[700],  // Default background color
             foregroundColor: Colors.white,     // Default text (and icon) color
-            // You can also configure additional properties like padding, shape, etc.
           ),
         ),
-
         textButtonTheme: TextButtonThemeData(
-           style: TextButton.styleFrom(
-             foregroundColor: Colors.blueGrey,
-           ),
+          style: TextButton.styleFrom(
+            foregroundColor: Colors.teal[800], // Teal shade for text buttons
+          ),
         ),
-
         outlinedButtonTheme: OutlinedButtonThemeData(
-           style: OutlinedButton.styleFrom(
-             foregroundColor: Colors.blueGrey,
-           ),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: Colors.teal[700], // Teal shade for outlined buttons
+          ),
+        ),
+        tabBarTheme: TabBarTheme(
+          indicator: BoxDecoration(
+            color: Colors.teal[300], // Background color for the selected tab
+          ),
+          indicatorSize: TabBarIndicatorSize.tab, // Ensures the indicator spans the entire tab
+          labelColor: Colors.white, // Text color for the selected tab
+          unselectedLabelColor: Colors.teal[900], // Text color for unselected tabs
+          labelStyle: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.bold,
+          ), // Style for selected tab
+          unselectedLabelStyle: TextStyle(
+            fontSize: 12,
+          ), // Style for unselected tabs
+        ),
+        switchTheme: SwitchThemeData(
+          thumbColor: MaterialStateProperty.resolveWith((states) {
+            if (states.contains(MaterialState.selected)) {
+              return Colors.teal[700]; // Thumb color when switch is on
+            }
+            return Colors.grey; // Thumb color when switch is off
+          }),
+          trackColor: MaterialStateProperty.resolveWith((states) {
+            if (states.contains(MaterialState.selected)) {
+              return Colors.teal[300]; // Track color when switch is on
+            }
+            return Colors.grey[400]; // Track color when switch is off
+          }),
+          overlayColor: MaterialStateProperty.resolveWith((states) {
+            if (states.contains(MaterialState.pressed)) {
+              return Colors.teal.withOpacity(0.2); // Ripple effect on press
+            }
+            return null; // Default ripple effect
+          }),
         ),
       ),
-      // Charge loading page if user is already logged in
-      // Charge sign-in page if user has logged out or is visiting for the first time
       home: user != null ? LoadingPage(user: user!) : SignIn(),
       routes: {
         '/signIn': (context) => SignIn(),
       },
     );
   }
+
 
 
 }

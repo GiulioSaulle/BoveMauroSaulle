@@ -93,8 +93,7 @@ class _UniversityHomePageState extends State<UniversityHomePage>
     return Scaffold(
       extendBody: true,
       appBar: AppBar(
-        iconTheme: const IconThemeData(color: Colors.black),
-        backgroundColor: Colors.transparent,
+        iconTheme: const IconThemeData(color: Colors.white),
         centerTitle: true,
         title: const Text(''),
         bottom: PreferredSize(
@@ -128,7 +127,10 @@ class _UniversityHomePageState extends State<UniversityHomePage>
                         children: [
                           const Text(
                             'Sort by:',
-                            style: TextStyle(fontWeight: FontWeight.bold),
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white, // Change this to your desired color
+                            ),
                           ),
                           const SizedBox(width: 10),
                           Expanded(
@@ -149,10 +151,10 @@ class _UniversityHomePageState extends State<UniversityHomePage>
                               isDense: true,
                               style: const TextStyle(
                                 fontSize: 16, // Set text size
-                                color: Colors.black, // Dropdown text color
+                                color: Colors.white, // Dropdown text color
                               ),
-                              dropdownColor: Colors.white, // Dropdown menu background color
-                              iconEnabledColor: Colors.blueGrey, // Dropdown icon color
+                              dropdownColor: Colors.teal[800], // Dropdown menu background color
+                              iconEnabledColor: Colors.white, // Dropdown icon color
                             ),
                           ),
                         ],

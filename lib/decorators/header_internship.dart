@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import '../../../models/internship.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 
+import '../../../models/internship.dart';
 
 class InternshipHeader extends StatelessWidget {
   final Internship internship;
 
-  const InternshipHeader({super.key, required this.internship});
+  const InternshipHeader({Key? key, required this.internship}) : super(key: key);
 
   String _formatDate(DateTime date) {
     return DateFormat('dd/MM/yyyy').format(date);
@@ -15,33 +15,37 @@ class InternshipHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    DateTime startDate = internship.startingDate;
-    DateTime endDate = internship.endingDate;
-    List<String> tasks = internship.tasks;
+    final DateTime startDate = internship.startingDate;
+    final DateTime endDate = internship.endingDate;
+    final List<String> tasks = internship.tasks;
+    final terms = internship.terms ?? {};
+    final benefits = internship.benefits ?? {};
 
-    return SizedBox(
-      //2/5 of the screen height
-      height: MediaQuery.of(context).size.height * 0.4,
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(8.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          ///TITLE
           Center(
             child: Text(
               internship.title,
-              style: const TextStyle(fontWeight: FontWeight.bold, height: 2),
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
               textAlign: TextAlign.center,
             ),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: 8),
+
+          ///COMPANY & LOCATION
           Text(
             "Company: ${internship.companyName}",
             style: const TextStyle(fontWeight: FontWeight.bold),
           ),
-          const SizedBox(height: 2),
-          Text(
-            "Location: ${internship.location}",
-          ),
-          const SizedBox(height: 2),
+          const SizedBox(height: 4),
+          Text("Location: ${internship.location}"),
+          const SizedBox(height: 8),
+
+          ///TASKS
           Wrap(
             spacing: 8.0,
             runSpacing: 4.0,
@@ -52,141 +56,186 @@ class InternshipHeader extends StatelessWidget {
               );
             }).toList(),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 8),
+
+          ///START DATE / END DATE
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
               Text(
-                "Start Date: ${_formatDate(startDate)}",
+                "Start: ${_formatDate(startDate)}",
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
               Text(
-                "End Date: ${_formatDate(endDate)}",
+                "End: ${_formatDate(endDate)}",
                 style: const TextStyle(fontWeight: FontWeight.bold),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          const Text(
-            "Description:",
-            style: TextStyle(fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            internship.description,
-            style: const TextStyle(),
-          ),
-          const SizedBox(height: 2),
-          const Text(
-            "Terms:",
-            style: TextStyle(fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 2),
-          Column(
-            children: [
-              Slidable(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    //is paid
-                    Row(
-                      children: [
-                        const Icon(Icons.attach_money, color: Colors.green),
-                        const SizedBox(width: 4),
-                        Text("Paid: ${internship.terms?['isPaid'] ? 'Yes' : 'No'}"),
-                      ],
-                    ),
-                    if(internship.terms?['isPaid'] == true)
-                      Text(
-                        "Paid: ${internship.terms?['paymentAmount']}",
-                        style: const TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                    //mentorship
-                    Row(
-                      children: [
-                        const Icon(Icons.school, color: Colors.blue),
-                        const SizedBox(width: 4),
-                        Text("Mentorship: ${internship.terms?['providesMentorship']
-                            ? 'Yes'
-                            : 'No'}"),
-                      ],
-                    ),
-                    //training
-                    Row(
-                      children: [
-                        Icon(Icons.people, color: Colors.blue[200]),
-                        const SizedBox(width: 4),
-                        Text("Training: ${internship.terms?['providesTraining']
-                            ? 'Yes'
-                            : 'No'}"),
-                      ],
-                    ),
-                  ],
-                ),
               ),
             ],
           ),
           const SizedBox(height: 8),
+
+          ///DESCRIPTION
+          const Text(
+            "Description:",
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 4),
+          Text(internship.description),
+          const SizedBox(height: 16),
+
+          ///TERMS
+          const Text(
+            "Terms:",
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 8),
+
+          ///we wrap these rows in a Slidable if you still need that functionality
+          Slidable(
+            child: Column(
+              children: [
+                // --- Row 1 for Terms
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    // Paid or Not
+                    Row(
+                      children: [
+                        const Icon(Icons.attach_money, color: Colors.green),
+                        const SizedBox(width: 4),
+                        Text(
+                          "Paid: ${terms['isPaid'] == true ? 'Yes' : 'No'}",
+                        ),
+                      ],
+                    ),
+                    // If Paid, show Payment Amount
+                    if (terms['isPaid'] == true)
+                      Row(
+                        children: [
+                          const SizedBox(width: 8),
+                          Text(
+                            "Payment: ${terms['paymentAmount'] ?? ''}",
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                        ],
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+
+                // --- Row 2 for Terms
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    // Mentorship
+                    Row(
+                      children: [
+                        const Icon(Icons.school, color: Colors.blue),
+                        const SizedBox(width: 4),
+                        Text(
+                          "Mentorship: ${terms['providesMentorship'] == true ? 'Yes' : 'No'}",
+                        ),
+                      ],
+                    ),
+                    // Training
+                    Row(
+                      children: [
+                        Icon(Icons.people, color: Colors.blue[200]),
+                        const SizedBox(width: 4),
+                        Text(
+                          "Training: ${terms['providesTraining'] == true ? 'Yes' : 'No'}",
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+
+          ///BENEFITS
           const Text(
             "Benefits:",
             style: TextStyle(fontWeight: FontWeight.bold),
           ),
+          const SizedBox(height: 8),
           Column(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
+              // --- Row 1 for Benefits
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
+                  // Health Insurance
                   Row(
                     children: [
                       const Icon(Icons.health_and_safety, color: Colors.red),
                       const SizedBox(width: 4),
                       Text(
-                          "Health Insurance: ${internship.benefits?['healthInsurance']
-                              ? 'Yes'
-                              : 'No'}"),
+                        "Health: ${benefits['healthInsurance'] == true ? 'Yes' : 'No'}",
+                      ),
                     ],
                   ),
-                  //transportation
+                  // Transportation Allowance
                   Row(
                     children: [
                       const Icon(Icons.directions_car, color: Colors.orange),
                       const SizedBox(width: 4),
-                      Text("Transportation: ${internship
-                          .benefits?['transportationAllowance'] ? 'Yes' : 'No'}"),
-                    ],
-                  ),
-                  //remote work
-                  Row(
-                    children: [
-                      const Icon(Icons.computer, color: Colors.black),
-                      const SizedBox(width: 4),
-                      Text("Smart working: ${internship
-                          .benefits?['remoteWorkOption'] ? 'Yes' : 'No'}"),
-                    ],
-                  ),
-                  //gym membership
-                  Row(
-                    children: [
-                      const Icon(Icons.sports_gymnastics, color: Colors.black),
-                      const SizedBox(width: 4),
-                      Text("Gym membership: ${internship
-                          .benefits?['gymMembership'] ? 'Yes' : 'No'}"),
+                      Text(
+                        "Transport: ${benefits['transportationAllowance'] == true ? 'Yes' : 'No'}",
+                      ),
                     ],
                   ),
                 ],
               ),
-              //others
-              if (internship.benefits?['others'] != null && internship.benefits?['others'].isNotEmpty)
-                ...internship.benefits?['others'].map<Widget>((benefit) {
-                  return Row(
+              const SizedBox(height: 8),
+
+              // --- Row 2 for Benefits
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  // Remote Work
+                  Row(
                     children: [
-                      const Icon(Icons.add, color: Colors.grey),
+                      const Icon(Icons.computer, color: Colors.black),
                       const SizedBox(width: 4),
-                      Text(benefit),
+                      Text(
+                        "Remote: ${benefits['remoteWorkOption'] == true ? 'Yes' : 'No'}",
+                      ),
                     ],
-                  );
-                }).toList(),          ],
+                  ),
+                  // Gym membership
+                  Row(
+                    children: [
+                      const Icon(Icons.sports_gymnastics, color: Colors.black),
+                      const SizedBox(width: 4),
+                      Text(
+                        "Gym: ${benefits['gymMembership'] == true ? 'Yes' : 'No'}",
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 8),
+
+              // Additional "others"
+              if (benefits['others'] != null && benefits['others'].isNotEmpty)
+                ...List<Widget>.from(
+                  benefits['others'].map<Widget>(
+                        (otherBenefit) => Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 2.0),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.add, color: Colors.grey),
+                          const SizedBox(width: 4),
+                          Expanded(child: Text(otherBenefit)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+            ],
           ),
         ],
       ),

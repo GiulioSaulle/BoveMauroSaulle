@@ -118,7 +118,7 @@ class StudentTile extends StatelessWidget {
           borderRadius: BorderRadius.circular(10.0),
           boxShadow: [
             BoxShadow(
-              color: Colors.grey.withOpacity(0.5),
+              color: Colors.grey,
               blurRadius: 5,
               spreadRadius: 2,
               offset: const Offset(0, 3),
@@ -157,7 +157,7 @@ class UniversityTile extends StatelessWidget {
           borderRadius: BorderRadius.circular(10.0),
           boxShadow: [
             BoxShadow(
-              color: Colors.grey.withOpacity(0.5),
+              color: Colors.grey,
               blurRadius: 5,
               spreadRadius: 2,
               offset: const Offset(0, 3),
@@ -203,7 +203,7 @@ class CompanyTile extends StatelessWidget {
           borderRadius: BorderRadius.circular(10.0),
           boxShadow: [
             BoxShadow(
-              color: Colors.grey.withOpacity(0.5),
+              color: Colors.grey,
               blurRadius: 5,
               spreadRadius: 2,
               offset: const Offset(0, 3),

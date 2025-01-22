@@ -210,7 +210,7 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
                                         }
                                       },
                                       child: const Text('View CV',
-                                        style: TextStyle(fontSize: 18, color: Colors.black),
+                                        style: TextStyle(fontSize: 18, color: Colors.white),
                                       ),
                                     ),
                                   ),
@@ -235,7 +235,6 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
                         alignment: Alignment.bottomCenter,
                         child: ElevatedButton(
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.green,
                             padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8),

@@ -221,7 +221,7 @@ class _SignUpStudentState extends State<SignUpStudent> {
                         onPressed: _signUp,
                         child: const Text(
                           'Sign Up',
-                          style: TextStyle(color: Colors.black),
+                          style: TextStyle(color: Colors.white),
                         ),
                       ),
                 const SizedBox(height: 20),
