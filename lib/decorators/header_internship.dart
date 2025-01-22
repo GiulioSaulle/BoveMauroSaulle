@@ -26,7 +26,7 @@ class InternshipHeader extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ///TITLE
+          //title
           Center(
             child: Text(
               internship.title,
@@ -36,7 +36,7 @@ class InternshipHeader extends StatelessWidget {
           ),
           const SizedBox(height: 8),
 
-          ///COMPANY & LOCATION
+          //company and location
           Text(
             "Company: ${internship.companyName}",
             style: const TextStyle(fontWeight: FontWeight.bold),
@@ -45,7 +45,7 @@ class InternshipHeader extends StatelessWidget {
           Text("Location: ${internship.location}"),
           const SizedBox(height: 8),
 
-          ///TASKS
+          //task
           Wrap(
             spacing: 8.0,
             runSpacing: 4.0,
@@ -58,7 +58,7 @@ class InternshipHeader extends StatelessWidget {
           ),
           const SizedBox(height: 8),
 
-          ///START DATE / END DATE
+          //start date and end date
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
@@ -74,7 +74,7 @@ class InternshipHeader extends StatelessWidget {
           ),
           const SizedBox(height: 8),
 
-          ///DESCRIPTION
+          //description
           const Text(
             "Description:",
             style: TextStyle(fontWeight: FontWeight.bold),
@@ -83,14 +83,14 @@ class InternshipHeader extends StatelessWidget {
           Text(internship.description),
           const SizedBox(height: 16),
 
-          ///TERMS
+          //terms
           const Text(
             "Terms:",
             style: TextStyle(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
 
-          ///we wrap these rows in a Slidable if you still need that functionality
+          //we wrap these rows in a Slidable if you still need that functionality
           Slidable(
             child: Column(
               children: [

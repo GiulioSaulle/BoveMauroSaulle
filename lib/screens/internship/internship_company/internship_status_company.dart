@@ -70,7 +70,8 @@ class _InternshipCompanyDetailPageState
         title: const Text("Internship Details"),
         leading: const BackButton(),
       ),
-      body: Center(
+      body:
+      Center(
         child: Padding(
           padding: const EdgeInsets.all(16.0),
           child: Center(
@@ -131,6 +132,8 @@ class _InternshipCompanyDetailPageState
           ),
         ),
       ),
+
+
       bottomNavigationBar: widget.internship.status != "Archived"
           ? Padding(
               padding: const EdgeInsets.all(16.0),

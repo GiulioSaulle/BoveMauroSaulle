@@ -19,102 +19,185 @@ class StudentNotificationPage extends StatefulWidget {
 
 class _StudentNotificationPageState extends State<StudentNotificationPage> {
   final User? user = FirebaseAuth.instance.currentUser;
+  final NotificationService _notificationService = NotificationService();
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Student Notifications'),
-        centerTitle: true,
-        actions: [
-          //to delete messages
-          IconButton(
-            icon: const Icon(Icons.delete),
-            onPressed: _clearMessages,
-            tooltip: 'Clear Messages',
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Student Notifications'),
+          centerTitle: true,
+          actions: [
+            //to delete messages
+            IconButton(
+              icon: const Icon(Icons.delete),
+              onPressed: _clearMessages,
+              tooltip: 'Clear Messages',
+            ),
+          ],
+          bottom: const TabBar(
+            labelColor: Colors.white,
+            unselectedLabelColor: Colors.white70,
+            indicatorColor: Colors.white,
+            tabs: [
+              Tab(icon: Icon(Icons.message), text: 'Messages'),
+              Tab(icon: Icon(Icons.work), text: 'Matches'),
+            ],
           ),
-        ],
-
+        ),
+        drawer: customDrawer(context, widget.student),
+        body: TabBarView(
+          children: [
+            //messages
+            _buildMessagesTab(),
+            //matches
+            _buildMatchesTab(),
+          ],
+        ),
       ),
-      drawer: customDrawer(context, widget.student),
-      //get the stream of messages for this student
-      body: StreamBuilder<QuerySnapshot>(
-        stream: widget.student.getMessagesStream(widget.student.uid),
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-            return const Center(
-              child: Text(
-                'You have no messages',
-                style: TextStyle(fontSize: 18, color: Colors.grey),
+    );
+  }
+
+  //build the messages tab
+  Widget _buildMessagesTab() {
+    //get the stream of messages for this student
+    return StreamBuilder<QuerySnapshot>(
+      stream: widget.student.getMessagesStream(widget.student.uid),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+          return const Center(
+            child: Text(
+              'You have no messages',
+              style: TextStyle(fontSize: 18, color: Colors.grey),
+            ),
+          );
+        }
+
+        //define messages
+        final messages = snapshot.data!.docs;
+
+        //widget builder of list of messages
+        return ListView.builder(
+          itemCount: messages.length,
+          itemBuilder: (context, index) {
+            final message = messages[index].data() as Map<String, dynamic>;
+            final isRead = message['isRead'] ?? false;
+            final timestamp = message['timestamp'] != null
+                ? (message['timestamp'] as Timestamp).toDate()
+                : null;
+            final formattedDate = timestamp != null
+                ? DateFormat('dd/MM/yyyy HH:mm').format(timestamp)
+                : 'Unknown Date';
+
+            //tile constructor
+            return ListTile(
+              title: Text(
+                message['title'] ?? '',
+                style: TextStyle(
+                  fontWeight: isRead ? FontWeight.normal : FontWeight.bold,
+                  color: isRead ? Colors.grey : Colors.black,
+                ),
               ),
-            );
-          }
-
-          //define messages
-          final messages = snapshot.data!.docs;
-
-          //widget builder of list of messages
-          return ListView.builder(
-            itemCount: messages.length,
-            itemBuilder: (context, index) {
-              final message = messages[index].data() as Map<String, dynamic>;
-              final isRead = message['isRead'] ?? false;
-              final timestamp = message['timestamp'] != null
-                  ? (message['timestamp'] as Timestamp).toDate()
-                  : null;
-              final formattedDate = timestamp != null
-                  ? DateFormat('dd/MM/yyyy HH:mm').format(timestamp)
-                  : 'Unknown Date';
-
-              //tile constructor
-              return ListTile(
-                title: Text(
-                  message['title'] ?? '',
-                  style: TextStyle(
-                    fontWeight: isRead ? FontWeight.normal : FontWeight.bold,
-                    color: isRead ? Colors.grey : Colors.black,
+              subtitle: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  //message
+                  Text(
+                    message['message'] ?? '',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                ),
-                subtitle: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    //message
-                    Text(
-                      message['message'] ?? '',
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 4),
-                    //date
-                    Text(
-                      'Date: $formattedDate',
-                      style: const TextStyle(fontSize: 12, color: Colors.grey),
-                    ),
-                  ],
-                ),
-                //sender
-                trailing: Text(
-                    'from:\n' + message['sender'] ?? '',
+                  const SizedBox(height: 4),
+                  //date
+                  Text(
+                    'Date: $formattedDate',
+                    style: const TextStyle(fontSize: 12, color: Colors.grey),
+                  ),
+                ],
+              ),
+              //sender
+              trailing: Text(
+                'from:\n' + message['sender'] ?? '',
                 style: const TextStyle(fontSize: 12, color: Colors.grey),
               ),
               onTap: () {
-                  //when tapped, the message is rendered opaque
-                  widget.student.markMessageAsRead(messages[index].id);
-                  _showMessageDetails(context, message);
-                  },
-              );
-            },
+                //when tapped, the message is rendered opaque
+                widget.student.markMessageAsRead(messages[index].id);
+                _showMessageDetails(context, message);
+              },
+            );
+          },
+        );
+      },
+    );
+  }
+
+  //build the matches tab
+  Widget _buildMatchesTab() {
+    //fetch matched internships for the student
+    return FutureBuilder<List<Map<String, dynamic>>>(
+      future: _notificationService.fetchMatchedInternships(widget.student.uid),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (snapshot.hasError || !snapshot.hasData || snapshot.data!.isEmpty) {
+          return const Center(
+            child: Text(
+              'No matches found for you.',
+              style: TextStyle(fontSize: 18, color: Colors.grey),
+            ),
           );
-        },
+        }
+
+        //define internships
+        final internships = snapshot.data!;
+
+        //widget builder of list of matches
+        return ListView.builder(
+          itemCount: internships.length,
+          itemBuilder: (context, index) {
+            final internship = internships[index];
+            final internshipTitle = internship['title'] ?? 'No Title';
+            final internshipDescription = internship['description'] ?? 'No Description';
+
+            return ListTile(
+              leading: const Icon(Icons.work),
+              title: Text(internshipTitle),
+              subtitle: Text(internshipDescription),
+              onTap: () => _showInternshipDetails(context, internship),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  //show details about internship
+  void _showInternshipDetails(BuildContext context, Map<String, dynamic> internship) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(internship['title'] ?? 'No Title'),
+        content: Text(internship['description'] ?? 'No Description'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Close'),
+          ),
+        ],
       ),
     );
   }
 
   //accept the position and start the internship
   Future<void> _acceptPosition(Map<String, dynamic> message) async {
+    //existing logic remains unchanged
     try {
       NotificationService notificationService = NotificationService();
       String internshipId = message['internshipId'];

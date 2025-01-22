@@ -1,10 +1,11 @@
 TODO:
     - refactor general code & commenting
     - add notification uni quando arriva un feedback a un internship seguito
-    - match algo message & highlight
+    - match algo highlight
     - inserisci matching algo e db struct + tutte le funct di backend
     - Cambiare dropdown menu dello studente per averlo largo come company e university
     - internship_modification_test non passato.
+
 
 
 TODO ADDITIONAL:
