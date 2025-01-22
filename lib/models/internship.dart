@@ -164,6 +164,87 @@ class Internship {
     }
   }
 
+  //used by students who wants to apply to the internship
+  Future<void> apply(String studentId) async {
+    try {
+      //fetch document from Firestore
+      DocumentSnapshot doc = await FirebaseFirestore.instance
+          .collection('internships')
+          .doc(id)
+          .get();
+
+      if (!doc.exists) {
+        throw Exception("Internship document not found.");
+      }
+
+      //applications array
+      List<String> applications = List<String>.from(doc['applications'] ?? []);
+
+      //add caller to the array (if not already present)
+      if (!applications.contains(studentId)) {
+        applications.add(studentId);
+
+        //update firestore with new array
+        await FirebaseFirestore.instance
+            .collection('internships')
+            .doc(id)
+            .update({'applications': applications});
+
+        //update local object
+        //for consistency
+        this.applications = applications;
+
+        //print check
+        print('Student $studentId applied successfully.');
+      } else {
+        print('Student $studentId has already applied.');
+      }
+    } catch (e) {
+      throw Exception("Error applying student to internship: $e");
+    }
+  }
+
+  //used by students who wants to retire from the internship
+  Future<void> retire(String studentId) async {
+    try {
+      //fetch document from Firestore
+      DocumentSnapshot doc = await FirebaseFirestore.instance
+          .collection('internships')
+          .doc(id)
+          .get();
+
+      if (!doc.exists) {
+        throw Exception("Internship document not found.");
+      }
+
+      //applications array
+      List<String> applications = List<String>.from(doc['applications'] ?? []);
+
+      //remove caller from array (if present)
+      if (applications.contains(studentId)) {
+        applications.remove(studentId);
+
+        //update firestore with new array
+        await FirebaseFirestore.instance
+            .collection('internships')
+            .doc(id)
+            .update({'applications': applications});
+
+        //update local object
+        //for consistency
+        this.applications = applications;
+
+        //print check
+        print('Student $studentId retired successfully.');
+      } else {
+        print('Student $studentId is not in the applications list.');
+      }
+    } catch (e) {
+      throw Exception("Error retiring student from internship: $e");
+    }
+  }
+
+
   //update terms on block
   Future<void> updateTerms(Map<String, dynamic> newTerms) async {
     try {
