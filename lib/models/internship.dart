@@ -128,6 +128,7 @@ class Internship {
 
   Future<void> update(Map<String, dynamic> updatedData) async {
     try {
+      print(updatedData);
       //update database
       await _firestore.collection('internships').doc(id).update(updatedData);
 
@@ -145,6 +146,9 @@ class Internship {
       if (updatedData.containsKey('cvCollectionDeadline')) {
         cvCollectionDeadline = (updatedData['cvCollectionDeadline'] as Timestamp).toDate();
       }
+      if (updatedData.containsKey('creationDate')) {
+        creationDate = (updatedData['creationDate'] as Timestamp).toDate();
+      }
       if (updatedData.containsKey('status')) status = updatedData['status'];
       if (updatedData.containsKey('companyId')) companyId = updatedData['companyId'];
       //this shouldn't be used
@@ -154,6 +158,7 @@ class Internship {
         applications = List<String>.from(updatedData['applications']);
       }
       if (updatedData.containsKey('employee')) employee = updatedData['employee'];
+      if (updatedData.containsKey('location')) location = updatedData['location'];
     } catch (e) {
       throw Exception("Error updating internship: $e");
     }

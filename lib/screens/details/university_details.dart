@@ -24,7 +24,7 @@ class UniversityDetailPage extends StatelessWidget {
     List<Student> students = [];
     for (String studentId in university.students) {
       try {
-        Student student = await Student.fetchStudent(studentId, firestoreService);
+        Student student = await Student.fetchStudent(studentId);
         students.add(student);
       } catch (e) {
         debugPrint('Error fetching student with ID $studentId: $e');

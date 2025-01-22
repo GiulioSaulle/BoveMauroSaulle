@@ -113,7 +113,7 @@ void main() {
         .thenAnswer((_) async => mockDocumentSnapshot);
 
     // Mock Student.fetchStudent to return a valid Student
-    when(Student.fetchStudent('student123', mockFirestoreService)).thenAnswer((_) async {
+    /*when(Student.fetchStudent('student123', mockFirestoreService)).thenAnswer((_) async {
       return Student(
         uid: 'student123',
         name: 'Test Student',
@@ -128,6 +128,8 @@ void main() {
         location: '',
       );
     });
+
+     */
 
 
     // Build the LoadingPage widget
