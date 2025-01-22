@@ -167,6 +167,12 @@ class _StudentHomePageState extends State<StudentHomePage>
                               ),
                           _updateSortOption),
                       isDense: true,
+                      style: const TextStyle(
+                        fontSize: 16, // Set text size
+                        color: Colors.black, // Dropdown text color
+                      ),
+                      dropdownColor: Colors.white, // Dropdown menu background color
+                      iconEnabledColor: Colors.blueGrey, // Dropdown icon color
                     ),
                   ],
                 ),

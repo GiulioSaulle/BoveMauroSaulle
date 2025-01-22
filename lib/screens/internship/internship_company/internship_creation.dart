@@ -204,6 +204,19 @@ class _CreateInternshipPageState extends State<CreateInternshipPage> {
                     initialDate: _startingDate,
                     firstDate: DateTime.now(),
                     lastDate: DateTime(2100),
+                    builder: (BuildContext context, Widget? child) {
+                      return Theme(
+                        data: Theme.of(context).copyWith(
+                          dialogBackgroundColor: Colors.blueGrey[50], // Custom background color
+                          colorScheme: ColorScheme.light(
+                            primary: Colors.teal, // Header background color
+                            onPrimary: Colors.white, // Header text color
+                            onSurface: Colors.black, // Body text color
+                          ),
+                        ),
+                        child: child!,
+                      );
+                    },
                   );
                   if (date != null) {
                     setState(() {
@@ -213,6 +226,7 @@ class _CreateInternshipPageState extends State<CreateInternshipPage> {
                 },
               ),
               const SizedBox(height: 16),
+
 
               ListTile(
                 title: Text(_monthsToAdd != null
@@ -225,6 +239,19 @@ class _CreateInternshipPageState extends State<CreateInternshipPage> {
                     initialDate: _startingDate,
                     firstDate: _startingDate,
                     lastDate: DateTime(2100),
+                    builder: (BuildContext context, Widget? child) {
+                      return Theme(
+                        data: Theme.of(context).copyWith(
+                          dialogBackgroundColor: Colors.blueGrey[50], // Custom background color
+                          colorScheme: ColorScheme.light(
+                            primary: Colors.teal, // Header background color
+                            onPrimary: Colors.white, // Header text color
+                            onSurface: Colors.black, // Body text color
+                          ),
+                        ),
+                        child: child!,
+                      );
+                    },
                   );
                   if (date != null) {
                     setState(() {
@@ -232,6 +259,7 @@ class _CreateInternshipPageState extends State<CreateInternshipPage> {
                       _monthsToAdd = null;
                     });
                   }
+
                 },
               ),
               TextFormField(
@@ -244,6 +272,7 @@ class _CreateInternshipPageState extends State<CreateInternshipPage> {
                     _endingDate = null;
                   });
                 },
+
               ),
               const SizedBox(height: 16),
 
@@ -257,7 +286,21 @@ class _CreateInternshipPageState extends State<CreateInternshipPage> {
                     initialDate: _cvCollectionDeadline,
                     firstDate: DateTime.now(),
                     lastDate: DateTime(2100),
+                    builder: (BuildContext context, Widget? child) {
+                      return Theme(
+                        data: Theme.of(context).copyWith(
+                          dialogBackgroundColor: Colors.blueGrey[50], // Custom background color
+                          colorScheme: ColorScheme.light(
+                            primary: Colors.teal, // Header background color
+                            onPrimary: Colors.white, // Header text color
+                            onSurface: Colors.black, // Body text color
+                          ),
+                        ),
+                        child: child!,
+                      );
+                    },
                   );
+
                   if (date != null) {
                     setState(() {
                       _cvCollectionDeadline = date;
