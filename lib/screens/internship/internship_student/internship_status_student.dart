@@ -62,6 +62,9 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
   //handle application by student to internship
   Future<void> _apply() async {
     try {
+      //call the model method
+      await widget.internship.apply(widget.studentId);
+
       //notify the application to the company
       await _notificationService.notifyApplication(
         internshipId: widget.internship.id,
@@ -69,22 +72,12 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
         internshipTitle: widget.internship.title,
       );
 
-      //add the application to the internship
-      await widget.internship.update({
-        'applications': FieldValue.arrayUnion([widget.studentId]),
-      });
-
-      //change local state of application
+      //change state
       setState(() {
         _isApplied = true;
       });
 
-      //add interaction applied
-      await addInteraction(
-          studentId: widget.studentId,
-          internshipId: widget.internship.id,
-          action: 'applied');
-
+      //scaffold message
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Applied successfully')),
       );
@@ -96,17 +89,15 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
   //handle retirement by student form internship
   Future<void> _retire() async {
     try {
+      //call the model method
+      await widget.internship.retire(widget.studentId);
+
       //notify the retirement to the company
       await _notificationService.notifyWithdrawal(
         internshipId: widget.internship.id,
         studentId: widget.studentId,
         internshipTitle: widget.internship.title,
       );
-
-      //remove the application
-      await widget.internship.update({
-        'applications': FieldValue.arrayRemove([widget.studentId]),
-      });
 
       //change local state of application
       setState(() {
