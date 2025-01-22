@@ -21,14 +21,11 @@ class _SignUpState extends State<SignUp> {
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: AppBar(
-        backgroundColor: Colors.white,
         centerTitle: true,
         title: const Text(
           'Choose your role',
-          style: TextStyle(color: Colors.black),
         ),
       ),
-      backgroundColor: Colors.white,
       body: Center(
         child: Column(
           //used to center the buttons

@@ -85,14 +85,11 @@ class _SignUpStudentState extends State<SignUpStudent> {
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: AppBar(
-        backgroundColor: Colors.white,
         centerTitle: true,
         title: const Text(
           'Student',
-          style: TextStyle(color: Colors.black),
         ),
       ),
-      backgroundColor: Colors.white,
       body: SafeArea(
         child: SingleChildScrollView(
           child: Padding(
@@ -138,7 +135,7 @@ class _SignUpStudentState extends State<SignUpStudent> {
                   decoration: const InputDecoration(
                       labelText: 'Name',
                       labelStyle: TextStyle(color: Colors.black),
-                      fillColor: Colors.black),
+                      fillColor: Colors.white),
                 ),
                 SizedBox(height: deviceHeight * 0.05),
                 //surname
@@ -148,7 +145,7 @@ class _SignUpStudentState extends State<SignUpStudent> {
                   decoration: const InputDecoration(
                       labelText: 'Surname',
                       labelStyle: TextStyle(color: Colors.black),
-                      fillColor: Colors.black),
+                      fillColor: Colors.white),
                 ),
                 SizedBox(height: deviceHeight * 0.05),
                 //using a stream to autofill universities
@@ -204,7 +201,7 @@ class _SignUpStudentState extends State<SignUpStudent> {
                   decoration: const InputDecoration(
                       labelText: 'Email',
                       labelStyle: TextStyle(color: Colors.black),
-                      fillColor: Colors.black),
+                      fillColor: Colors.white),
                 ),
                 SizedBox(height: deviceHeight * 0.05),
                 //password
@@ -214,7 +211,7 @@ class _SignUpStudentState extends State<SignUpStudent> {
                   decoration: const InputDecoration(
                       labelText: 'Password',
                       labelStyle: TextStyle(color: Colors.black),
-                      fillColor: Colors.black),
+                      fillColor: Colors.white),
                   obscureText: true,
                 ),
                 const SizedBox(height: 20),

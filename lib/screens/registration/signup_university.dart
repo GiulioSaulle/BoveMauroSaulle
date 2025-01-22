@@ -106,14 +106,11 @@ class _SignUpUniversityState extends State<SignUpUniversity> {
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: AppBar(
-        backgroundColor: Colors.white,
         centerTitle: true,
         title: const Text(
           'University',
-          style: TextStyle(color: Colors.black),
         ),
       ),
-      backgroundColor: Colors.white,
       body: SafeArea(
         child: SingleChildScrollView(
           child: Padding(
@@ -157,7 +154,7 @@ class _SignUpUniversityState extends State<SignUpUniversity> {
                   decoration: const InputDecoration(
                       labelText: 'Name of the University',
                       labelStyle: TextStyle(color: Colors.black),
-                      fillColor: Colors.black),
+                      fillColor: Colors.white),
                 ),
                 Padding(padding: EdgeInsets.only(top: deviceHeight * 0.05)),
                 TextField(
@@ -166,7 +163,7 @@ class _SignUpUniversityState extends State<SignUpUniversity> {
                   decoration: const InputDecoration(
                       labelText: 'Email',
                       labelStyle: TextStyle(color: Colors.black),
-                      fillColor: Colors.black),
+                      fillColor: Colors.white),
                 ),
                 Padding(padding: EdgeInsets.only(top: deviceHeight * 0.05)),
                 TextField(
@@ -175,7 +172,7 @@ class _SignUpUniversityState extends State<SignUpUniversity> {
                   decoration: const InputDecoration(
                       labelText: 'Password',
                       labelStyle: TextStyle(color: Colors.black),
-                      fillColor: Colors.black),
+                      fillColor: Colors.white),
                   obscureText: true,
                 ),
                 Padding(padding: EdgeInsets.only(top: deviceHeight * 0.05)),
@@ -185,7 +182,7 @@ class _SignUpUniversityState extends State<SignUpUniversity> {
                   decoration: const InputDecoration(
                       labelText: 'Web page',
                       labelStyle: TextStyle(color: Colors.black),
-                      fillColor: Colors.black),
+                      fillColor: Colors.white),
                 ),
                 const SizedBox(height: 20),
                 _isLoading

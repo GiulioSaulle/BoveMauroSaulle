@@ -53,7 +53,7 @@ class _SignInState extends State<SignIn> {
         case 'user-not-found':
           _errorMessage = 'No user found for this email.';
           break;
-        case 'wrong-password':
+        case 'invalid-credential':
           _errorMessage = 'Incorrect password provided.';
           break;
         case 'network-request-failed':
@@ -79,11 +79,6 @@ class _SignInState extends State<SignIn> {
     double deviceWidth = MediaQuery.of(context).size.width;
 
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        centerTitle: true,
-        title: const Text('Login', style: TextStyle(color: Colors.black),),
-      ),
       backgroundColor: Colors.white,
       body: Padding(
         //center image padded
@@ -126,7 +121,6 @@ class _SignInState extends State<SignIn> {
                   : ElevatedButton(
                     onPressed: _signIn,
                     child: Text('Login',
-                      style: const TextStyle(color: Colors.black),
                       key:  Key("LoginButton"),
                     ),
               ),

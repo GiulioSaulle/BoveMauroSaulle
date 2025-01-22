@@ -147,6 +147,12 @@ class _UniversityHomePageState extends State<UniversityHomePage>
                               ],
                               onChanged: (value) {},
                               isDense: true,
+                              style: const TextStyle(
+                                fontSize: 16, // Set text size
+                                color: Colors.blueGrey, // Dropdown text color
+                              ),
+                              dropdownColor: Colors.white, // Dropdown menu background color
+                              iconEnabledColor: Colors.blueGrey, // Dropdown icon color
                             ),
                           ),
                         ],
