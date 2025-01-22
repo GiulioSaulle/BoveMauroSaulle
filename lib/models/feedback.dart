@@ -2,7 +2,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 class CompanyFeedbackModel {
   final String internshipId;
-  final String companyId;
   final double punctuality;
   final double skillLevel;
   final double workEthic;
@@ -11,7 +10,6 @@ class CompanyFeedbackModel {
 
   CompanyFeedbackModel({
     required this.internshipId,
-    required this.companyId,
     required this.punctuality,
     required this.skillLevel,
     required this.workEthic,
@@ -23,7 +21,6 @@ class CompanyFeedbackModel {
   Map<String, dynamic> toMap() {
     return {
       'internshipId': internshipId,
-      'companyId': companyId,
       'punctuality': punctuality,
       'skillLevel': skillLevel,
       'workEthic': workEthic,
@@ -32,21 +29,25 @@ class CompanyFeedbackModel {
     };
   }
 
-  // Save feedback to Firestore
-  Future<void> save() async {
+  //save feedback to db
+  Future<void> save(String internshipId) async {
     try {
-      await FirebaseFirestore.instance.collection('company_feedback').add(toMap());
+      //save the feedback to the specified subcollection
+      await FirebaseFirestore.instance
+          .collection('feedback')
+          .doc(internshipId)
+          .collection('company_feedback')
+          .add(toMap());
     } catch (e) {
       throw Exception('Error saving feedback: $e');
     }
   }
 
-  // Create FeedbackModel from Firestore document
+  //create FeedbackModel from Firestore document
   factory CompanyFeedbackModel.fromDocument(DocumentSnapshot doc) {
     final data = doc.data() as Map<String, dynamic>;
     return CompanyFeedbackModel(
       internshipId: data['internshipId'],
-      companyId: data['companyId'],
       punctuality: data['punctuality'],
       skillLevel: data['skillLevel'],
       workEthic: data['workEthic'],
@@ -56,11 +57,12 @@ class CompanyFeedbackModel {
   }
 
   // Fetch all feedback for a specific company
-  static Future<List<CompanyFeedbackModel>> fetchFeedbackForCompany(String companyId) async {
+  static Future<List<CompanyFeedbackModel>> fetchFeedbackForCompany(String internshipId) async {
     try {
       final querySnapshot = await FirebaseFirestore.instance
+          .collection('feedback')
+          .doc(internshipId)
           .collection('company_feedback')
-          .where('companyId', isEqualTo: companyId)
           .get();
 
       return querySnapshot.docs
@@ -104,10 +106,15 @@ class StudentFeedbackModel {
     };
   }
 
-  // Save feedback to Firestore
-  Future<void> updateFirestore() async {
+  //save feedback to db
+  Future<void> save(String internshipId) async {
     try {
-      await FirebaseFirestore.instance.collection('student_feedback').add(toMap());
+      //save the feedback to the specified subcollection
+      await FirebaseFirestore.instance
+          .collection('feedback')
+          .doc(internshipId)
+          .collection('student_feedback')
+          .add(toMap());
     } catch (e) {
       throw Exception('Error saving feedback: $e');
     }
@@ -127,12 +134,13 @@ class StudentFeedbackModel {
     );
   }
 
-  // Fetch all feedback for a specific student
-  static Future<List<StudentFeedbackModel>> fetchFeedbackForStudent(String studentId) async {
+  //fetch feedback for student
+  static Future<List<StudentFeedbackModel>> fetchFeedbackForStudent(String internshipId) async {
     try {
       final querySnapshot = await FirebaseFirestore.instance
+          .collection('feedback')
+          .doc(internshipId)
           .collection('student_feedback')
-          .where('studentId', isEqualTo: studentId)
           .orderBy('date')
           .get();
 

@@ -23,7 +23,6 @@ class _FeedbackCompanyState extends State<FeedbackCompany> {
       // Create feedback object
       final feedback = CompanyFeedbackModel(
         internshipId: widget.internshipId,
-        companyId: widget.companyId,
         punctuality: _punctualityRating,
         skillLevel: _skillLevelRating,
         workEthic: _workEthicRating,
@@ -32,7 +31,7 @@ class _FeedbackCompanyState extends State<FeedbackCompany> {
       );
 
       // Save feedback using the model
-      await feedback.save();
+      await feedback.save(widget.internshipId);
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Feedback submitted successfully.')),

@@ -33,14 +33,21 @@ class _InternshipCompanyDetailPageState
   //load feedback data for the internship
   Future<void> _loadFeedbackData() async {
     try {
-      if (widget.internship.status == "Terminated" ||
-          widget.internship.status == "Archived") {
-        studentFeedback = await StudentFeedbackModel.fetchFeedbackForStudent(
+      //if internship ended, the company can see the feedbacks given by student
+      if (widget.internship.status == "Terminated" || widget.internship.status == "Archived") {
+        final studentFeedbackData = await StudentFeedbackModel
+            .fetchFeedbackForStudent(
             widget.internship.id);
-        companyFeedback = await CompanyFeedbackModel.fetchFeedbackForCompany(
-            widget.internship.id);
-        setState(() {});
+        setState(() {
+          studentFeedback = studentFeedbackData;
+        });
       }
+        final companyFeedbackData = await CompanyFeedbackModel.fetchFeedbackForCompany(
+            widget.internship.id);
+      print(companyFeedbackData);
+        setState(() {
+            companyFeedback = companyFeedbackData;
+        });
     } catch (e) {
       print('Error loading feedback: $e');
     }

@@ -33,7 +33,7 @@ class _FeedbackStudentState extends State<FeedbackStudent> {
       );
 
       // Save feedback using the model
-      await feedback.updateFirestore();
+      await feedback.save(widget.internshipId);
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Feedback submitted successfully.')),
