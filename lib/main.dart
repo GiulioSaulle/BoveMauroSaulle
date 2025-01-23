@@ -67,15 +67,15 @@ class MyApp extends StatelessWidget {
           titleTextStyle: TextStyle(color: Colors.white, fontSize: 20), // Title style
         ),
         drawerTheme: DrawerThemeData(
-          backgroundColor: Colors.white // Drawer background color
+          backgroundColor: Colors.white
         ),
-        cardColor: Colors.white, // Default Card background
+        cardColor: Colors.white,
         listTileTheme: ListTileThemeData(
-          tileColor: Colors.grey[100], // Background color for ListTile
-          selectedTileColor: Colors.teal[100], // Selected tile color
+          tileColor: Colors.white,
+          selectedTileColor: Colors.teal[100],
         ),
         inputDecorationTheme: InputDecorationTheme(
-          fillColor: Colors.grey[200], // Background for TextField
+          fillColor: Colors.grey[200],
           filled: true,
           focusedBorder: OutlineInputBorder(
             borderSide: BorderSide(color: Colors.teal),

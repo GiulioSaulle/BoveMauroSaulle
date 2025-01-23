@@ -59,29 +59,26 @@ class _InternshipCompanyDetailPageState
         length: 2,
         child: Scaffold(
           body: NestedScrollView(
-            headerSliverBuilder:
-                (BuildContext context, bool innerBoxIsScrolled) {
+            headerSliverBuilder: (BuildContext context, bool innerBoxIsScrolled) {
               return [
+                //appbar
                 SliverAppBar(
                   pinned: true,
                   title: const Text("Internship Details"),
                   centerTitle: true,
                   leading: const BackButton(), // Add leading back button
                 ),
+                //header scrollable
                 SliverToBoxAdapter(
                   child: Container(
-                    color: Colors.white, // Background for the header
-                    padding: const EdgeInsets.all(16.0),
                     child: InternshipHeader(internship: widget.internship),
                   ),
                 ),
+                //tabs
                 SliverPersistentHeader(
                   pinned: true,
                   delegate: _SliverTabBarDelegate(
                     const TabBar(
-                      labelColor: Colors.black,
-                      unselectedLabelColor: Colors.grey,
-                      indicatorColor: Colors.blue,
                       tabs: [
                         Tab(text: "Student Feedback"),
                         Tab(text: "Company Feedback"),
@@ -165,7 +162,7 @@ class _SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
   Widget build(
       BuildContext context, double shrinkOffset, bool overlapsContent) {
     return Container(
-      color: Colors.white, // Add background color to TabBar
+      color: Colors.white,
       child: tabBar,
     );
   }
