@@ -21,9 +21,7 @@ class InternshipHeader extends StatelessWidget {
     final terms = internship.terms ?? {};
     final benefits = internship.benefits ?? {};
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(8.0),
-      child: Column(
+    return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           //title
@@ -238,7 +236,6 @@ class InternshipHeader extends StatelessWidget {
             ],
           ),
         ],
-      ),
     );
   }
 }

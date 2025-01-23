@@ -34,20 +34,22 @@ class _InternshipCompanyDetailPageState
   Future<void> _loadFeedbackData() async {
     try {
       //if internship ended, the company can see the feedbacks given by student
-      if (widget.internship.status == "Terminated" || widget.internship.status == "Archived") {
-        final studentFeedbackData = await StudentFeedbackModel
-            .fetchFeedbackForStudent(
-            widget.internship.id);
+      if (widget.internship.status == "Terminated" ||
+          widget.internship.status == "Archived") {
+        final studentFeedbackData =
+            await StudentFeedbackModel.fetchFeedbackForStudent(
+                widget.internship.id);
         setState(() {
           studentFeedback = studentFeedbackData;
         });
       }
-        final companyFeedbackData = await CompanyFeedbackModel.fetchFeedbackForCompany(
-            widget.internship.id);
+      final companyFeedbackData =
+          await CompanyFeedbackModel.fetchFeedbackForCompany(
+              widget.internship.id);
       print(companyFeedbackData);
-        setState(() {
-            companyFeedback = companyFeedbackData;
-        });
+      setState(() {
+        companyFeedback = companyFeedbackData;
+      });
     } catch (e) {
       print('Error loading feedback: $e');
     }
@@ -60,103 +62,123 @@ class _InternshipCompanyDetailPageState
 
   @override
   Widget build(BuildContext context) {
-    DateTime startDate = widget.internship.startingDate;
-    DateTime endDate = widget.internship.endingDate;
-    List<String> tasks = widget.internship.tasks;
-
-    return Scaffold(
-      appBar: AppBar(
-        centerTitle: true,
-        title: const Text("Internship Details"),
-        leading: const BackButton(),
-      ),
-      body:
-      Center(
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Center(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                InternshipHeader(internship: widget.internship),
-                const SizedBox(height: 4),
-                DefaultTabController(
-                  length: 2,
-                  child: Expanded(
-                    child: Column(
-                      children: [
-                        const TabBar(
-                          tabs: [
-                            Tab(text: "Student Feedback"),
-                            Tab(text: "Company Feedback"),
-                          ],
-                        ),
-                        Expanded(
-                          child: TabBarView(
-                            children: [
-                              studentFeedback.isEmpty
-                                  ? const Center(
-                                      child:
-                                          Text("No student feedback available"))
-                                  : ListView.builder(
-                                      itemCount: studentFeedback.length,
-                                      itemBuilder: (context, index) {
-                                        return buildStudentFeedbackCard(
-                                          feedback: studentFeedback[index],
-                                          studentFeedback: studentFeedback,
-                                        );
-                                      },
-                                    ),
-                              companyFeedback.isEmpty
-                                  ? const Center(
-                                      child:
-                                          Text("No company feedback available"))
-                                  : ListView.builder(
-                                      itemCount: companyFeedback.length,
-                                      itemBuilder: (context, index) {
-                                        return buildCompanyFeedbackCard(
-                                          feedback: companyFeedback[index],
-                                          companyFeedback: companyFeedback,
-                                        );
-                                      },
-                                    ),
-                            ],
-                          ),
-                        ),
+    return DefaultTabController(
+        length: 2,
+        child: Scaffold(
+          body: NestedScrollView(
+            headerSliverBuilder:
+                (BuildContext context, bool innerBoxIsScrolled) {
+              return [
+                SliverAppBar(
+                  pinned: true,
+                  title: const Text("Internship Details"),
+                  centerTitle: true,
+                  leading: const BackButton(), // Add leading back button
+                ),
+                SliverToBoxAdapter(
+                  child: Container(
+                    color: Colors.white, // Background for the header
+                    padding: const EdgeInsets.all(16.0),
+                    child: InternshipHeader(internship: widget.internship),
+                  ),
+                ),
+                SliverPersistentHeader(
+                  pinned: true,
+                  delegate: _SliverTabBarDelegate(
+                    const TabBar(
+                      labelColor: Colors.black,
+                      unselectedLabelColor: Colors.grey,
+                      indicatorColor: Colors.blue,
+                      tabs: [
+                        Tab(text: "Student Feedback"),
+                        Tab(text: "Company Feedback"),
                       ],
                     ),
                   ),
                 ),
+              ];
+            },
+            body: TabBarView(
+              children: [
+                studentFeedback.isEmpty
+                    ? const Center(
+                        child: Text("No student feedback available"),
+                      )
+                    : ListView.builder(
+                        itemCount: studentFeedback.length,
+                        itemBuilder: (context, index) {
+                          return buildStudentFeedbackCard(
+                            feedback: studentFeedback[index],
+                            studentFeedback: studentFeedback,
+                          );
+                        },
+                      ),
+                companyFeedback.isEmpty
+                    ? const Center(
+                        child: Text("No company feedback available"),
+                      )
+                    : ListView.builder(
+                        itemCount: companyFeedback.length,
+                        itemBuilder: (context, index) {
+                          return buildCompanyFeedbackCard(
+                            feedback: companyFeedback[index],
+                            companyFeedback: companyFeedback,
+                          );
+                        },
+                      ),
               ],
             ),
           ),
-        ),
-      ),
-
-
-      bottomNavigationBar: widget.internship.status != "Archived"
-          ? Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: ElevatedButton(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => FeedbackCompany(
-                        internshipId: widget.internship.id,
-                        companyId: widget.companyId,
-                      ),
+          bottomNavigationBar: widget.internship.status != "Archived"
+              ? Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: ElevatedButton(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => FeedbackCompany(
+                            internshipId: widget.internship.id,
+                            companyId: widget.companyId,
+                          ),
+                        ),
+                      );
+                    },
+                    style:
+                        ElevatedButton.styleFrom(backgroundColor: Colors.green),
+                    child: const Text(
+                      "Give Feedback",
+                      style: TextStyle(color: Colors.white),
                     ),
-                  );
-                },
-                style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
-                child: const Text(
-                  "Give Feedback",
-                  style: TextStyle(color: Colors.white),
-                ),
-              ),
-            )
-          : null,
+                  ),
+                )
+              : null,
+        ));
+  }
+}
+
+class _SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
+  final TabBar tabBar;
+
+  _SliverTabBarDelegate(this.tabBar);
+
+  @override
+  double get minExtent => tabBar.preferredSize.height;
+
+  @override
+  double get maxExtent => tabBar.preferredSize.height;
+
+  @override
+  Widget build(
+      BuildContext context, double shrinkOffset, bool overlapsContent) {
+    return Container(
+      color: Colors.white, // Add background color to TabBar
+      child: tabBar,
     );
+  }
+
+  @override
+  bool shouldRebuild(covariant SliverPersistentHeaderDelegate oldDelegate) {
+    return false;
   }
 }
