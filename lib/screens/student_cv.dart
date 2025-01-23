@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'dart:convert';
 import 'dart:io';
@@ -18,7 +17,6 @@ class StudentCVPage extends StatefulWidget {
 }
 
 class _StudentCVPageState extends State<StudentCVPage> {
-  final FirebaseAuth _auth = FirebaseAuth.instance;
   final _formKey = GlobalKey<FormState>();
   final TextEditingController _experienceController = TextEditingController();
   final TextEditingController _skillsController = TextEditingController();
@@ -36,12 +34,19 @@ class _StudentCVPageState extends State<StudentCVPage> {
   }
 
   //initialize list data
-  void _initializeCVData() {
-    setState(() {
-      _experiences = List<String>.from(widget.student.cv['experience'] ?? []);
-      _skills = List<String>.from(widget.student.cv['skills'] ?? []);
-      _attitudes = List<String>.from(widget.student.cv['attitudes'] ?? []);
-    });
+  void _initializeCVData() async{
+    try {
+      final updatedStudent = await Student.fetchStudent(widget.student.uid);
+
+      setState(() {
+        _experiences = List<String>.from(updatedStudent.cv['experience'] ?? []);
+        _skills = List<String>.from(updatedStudent.cv['skills'] ?? []);
+        _attitudes = List<String>.from(updatedStudent.cv['attitudes'] ?? []);
+      });
+    }catch (e){
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error fetching CV data: $e')),);
+    }
   }
 
   //update cv data with ones from db
@@ -93,7 +98,6 @@ class _StudentCVPageState extends State<StudentCVPage> {
       );
 
       if (result != null) {
-
         String? path = result.files.single.path;
 
         if (path == null) return;
@@ -101,7 +105,6 @@ class _StudentCVPageState extends State<StudentCVPage> {
         File file = File(path);
         List<int> fileBytes = await file.readAsBytes();
         String base64File = base64Encode(fileBytes);
-
 
         await FirebaseFirestore.instance
             .collection('student')
@@ -139,133 +142,139 @@ class _StudentCVPageState extends State<StudentCVPage> {
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Form(
-          key: _formKey,
-          child: ListView(
-            children: [
-              // Experience
-              const Text(
-                'Experience:',
-                style: TextStyle(fontWeight: FontWeight.bold),
-              ),
-              ..._experiences.map((experience) => ListTile(
-                title: Text('- $experience'),
-                trailing: IconButton(
-                  icon: const Icon(Icons.delete, color: Colors.red),
-                  onPressed: () {
-                    setState(() {
-                      _experiences.remove(experience);
-                    });
-                  },
-                ),
-              )),
-              TextFormField(
-                controller: _experienceController,
-                decoration: const InputDecoration(hintText: 'Add experience'),
-              ),
-              ElevatedButton(
-                onPressed: () {
-                  if (_experienceController.text.isNotEmpty) {
-                    setState(() {
-                      _experiences.add(_experienceController.text.trim());
-                      _experienceController.clear();
-                    });
-                  }
-                },
-                child: const Text('Add Experience'),
-              ),
-              const SizedBox(height: 16),
+              padding: const EdgeInsets.all(16.0),
+              child: Form(
+                key: _formKey,
+                child: ListView(
+                  children: [
+                    //experience
+                    const Text(
+                      'Experience:',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    ..._experiences.map((experience) => ListTile(
+                          title: Text('- $experience'),
+                          trailing: IconButton(
+                            icon: const Icon(Icons.delete, color: Colors.red),
+                            onPressed: () {
+                              setState(() {
+                                _experiences.remove(experience);
+                              });
+                            },
+                          ),
+                        )),
+                    TextFormField(
+                      controller: _experienceController,
+                      decoration:
+                          const InputDecoration(hintText: 'Add experience'),
+                    ),
+                    ElevatedButton(
+                      onPressed: () {
+                        if (_experienceController.text.isNotEmpty) {
+                          setState(() {
+                            _experiences.add(_experienceController.text.trim());
+                            _experienceController.clear();
+                          });
+                        }
+                      },
+                      child: const Text('Add Experience'),
+                    ),
+                    const SizedBox(height: 16),
 
-              // Skills
-              const Text(
-                'Skills:',
-                style: TextStyle(fontWeight: FontWeight.bold),
-              ),
-              ..._skills.map((skill) => ListTile(
-                title: Text('- $skill'),
-                trailing: IconButton(
-                  icon: const Icon(Icons.delete, color: Colors.red),
-                  onPressed: () {
-                    setState(() {
-                      _skills.remove(skill);
-                    });
-                  },
-                ),
-              )),
-              TextFormField(
-                controller: _skillsController,
-                decoration: const InputDecoration(hintText: 'Add skill'),
-              ),
-              ElevatedButton(
-                onPressed: () {
-                  if (_skillsController.text.isNotEmpty) {
-                    setState(() {
-                      _skills.add(_skillsController.text.trim());
-                      _skillsController.clear();
-                    });
-                  }
-                },
-                child: const Text('Add Skill'),
-              ),
-              const SizedBox(height: 16),
+                    //skills
+                    const Text(
+                      'Skills:',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    ..._skills.map((skill) => ListTile(
+                          title: Text('- $skill'),
+                          trailing: IconButton(
+                            icon: const Icon(Icons.delete, color: Colors.red),
+                            onPressed: () {
+                              setState(() {
+                                _skills.remove(skill);
+                              });
+                            },
+                          ),
+                        )),
+                    TextFormField(
+                      controller: _skillsController,
+                      decoration: const InputDecoration(hintText: 'Add skill'),
+                    ),
+                    ElevatedButton(
+                      onPressed: () {
+                        if (_skillsController.text.isNotEmpty) {
+                          setState(() {
+                            _skills.add(_skillsController.text.trim());
+                            _skillsController.clear();
+                          });
+                        }
+                      },
+                      child: const Text('Add Skill'),
+                    ),
+                    const SizedBox(height: 16),
 
-              // Attitudes
-              const Text(
-                'Attitudes:',
-                style: TextStyle(fontWeight: FontWeight.bold),
-              ),
-              ..._attitudes.map((attitude) => ListTile(
-                title: Text('- $attitude'),
-                trailing: IconButton(
-                  icon: const Icon(Icons.delete, color: Colors.red),
-                  onPressed: () {
-                    setState(() {
-                      _attitudes.remove(attitude);
-                    });
-                  },
-                ),
-              )),
-              TextFormField(
-                controller: _attitudesController,
-                decoration: const InputDecoration(hintText: 'Add attitude'),
-              ),
-              ElevatedButton(
-                onPressed: () {
-                  if (_attitudesController.text.isNotEmpty) {
-                    setState(() {
-                      _attitudes.add(_attitudesController.text.trim());
-                      _attitudesController.clear();
-                    });
-                  }
-                },
-                child: const Text('Add Attitude'),
-              ),
-              const SizedBox(height: 32),
+                    //attitudes
+                    const Text(
+                      'Attitudes:',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    ..._attitudes.map((attitude) => ListTile(
+                          title: Text('- $attitude'),
+                          trailing: IconButton(
+                            icon: const Icon(Icons.delete, color: Colors.red),
+                            onPressed: () {
+                              setState(() {
+                                _attitudes.remove(attitude);
+                              });
+                            },
+                          ),
+                        )),
+                    TextFormField(
+                      controller: _attitudesController,
+                      decoration:
+                          const InputDecoration(hintText: 'Add attitude'),
+                    ),
+                    ElevatedButton(
+                      onPressed: () {
+                        if (_attitudesController.text.isNotEmpty) {
+                          setState(() {
+                            _attitudes.add(_attitudesController.text.trim());
+                            _attitudesController.clear();
+                          });
+                        }
+                      },
+                      child: const Text('Add Attitude'),
+                    ),
+                    const SizedBox(height: 32),
 
-              // PDF Upload
-              ElevatedButton(
-                onPressed: _uploadPDF,
-                child: const Text("Upload PDF Curriculum"),
-              ),
-              if (_cvMessage != null)
-                Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: Text(
-                    _cvMessage!,
-                    style: const TextStyle(color: Colors.green),
-                  ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        //PDF Upload
+                        ElevatedButton(
+                          onPressed: _uploadPDF,
+                          child: const Text("Upload PDF Curriculum"),
+                        ),
+                        if (_cvMessage != null)
+                          Padding(
+                            padding: const EdgeInsets.all(8.0),
+                            child: Text(
+                              _cvMessage!,
+                              style: const TextStyle(color: Colors.green),
+                            ),
+                          ),
+                        //save Button
+                        ElevatedButton(
+                          onPressed: _updateCVData,
+                          child: const Text("Save CV"),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
-
-              // Save Button
-              ElevatedButton(
-                onPressed: _updateCVData,
-                child: const Text("Save CV"),
               ),
-            ],
-          ),
-        ),
-      ),
+            ),
     );
   }
 }

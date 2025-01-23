@@ -4,7 +4,6 @@ import 'package:intl/intl.dart';
 import '../../../decorators/header_internship.dart';
 import '../../../models/feedback.dart';
 import '../../../models/internship.dart';
-import '../../../services/matching_algorithm_statistical.dart';
 import '../../../services/notification_services/notification.dart';
 import '../../feedback/feedback_student.dart';
 import '../../../decorators/card.dart';
@@ -137,9 +136,6 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
   @override
   Widget build(BuildContext context) {
     DateTime cvDeadline = widget.internship.cvCollectionDeadline;
-    DateTime startDate = widget.internship.startingDate;
-    DateTime endDate = widget.internship.endingDate;
-    List<String> tasks = widget.internship.tasks;
 
     return Scaffold(
       appBar: AppBar(

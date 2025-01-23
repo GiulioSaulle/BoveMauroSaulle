@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import '../../../decorators/card.dart';
 import '../../../decorators/header_internship.dart';
 import '../../../models/feedback.dart';
@@ -46,18 +45,12 @@ class _InternshipCompanyDetailPageState
       final companyFeedbackData =
           await CompanyFeedbackModel.fetchFeedbackForCompany(
               widget.internship.id);
-      print(companyFeedbackData);
       setState(() {
         companyFeedback = companyFeedbackData;
       });
     } catch (e) {
       print('Error loading feedback: $e');
     }
-  }
-
-  // Format the date
-  String _formatDate(DateTime date) {
-    return DateFormat('dd/MM/yyyy').format(date);
   }
 
   @override
