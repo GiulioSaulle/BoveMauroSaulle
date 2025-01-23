@@ -1,12 +1,9 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:swe2/firebase_options.dart';
 import 'package:swe2/main.dart';
-
 import 'package:integration_test/integration_test.dart';
-
 import 'package:swe2/screens/home/student_homepage.dart';
 
 
@@ -48,38 +45,74 @@ void main() {
       await tester.pumpAndSettle();
       await Future.delayed(Duration(seconds: 5));
       expect(find.byType(StudentHomePage), findsOneWidget);
+      await Future.delayed(Duration(seconds: 2));
 
-      // 3. Tap on the first arrow-forward icon
-      final firstArrowIcon = find.byIcon(Icons.arrow_forward_ios).first;
-      expect(firstArrowIcon, findsOneWidget); // Ensure there's at least one
-      await tester.tap(firstArrowIcon);
+      // 3. Tap on the first CVcollection icon
+      final cvCollection = find.text('CVcollection').first; // Find the text 'CVcollection'
+      expect(cvCollection, findsOneWidget); // Ensure there's at least one
+      await tester.tap(cvCollection);
       await tester.pump();
+      await Future.delayed(Duration(seconds: 2));
 
-      // 4. Open the "Internships" tab/page
-      final internshipTab = find.text('Internships');
-      expect(internshipTab, findsOneWidget);
-      await tester.tap(internshipTab);
-      await tester.pumpAndSettle();
-
-      // 5. Tap on an "Apply" button in the internship list
+      // 5. Handle "Apply" or "Retire" button logic dynamically
+      if (find.text('Retire').evaluate().isNotEmpty) {
+        // If "Retire" button is present, handle retirement
+        final retireButton = find.text('Retire'); // Adjust as needed
+        expect(retireButton, findsWidgets);
+        await tester.tap(retireButton.first);
+        await tester.pumpAndSettle();
+        await Future.delayed(Duration(seconds: 3));
+      }
+      // If "Apply" button is present, handle application
       final applyButton = find.text('Apply'); // Adjust as needed
-      expect(applyButton, findsWidgets); // Possibly multiple "Apply" buttons
+      expect(applyButton, findsWidgets);
       await tester.tap(applyButton.first);
       await tester.pumpAndSettle();
 
-      // 6. Validate the success message
+      // Confirm successful application
+      await Future.delayed(Duration(seconds: 5));
       expect(find.text('You applied for this internship!'), findsOneWidget);
 
-      await Future.delayed(Duration(seconds: 5));
-
-      // 7. Tap on a "Retire" button in the internship list
-      final retireButton = find.text('Retire'); // Adjust as needed
-      expect(retireButton, findsWidgets); // Possibly multiple "Retire" buttons
-      await tester.tap(retireButton.first);
+      final editIcon = find.byIcon(Icons.arrow_back);
+      await tester.tap(editIcon);
       await tester.pumpAndSettle();
 
-      // 8. Validate the success message (or any other confirmation)
-      expect(find.text('Application Deadline: '), findsOneWidget);
+      final menuIcon = find.byIcon(Icons.menu);
+      await tester.tap(menuIcon);
+      await tester.pumpAndSettle();
+
+      final notificationIcon = find.byIcon(Icons.notifications);
+      await tester.tap(notificationIcon);
+      await tester.pumpAndSettle();
+
+      await Future.delayed(Duration(seconds: 2));
+
+      // Find the first "Application Submitted" text widget
+      final notificationButtonSubmitted = find.text('Application Submitted').first;
+      expect(notificationButtonSubmitted, findsOneWidget); // Ensure only one widget is found
+
+      // Tap on the "Application Submitted" widget
+      await tester.tap(notificationButtonSubmitted);
+      await tester.pumpAndSettle();
+
+      // Find the "close" button
+      final close = find.text('Close');
+      expect(close, findsOneWidget); // Ensure only one widget is found
+
+      // Tap on the "close" button
+      await tester.tap(close);
+      await tester.pumpAndSettle();
+
+      // Find the trash bin icon
+      final bin = find.byIcon(Icons.delete);
+      expect(bin, findsOneWidget); // Ensure only one widget is found
+
+      // Tap on the trash bin icon
+      await tester.tap(bin);
+      await tester.pumpAndSettle();
+
+      await Future.delayed(Duration(seconds: 7));
+
     });
   });
 }
