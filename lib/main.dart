@@ -140,6 +140,22 @@ class MyApp extends StatelessWidget {
             return null; // Default ripple effect
           }),
         ),
+        dialogTheme: DialogTheme(
+          backgroundColor: Colors.white, // Dialog background color
+          elevation: 5, // Shadow elevation
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16), // Rounded corners
+          ),
+          titleTextStyle: TextStyle(
+            color: Colors.teal[900], // Title text color
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+          ),
+          contentTextStyle: TextStyle(
+            color: Colors.black87, // Content text color
+            fontSize: 16,
+          ),
+        ),
       ),
       home: user != null ? LoadingPage(user: user!) : SignIn(),
       routes: {
