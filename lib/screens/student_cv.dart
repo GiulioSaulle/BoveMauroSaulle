@@ -248,27 +248,42 @@ class _StudentCVPageState extends State<StudentCVPage> {
                     ),
                     const SizedBox(height: 32),
 
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    Column(
                       children: [
-                        //PDF Upload
-                        ElevatedButton(
-                          onPressed: _uploadPDF,
-                          child: const Text("Upload PDF Curriculum"),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: [
+                            // PDF Upload
+                            Flexible(
+                              child: ElevatedButton(
+                                onPressed: _uploadPDF,
+                                child: const Text("Upload PDF Curriculum"),
+                              ),
+                            ),
+                            // Save Button
+                            Flexible(
+                              child: ElevatedButton(
+                                onPressed: _updateCVData,
+                                child: const Text("Save CV"),
+                              ),
+                            ),
+                          ],
                         ),
                         if (_cvMessage != null)
                           Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: Text(
-                              _cvMessage!,
-                              style: const TextStyle(color: Colors.green),
+                            padding: const EdgeInsets.only(top: 8.0),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  _cvMessage!,
+                                  style: const TextStyle(color: Colors.green),
+                                  maxLines: 2, // Allow 2 lines if needed
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ],
                             ),
                           ),
-                        //save Button
-                        ElevatedButton(
-                          onPressed: _updateCVData,
-                          child: const Text("Save CV"),
-                        ),
                       ],
                     ),
                   ],
