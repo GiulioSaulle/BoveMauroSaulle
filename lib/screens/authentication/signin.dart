@@ -4,6 +4,8 @@ import 'package:swe2/services/loading_page.dart';
 import '../../services/auth_service.dart';
 import '../registration/signup.dart';
 
+bool _obscurePassword = true; // State to toggle password visibility
+
 //regulates the sign in of the user, permitting to access via mail and password
 //permits also to access the sign up selection page for different type of user
 class SignIn extends StatefulWidget {
@@ -110,9 +112,25 @@ class _SignInState extends State<SignIn> {
                 style: const TextStyle(color: Colors.black),
                 cursorColor: Colors.black,
                 controller: _passwordController,
-                decoration: const InputDecoration(labelText: 'Password', labelStyle: TextStyle(color: Colors.black), fillColor: Colors.white),
-                obscureText: true,
+                obscureText: _obscurePassword, // Toggle visibility based on state
+                decoration: InputDecoration(
+                  labelText: 'Password',
+                  labelStyle: const TextStyle(color: Colors.black),
+                  fillColor: Colors.white,
+                  suffixIcon: IconButton(
+                    icon: Icon(
+                      _obscurePassword ? Icons.visibility_off : Icons.visibility,
+                      color: Colors.grey,
+                    ),
+                    onPressed: () {
+                      setState(() {
+                        _obscurePassword = !_obscurePassword;
+                      });
+                    },
+                  ),
+                ),
               ),
+
               const SizedBox(height: 20),
               //handle loading if button is not pressed (useful for errors)
               //if not => loading button
