@@ -20,25 +20,48 @@ Widget customDrawer(BuildContext context, Student student) {
       builder: (context, snapshot) {
         //check if there are unread messages
         bool hasUnreadMessages = snapshot.hasData && snapshot.data!.docs.isNotEmpty;
-
         return ListView(
           padding: EdgeInsets.zero,
           children: <Widget>[
             //header of the drawer
             //image can be implemented for user
-            const DrawerHeader(
-              decoration: BoxDecoration(
-                image: DecorationImage
-                  (image: AssetImage("images/default_icon.png"),
-                  fit: BoxFit.scaleDown,
-                ),
-                color: Colors.white,
-              ),
-              child: Text(
-                '',
-                style: TextStyle(
+            SizedBox(
+              height: 250, // Total header height
+              child: DrawerHeader(
+                decoration: const BoxDecoration(
                   color: Colors.white,
-                  fontSize: 24,
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    // Logo Row (Top Section)
+                    Expanded(
+                      flex: 3, // Takes 75% of available space
+                      child: Image.asset(
+                        "images/default_icon.png",
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+
+                    // Company Name Row (Bottom Section)
+                    Expanded(
+                      flex: 1, // Takes 25% of available space
+                      child: Align(
+                        alignment: Alignment.bottomCenter,
+                        child: Text(
+                            (student.name.isNotEmpty || student.surname.isNotEmpty)
+                                ? '${student.name} ${student.surname}'.trim()
+                                : 'Student Name',
+                          style: const TextStyle(
+                            color: Colors.black,
+                            fontSize: 20, // Larger font size
+                            fontWeight: FontWeight.bold,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),

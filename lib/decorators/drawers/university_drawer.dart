@@ -24,21 +24,41 @@ Widget customDrawer(BuildContext context, University university) {
           children: <Widget>[
             //header of the drawer
             // image can be implemented for user
-            DrawerHeader(
-              decoration: const BoxDecoration(
-                image: DecorationImage(
-                  image: AssetImage("images/university_logo.jpg"),
-                  fit: BoxFit.scaleDown,
-                ),
-                color: Colors.white,
-              ),
-              child: Text(
-                university.name.isNotEmpty
-                    ? university.name
-                    : 'University Name',
-                style: const TextStyle(
+            SizedBox(
+              height: 250, // Total header height
+              child: DrawerHeader(
+                decoration: const BoxDecoration(
                   color: Colors.white,
-                  fontSize: 24,
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    // Logo Row (Top Section)
+                    Expanded(
+                      flex: 5, // Takes 75% of available space
+                      child: Image.asset(
+                        "images/university_logo.jpg",
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+
+                    // Company Name Row (Bottom Section)
+                    Expanded(
+                      flex: 1, // Takes 25% of available space
+                      child: Align(
+                        alignment: Alignment.bottomCenter,
+                        child: Text(
+                          university.name.isNotEmpty ? university.name : 'Company Name',
+                          style: const TextStyle(
+                            color: Color(0xFF040C37),
+                            fontSize: 20, // Larger font size
+                            fontWeight: FontWeight.bold,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
