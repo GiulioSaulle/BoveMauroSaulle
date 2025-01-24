@@ -60,7 +60,9 @@ class UniversityDetailPage extends StatelessWidget {
             //webpage
             WebpageHyperlink(webpage: university.webpage),
             const SizedBox(height: 20),
-            //internship list of student enrolled
+            //internship list of student enrolled,
+            //Each student is represented by a clickable
+            // tile that navigates to the student's detail page.
             Expanded(
               child: FutureBuilder<List<Student>>(
                 future: _fetchStudents(),

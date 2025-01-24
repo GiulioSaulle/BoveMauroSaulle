@@ -20,7 +20,7 @@ class University {
     required this.students,
   });
 
-  // Create a University object from Firestore document
+  //create a University object from Firestore document
   factory University.fromDocument(DocumentSnapshot<Map<String, dynamic>> doc) {
     Map<String, dynamic> data = doc.data()!;
     return University(
@@ -107,7 +107,7 @@ class University {
     }
   }
 
-  // Fetches and creates a University instance corresponding to the user id passed as param
+  //fetches and creates a University instance corresponding to the user id passed as param
   static Future<University> fetchUniversity(String uid) async {
     try {
       DocumentSnapshot<Map<String, dynamic>> snapshot =
@@ -167,7 +167,7 @@ class University {
     }
   }
 
-  // Method to clear university data locally
+  //method to clear university data locally
   void clearData() {
     name = '';
     email = '';

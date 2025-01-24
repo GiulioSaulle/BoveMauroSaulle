@@ -33,6 +33,7 @@ class _SignInState extends State<SignIn> {
     try {
       //firebase auth function to sign in a user with email and password
       UserCredential userCredential = await FirebaseAuth.instance.signInWithEmailAndPassword(
+        //Remove any leading and trailing spaces from email and password
         email: _emailController.text.trim(),
         password: _passwordController.text.trim(),
       );
@@ -62,6 +63,8 @@ class _SignInState extends State<SignIn> {
         default:
           _errorMessage = 'An unexpected error occurred: Please try again.';
       }
+      //Clear the content of email and password fields and print the error
+      // code and message to the console
       _emailController.clear();
       _passwordController.clear();
       print('Error: ${e.code}, Message: ${e.message}');

@@ -74,7 +74,7 @@ class InterviewEvaluation {
         'date': DateTime.now(),
       };
 
-      // Add the evaluation data to Firestore
+      //add the evaluation data to Firestore
       await _firestore.collection('interview_evaluation').add(evaluationData);
 
       print(
@@ -85,7 +85,7 @@ class InterviewEvaluation {
   }
 
 
-  // Get evaluations for a specific student and internship
+  //get evaluations for a specific student and internship
   static Future<List<InterviewEvaluation>> getEvaluations(
       String studentId, String internshipId) async {
     try {

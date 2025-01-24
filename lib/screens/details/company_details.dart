@@ -38,6 +38,7 @@ class CompanyDetailPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        //set the AppBar title to "Company Details".
         title: const Text('Company Details'),
         centerTitle: true,
       ),

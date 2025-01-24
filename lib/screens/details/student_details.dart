@@ -75,10 +75,13 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
                     );
 
                     ScaffoldMessenger.of(context).showSnackBar(
+                      //Indicate that the invitation has been sent for the internship
                       SnackBar(content: Text('Invitation sent for ${internship.title}')),
                     );
                     Navigator.pop(context);
                   } catch (e) {
+                    //Create a constant text message informing about
+                    // the error in sending the invitation
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(content: Text('Failed to send invitation')),
                     );
@@ -183,7 +186,7 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
                   style: const TextStyle(fontSize: 16),
                 ),
                 const SizedBox(height: 20),
-                //print CV information if the user is company or university
+                //print CV information of the student if the user is company or university
                 FutureBuilder<bool>(
                           future: isCompany,
                           builder: (context, snapshot) {

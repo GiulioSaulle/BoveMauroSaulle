@@ -31,7 +31,7 @@ class Student {
     required this.location,
   });
 
-  // Creates a Student object from a Firestore document snapshot
+  //creates a Student object from a Firestore document snapshot
   factory Student.fromDocument(DocumentSnapshot<Map<String, dynamic>> doc) {
     Map<String, dynamic> data = doc.data()!;
     return Student(
@@ -125,7 +125,7 @@ class Student {
     }
   }
 
-  // Get a list of universities
+  //get a list of universities
   static Stream<List<String>> getUniversities() {
     return FirebaseFirestore.instance
         .collection('university')
@@ -133,7 +133,7 @@ class Student {
         .map((snapshot) => snapshot.docs.map((doc) => doc['name'].toString()).toList());
   }
 
-  // Update Firestore with local data
+  //update Firestore with local data
   Future<void> updateFirestore(Map<String, dynamic> updatedData) async {
     try {
       await _firestore.collection('student').doc(uid).update(updatedData);
@@ -173,14 +173,14 @@ class Student {
     }
   }
 
-  // Fetches and creates a Student instance corresponding to the user id passed as param
+  //fetches and creates a Student instance corresponding to the user id passed as param
   static Future<Student> fetchStudent(String uid) async {
 
     try {
       DocumentSnapshot<Map<String, dynamic>> snapshot =
       await FirebaseFirestore.instance.collection('student').doc(uid).get();
 
-      //DocumentSnapshot<Map<String, dynamic>> snapshot = await FirebaseFirestore.instance.collection('student').doc(uid).get();
+      //documentSnapshot<Map<String, dynamic>> snapshot = await FirebaseFirestore.instance.collection('student').doc(uid).get();
 
       if (!snapshot.exists) {
         throw Exception("Student document does not exist!");
@@ -302,7 +302,7 @@ class Student {
     }
   }
 
-  // Clear all data locally
+  //clear all data locally
   void clearData() {
     name = '';
     surname = '';

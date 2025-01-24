@@ -17,7 +17,7 @@ class CompanyFeedbackModel {
     required this.date,
   });
 
-  // Convert FeedbackModel to a map for Firestore
+  //convert FeedbackModel to a map for Firestore
   Map<String, dynamic> toMap() {
     return {
       'internshipId': internshipId,
@@ -93,7 +93,7 @@ class StudentFeedbackModel {
     required this.date,
   });
 
-  // Convert FeedbackStudentModel to a map for Firestore
+  //convert FeedbackStudentModel to a map for Firestore
   Map<String, dynamic> toMap() {
     return {
       'internshipId': internshipId,
@@ -120,7 +120,7 @@ class StudentFeedbackModel {
     }
   }
 
-  // Create FeedbackStudentModel from Firestore document
+  //create FeedbackStudentModel from Firestore document
   factory StudentFeedbackModel.fromDocument(DocumentSnapshot doc) {
     final data = doc.data() as Map<String, dynamic>;
     return StudentFeedbackModel(

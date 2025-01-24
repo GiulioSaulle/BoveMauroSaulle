@@ -21,7 +21,7 @@ class Company {
 
   });
 
-  // Creates a Company object from a Firestore document snapshot
+  //creates a Company object from a Firestore document snapshot
   factory Company.fromDocument(DocumentSnapshot doc) {
     Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
     return Company(
@@ -58,7 +58,7 @@ class Company {
         throw Exception("User creation failed");
       }
 
-      // Save company details in Firestore
+      //save company details in Firestore
       await firestore.collection('company').doc(user.uid).set({
         'uid': user.uid,
         'name': name,
@@ -79,7 +79,7 @@ class Company {
     }
   }
 
-  // Update Firestore with local data, by mapping it to the corresponding input
+  //update Firestore with local data, by mapping it to the corresponding input
   Future<void> updateFirestore(Map<String, dynamic> updatedData) async {
     try {
       await _firestore.collection('company').doc(uid).update(updatedData);
@@ -128,11 +128,11 @@ class Company {
     }
   }
 
-  // Fetches a company by a specific field and its value
+  //fetches a company by a specific field and its value
   static Future<Company> getCompanyByField(
       String fieldName, dynamic value) async {
     try {
-      // Query Firestore collection 'company' by field
+      //query Firestore collection 'company' by field
       QuerySnapshot<Map<String, dynamic>> querySnapshot =
           await FirebaseFirestore.instance
               .collection('company')
@@ -140,12 +140,12 @@ class Company {
               .limit(1)
               .get();
 
-      // Check if any documents match the query
+      //check if any documents match the query
       if (querySnapshot.docs.isEmpty) {
         throw Exception("No company found with $fieldName equal to $value");
       }
 
-      // Get the first document and map it to a Company object
+      //get the first document and map it to a Company object
       DocumentSnapshot<Map<String, dynamic>> doc = querySnapshot.docs.first;
       Map<String, dynamic> data = doc.data()!;
       return Company(
@@ -161,7 +161,7 @@ class Company {
     }
   }
 
-  // Add a new internship ID to the list and update Firestore
+  //add a new internship ID to the list and update Firestore
   Future<void> addInternshipId(String internshipId) async {
     try {
       internshipIds.add(internshipId);
@@ -173,7 +173,7 @@ class Company {
     }
   }
 
-  // Remove an internship ID from the list and update Firestore
+  //remove an internship ID from the list and update Firestore
   Future<void> removeInternshipId(String internshipId) async {
     try {
       internshipIds.remove(internshipId);
@@ -220,7 +220,7 @@ class Company {
     }
   }
 
-  // Clears all data locally
+  //clears all data locally
   void clearData() {
     name = '';
     email = '';

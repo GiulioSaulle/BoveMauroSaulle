@@ -306,7 +306,7 @@ class Internship {
     }
   }
 
-  // Retrieves internships where the `tasks` field matches one or more tasks
+  //retrieves internships where the `tasks` field matches one or more tasks
   static Future<List<Internship>> getByTasks(List<String> tasks) async {
     try {
       Query query;
@@ -327,7 +327,7 @@ class Internship {
     }
   }
 
-  // Retrieves internships for a specific company
+  //retrieves internships for a specific company
   static Future<List<Internship>> getByCompany(String companyId) async {
     try {
       QuerySnapshot snapshot = await FirebaseFirestore.instance
