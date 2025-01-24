@@ -50,7 +50,7 @@ class _EditInternshipPageState extends State<EditInternshipPage> {
     _cvCollectionDeadline = widget.internship.cvCollectionDeadline;
 
     _isPaid = widget.internship.terms?['isPaid'] ?? false;
-    _paymentAmount = widget.internship.terms?['paymentAmount'] ?? 0.0;
+    _paymentAmount = (widget.internship.terms?['paymentAmount']?.toDouble()) ?? 0.0;
     _providesMentorship = widget.internship.terms?['providesMentorship'] ?? false;
     _providesTraining = widget.internship.terms?['providesTraining'] ?? false;
 

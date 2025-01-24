@@ -57,7 +57,8 @@ class InternshipTile extends StatelessWidget {
                 children: [
                   Text(
                   internship.status,
-                  style: const TextStyle(
+                    key: Key("status_check"),
+                    style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
                     color: Colors.black,
