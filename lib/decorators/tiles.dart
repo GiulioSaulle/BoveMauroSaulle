@@ -57,7 +57,8 @@ class InternshipTile extends StatelessWidget {
                 children: [
                   Text(
                   internship.status,
-                  style: const TextStyle(
+                    key: Key("status_check"),
+                    style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
                     color: Colors.black,
@@ -116,12 +117,12 @@ class StudentTile extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(10.0),
-          boxShadow: [
+          boxShadow: const [
             BoxShadow(
               color: Colors.grey,
               blurRadius: 5,
               spreadRadius: 2,
-              offset: const Offset(0, 3),
+              offset: Offset(0, 3),
             ),
           ],
         ),
@@ -139,6 +140,80 @@ class StudentTile extends StatelessWidget {
     );
   }
 }
+
+class ApplicantTile extends StatelessWidget {
+  final Student student;
+  final VoidCallback onReview;
+  final VoidCallback onReject;
+
+  const ApplicantTile({
+    super.key,
+    required this.student,
+    required this.onReview,
+    required this.onReject,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16.0),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(10.0),
+        boxShadow: const [
+          BoxShadow(
+            color: Colors.grey,
+            blurRadius: 5,
+            spreadRadius: 2,
+            offset: Offset(0, 3),
+          ),
+        ],
+      ),
+      child: ListTile(
+        contentPadding: const EdgeInsets.all(16.0),
+        leading: const Icon(Icons.person, size: 40.0),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              "${student.name} ${student.surname}",
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              "Email: ${student.email}",
+              style: const TextStyle(color: Colors.grey),
+            ),
+          ],
+        ),
+
+        subtitle: Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                foregroundColor: Colors.white,
+                backgroundColor: Colors.blue,
+              ),
+              child: const Text("Review"),
+              onPressed: onReview,
+            ),
+            const SizedBox(width: 8),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                foregroundColor: Colors.white,
+                backgroundColor: Colors.red,
+              ),
+              child: const Text("Reject"),
+              onPressed: onReject,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 
 class UniversityTile extends StatelessWidget {
   final University university;

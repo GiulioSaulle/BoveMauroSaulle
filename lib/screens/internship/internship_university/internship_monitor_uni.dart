@@ -23,7 +23,6 @@ class universityInternshipMonitor extends StatefulWidget {
 
 class _universityInternshipMonitorState
     extends State<universityInternshipMonitor> {
-  List<Map<String, String>> _applicants = [];
   String _currentStatus = 'CVcollection';
   List<StudentFeedbackModel> studentFeedback = [];
   List<CompanyFeedbackModel> companyFeedback = [];
@@ -112,39 +111,48 @@ class _universityInternshipMonitorState
         body: NestedScrollView(
           headerSliverBuilder: (BuildContext context, bool innerBoxIsScrolled) {
             return [
-              SliverAppBar(
+              const SliverAppBar(
                 pinned: true,
                 centerTitle: true,
-                title: const Text("Internship Details"),
-                leading: const BackButton(),
+                title: Text("Internship Details"),
+                leading: BackButton(),
               ),
               //load internship header
               SliverToBoxAdapter(
                 child: Container(
-                  color: Colors.white, // Background for the header
-                  padding: const EdgeInsets.all(16.0),
                   child: InternshipHeader(internship: widget.internship),
                 ),
               ),
               //applicants
               //check on the applicants presence
               //if there are none print a message
-              if (!(_currentStatus == "CVcollection" ||
-                  _currentStatus == "Interviewing"))
+              !(_currentStatus == "CVcollection" || _currentStatus == "Interviewing") ?
                 SliverPersistentHeader(
                   pinned: true,
                   delegate: _SliverTabBarDelegate(
                     const TabBar(
-                      labelColor: Colors.black,
-                      unselectedLabelColor: Colors.grey,
-                      indicatorColor: Colors.blue,
                       tabs: [
                         Tab(text: "Student Feedback"),
                         Tab(text: "Company Feedback"),
                       ],
                     ),
                   ),
+                ) :
+                SliverPersistentHeader(
+                pinned: true,
+                delegate: _SliverHeaderDelegate(
+                  child: const Padding(
+                    padding: EdgeInsets.all(16.0),
+                    child: Text(
+                      "Applicants:",
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 18.0,
+                      ),
+                    ),
+                  ),
                 ),
+              ),
             ];
           },
           body: (_currentStatus == "CVcollection" ||
@@ -171,6 +179,7 @@ class _universityInternshipMonitorState
 
                     final applicants = snapshot.data!;
                     return ListView.builder(
+                      padding: EdgeInsets.all(16.0),
                       itemCount: applicants.length,
                       itemBuilder: (context, index) {
                         final student = applicants[index];
@@ -273,6 +282,33 @@ class _SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
     return Container(
       color: Colors.white, // Add background color to TabBar
       child: tabBar,
+    );
+  }
+
+  @override
+  bool shouldRebuild(covariant SliverPersistentHeaderDelegate oldDelegate) {
+    return false;
+  }
+}
+
+class _SliverHeaderDelegate extends SliverPersistentHeaderDelegate {
+  final Widget child;
+
+  _SliverHeaderDelegate({required this.child});
+
+  @override
+  double get minExtent => 60.0;
+
+  @override
+  double get maxExtent => 100.0;
+
+  @override
+  Widget build(
+      BuildContext context, double shrinkOffset, bool overlapsContent) {
+    return Container(
+      color: Colors.white,
+      alignment: Alignment.center,
+      child: child,
     );
   }
 

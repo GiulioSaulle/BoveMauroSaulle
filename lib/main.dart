@@ -67,15 +67,15 @@ class MyApp extends StatelessWidget {
           titleTextStyle: TextStyle(color: Colors.white, fontSize: 20), // Title style
         ),
         drawerTheme: DrawerThemeData(
-          backgroundColor: Colors.white // Drawer background color
+          backgroundColor: Colors.white
         ),
-        cardColor: Colors.white, // Default Card background
+        cardColor: Colors.white,
         listTileTheme: ListTileThemeData(
-          tileColor: Colors.grey[100], // Background color for ListTile
-          selectedTileColor: Colors.teal[100], // Selected tile color
+          tileColor: Colors.white,
+          selectedTileColor: Colors.teal[100],
         ),
         inputDecorationTheme: InputDecorationTheme(
-          fillColor: Colors.grey[200], // Background for TextField
+          fillColor: Colors.grey[200],
           filled: true,
           focusedBorder: OutlineInputBorder(
             borderSide: BorderSide(color: Colors.teal),
@@ -139,6 +139,22 @@ class MyApp extends StatelessWidget {
             }
             return null; // Default ripple effect
           }),
+        ),
+        dialogTheme: DialogTheme(
+          backgroundColor: Colors.white, // Dialog background color
+          elevation: 5, // Shadow elevation
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16), // Rounded corners
+          ),
+          titleTextStyle: TextStyle(
+            color: Colors.teal[900], // Title text color
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+          ),
+          contentTextStyle: TextStyle(
+            color: Colors.black87, // Content text color
+            fontSize: 16,
+          ),
         ),
       ),
       home: user != null ? LoadingPage(user: user!) : SignIn(),
