@@ -59,6 +59,7 @@ class _FeedbackCompanyState extends State<FeedbackCompany> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               TextField(
+                key: const Key('commentCompany'),
                 controller: _commentController,
                 maxLines: 3,
                 decoration: const InputDecoration(
@@ -68,58 +69,69 @@ class _FeedbackCompanyState extends State<FeedbackCompany> {
               ),
               const SizedBox(height: 16),
               const Text('Punctuality'),
-              RatingBar.builder(
-                initialRating: 0,
-                minRating: 1,
-                direction: Axis.horizontal,
-                allowHalfRating: true,
-                itemCount: 5,
-                itemBuilder: (context, _) => const Icon(
-                  Icons.star,
-                  color: Colors.amber,
+              Container(
+                key: const Key('punctualityRating'),
+                child: RatingBar.builder(
+                  initialRating: 0,
+                  minRating: 1,
+                  direction: Axis.horizontal,
+                  allowHalfRating: true,
+                  itemCount: 5,
+                  itemBuilder: (context, _) => const Icon(
+                    Icons.star,
+                    color: Colors.amber,
+                  ),
+                  onRatingUpdate: (rating) {
+                    setState(() {
+                      _punctualityRating = rating;
+                    });
+                  },
                 ),
-                onRatingUpdate: (rating) {
-                  setState(() {
-                    _punctualityRating = rating;
-                  });
-                },
               ),
+
               const SizedBox(height: 16),
               const Text('Skill Level'),
-              RatingBar.builder(
-                initialRating: 0,
-                minRating: 1,
-                direction: Axis.horizontal,
-                allowHalfRating: true,
-                itemCount: 5,
-                itemBuilder: (context, _) => const Icon(
-                  Icons.star,
-                  color: Colors.amber,
+              Container(
+                key: const Key('skillRating'),
+                child: RatingBar.builder(
+                  initialRating: 0,
+                  minRating: 1,
+                  direction: Axis.horizontal,
+                  allowHalfRating: true,
+                  itemCount: 5,
+                  itemBuilder: (context, _) => const Icon(
+                    Icons.star,
+                    color: Colors.amber,
+                  ),
+                  onRatingUpdate: (rating) {
+                    setState(() {
+                      _punctualityRating = rating;
+                    });
+                  },
                 ),
-                onRatingUpdate: (rating) {
-                  setState(() {
-                    _skillLevelRating = rating;
-                  });
-                },
               ),
               const SizedBox(height: 16),
               const Text('Work Ethic'),
-              RatingBar.builder(
-                initialRating: 0,
-                minRating: 1,
-                direction: Axis.horizontal,
-                allowHalfRating: true,
-                itemCount: 5,
-                itemBuilder: (context, _) => const Icon(
-                  Icons.star,
-                  color: Colors.amber,
+              Container(
+                key: const Key('workEthicRating'),
+                child: RatingBar.builder(
+                  initialRating: 0,
+                  minRating: 1,
+                  direction: Axis.horizontal,
+                  allowHalfRating: true,
+                  itemCount: 5,
+                  itemBuilder: (context, _) => const Icon(
+                    Icons.star,
+                    color: Colors.amber,
+                  ),
+                  onRatingUpdate: (rating) {
+                    setState(() {
+                      _punctualityRating = rating;
+                    });
+                  },
                 ),
-                onRatingUpdate: (rating) {
-                  setState(() {
-                    _workEthicRating = rating;
-                  });
-                },
               ),
+
               const SizedBox(height: 32),
               Center(
                 child: ElevatedButton(
