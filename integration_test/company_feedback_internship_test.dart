@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:intl/intl.dart';
+import 'package:swe2/decorators/tiles.dart';
 import 'package:swe2/firebase_options.dart';
 import 'package:swe2/main.dart';
 import 'package:swe2/screens/home/company_homepage.dart';
@@ -41,12 +42,39 @@ void main() {
       expect(find.byType(CompanyHomePage), findsOneWidget);
       await Future.delayed(Duration(seconds: 2));
 
-      final ongoing = find
-          .text('Ongoing')
-          .first; // Find the text 'Ongoing'
-      expect(ongoing, findsOneWidget); // Ensure there's at least one
-      await tester.tap(ongoing);
-      await tester.pump();
+      //flag if ongoing found
+      bool found = false;
+
+      //max scroll attempts, prevents infinite loop
+      const maxScrollAttempts = 20;
+      int scrollAttempts = 0;
+
+      while (!found && scrollAttempts < maxScrollAttempts) {
+        final statusWidgets = find.byKey(const Key("status_check"));
+
+        //check if found "Ongoing"
+        try {
+          statusWidgets.evaluate().firstWhere(
+                (element) => (element.widget as Text).data == "Ongoing",
+            orElse: () => throw Exception(),
+          );
+          found = true;
+        } catch (_) {
+          //continue scrolling
+          await tester.drag(find.byType(Scrollable).at(0), const Offset(0, -400));
+          await tester.pumpAndSettle();
+          scrollAttempts++;
+        }
+      }
+      //InternshipTile containing CVcollection
+      final elementWithOngoing = find.descendant(
+        of: find.byType(InternshipTile),
+        matching: find.text('Ongoing'),
+      );
+
+      expect(elementWithOngoing, findsAny);
+      await tester.tap(elementWithOngoing.first);
+      await tester.pumpAndSettle();
       await Future.delayed(Duration(seconds: 2));
 
       final applyButton = find.text('Give Feedback');
@@ -75,6 +103,15 @@ void main() {
       expect(SubmitButton, findsWidgets);
       await tester.tap(SubmitButton);
       await tester.pumpAndSettle();
+
+      final CompanyFeedbacks = find.text('Company Feedback'); // Adjust as needed
+      expect(CompanyFeedbacks, findsWidgets);
+      await tester.tap(CompanyFeedbacks);
+      await tester.pumpAndSettle();
+
+
+      final textFinder = find.text('The intern is mediocre');
+      expect(textFinder, findsOneWidget);
 
     });
   });
