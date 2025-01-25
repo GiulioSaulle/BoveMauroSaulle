@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:swe2/services/loading_page.dart';
@@ -94,11 +97,18 @@ class _SignInState extends State<SignIn> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               SizedBox(
-                //screen sizes responsive
+                // Screen sizes responsive
                 width: MediaQuery.of(context).size.width * 0.5,
                 height: MediaQuery.of(context).size.height * 0.5,
-                child: const Image(
-                  image: AssetImage("images/S&Clogo.jpeg"),
+                child: Image(
+                  image: AssetImage(
+                    kIsWeb
+                        ? "images/S&Clogo.jpeg"  // Image for the web
+                        : (Platform.isAndroid
+                        ? "images/logo_for_smartphone.jpg"  // Image for Android
+                        : "images/S&Clogo.jpeg" // Default or other platform image
+                    ),
+                  ),
                   fit: BoxFit.contain,
                 ),
               ),

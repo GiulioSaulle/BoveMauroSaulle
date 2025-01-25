@@ -2,10 +2,11 @@ TODO:
     - refactor general code & commenting
     - add notification uni quando arriva un feedback a un internship seguito
     - inserisci matching algo e db struct + tutte le funct di backend
-    - Cambiare dropdown menu dello studente per averlo largo come company e university
     - internship_modification_test non passato.
     - scrolling
     - Fixare il fatto che non ci sono feedback da smartphone
+    - Pdf View (dai facciamolo palese hahah)
+    - Non parte la notifica quando una company invita uno studente :-(
 
 
 
@@ -14,7 +15,6 @@ TODO ADDITIONAL:
     - change password requirements
     - visuale della mappa
     - push notification
-    - pdf view
     - foto dello studente :-)
     - add report bug drawer button
     - programmazione del interview

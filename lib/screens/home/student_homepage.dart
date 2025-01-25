@@ -109,7 +109,7 @@ class _StudentHomePageState extends State<StudentHomePage>
             children: [
               Padding(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 child: TextField(
                   onChanged: (value) {
                     setState(() {
@@ -130,50 +130,42 @@ class _StudentHomePageState extends State<StudentHomePage>
               ),
               Padding(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 child: Row(
                   children: [
                     const Text(
                       'Sort by:',
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
-                        color: Colors.white, // Change this to your desired color
+                        color: Colors.white, //change this to your desired color
                       ),
                     ),
-
-                    const SizedBox(width: 20),
-                    //selector
-                    DropdownButton<String>(
-                      value: _sortOption,
-                      items: const [
-                        //name
-                        DropdownMenuItem(value: 'Name', child: Text('Name')),
-                        //ending first
-                        DropdownMenuItem(
-                            value: 'Ending First', child: Text('Ending First')),
-                        //first to begin
-                        DropdownMenuItem(
-                            value: 'First to Begin',
-                            child: Text('First to Begin')),
-                      ],
-                      onChanged: (newValue) => onSortChanged(
-                          newValue,
-                          () => sortData(
-                                tabIndex: _tabController.index,
-                                internships: _internships,
-                                companies: _companies,
-                                students: _students,
-                                universities: _universities,
-                                sortOption: _sortOption,
-                              ),
-                          _updateSortOption),
-                      isDense: true,
-                      style: const TextStyle(
-                        fontSize: 16, // Set text size
-                        color: Colors.white, // Dropdown text color
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: DropdownButton<String>(
+                        value: _sortOption,
+                        isExpanded: true, //allow dropdown to expand horizontally
+                        items: const [
+                          DropdownMenuItem(value: 'Name', child: Text('Name')),
+                          DropdownMenuItem(value: 'Ending First', child: Text('Ending First')),
+                          DropdownMenuItem(value: 'First to Begin', child: Text('First to Begin')),
+                        ],
+                        onChanged: (newValue) => onSortChanged(newValue, () => sortData(
+                          tabIndex: _tabController.index,
+                          internships: _internships,
+                          companies: _companies,
+                          students: _students,
+                          universities: _universities,
+                          sortOption: _sortOption,
+                        ), _updateSortOption),
+                        isDense: true,
+                        style: const TextStyle(
+                          fontSize: 16, //set text size
+                          color: Colors.white, //dropdown text color
+                        ),
+                        dropdownColor: Colors.teal[800], // Dropdown menu background color
+                        iconEnabledColor: Colors.white, // Dropdown icon color
                       ),
-                      dropdownColor: Colors.teal[800], // Dropdown menu background color
-                      iconEnabledColor: Colors.white, // Dropdown icon color
                     ),
                   ],
                 ),
@@ -194,13 +186,13 @@ class _StudentHomePageState extends State<StudentHomePage>
               Tab(text: "Universities"),
             ],
             onTap: (index) => setState(() => sortData(
-                  tabIndex: index,
-                  internships: _internships,
-                  companies: _companies,
-                  students: _students,
-                  universities: _universities,
-                  sortOption: _sortOption,
-                )),
+              tabIndex: index,
+              internships: _internships,
+              companies: _companies,
+              students: _students,
+              universities: _universities,
+              sortOption: _sortOption,
+            )),
           ),
           Expanded(
             child: TabBarView(
