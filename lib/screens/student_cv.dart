@@ -84,6 +84,7 @@ class _StudentCVPageState extends State<StudentCVPage> {
   }
 
   //upload the cv from button
+  //THE MAXIMUM SIZE IS 1 MB
   Future<void> _uploadPDF() async {
     setState(() {
       _isLoading = true;
