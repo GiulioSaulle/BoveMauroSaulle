@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../../decorators/header_internship.dart';
 import '../../../decorators/tiles.dart';
 import '../../../models/student.dart';
+import '../../../services/notification_services/notification.dart';
 import '../../details/student_details.dart';
 import '../../../models/internship.dart';
 import 'internship_edit.dart';
@@ -99,13 +100,21 @@ class _CompanyInternshipStatusState extends State<CompanyInternshipStatus> {
   }
 
   Future<void> _deleteInternship() async {
-    try {
-      await FirebaseFirestore.instance
-          .collection('internships')
-          .doc(_currentInternship.id)
-          .delete();
+    final NotificationService _notificationService = NotificationService();
 
-      //TODO send notification to user
+    try {
+      await Internship.delete(widget.internship.companyId, widget.internship.id);
+
+      //notify each applicant
+      for (String studentId in widget.internship.applications) {
+        await _notificationService.sendNotificationToStudent(
+          studentId: studentId,
+          title: 'Internship Deleted',
+          message: 'The internship "${widget.internship.title}" has been removed by ${widget.internship.companyName}.',
+          sender: widget.internship.companyName,
+        );
+      }
+
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Internship deleted successfully.')),
       );

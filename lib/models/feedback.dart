@@ -63,6 +63,7 @@ class CompanyFeedbackModel {
           .collection('feedback')
           .doc(internshipId)
           .collection('company_feedback')
+          .orderBy('date')
           .get();
 
       return querySnapshot.docs

@@ -2,9 +2,12 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../../decorators/header_internship.dart';
+import '../../../decorators/tiles.dart';
 import '../../../models/feedback.dart';
 import '../../../models/internship.dart';
+import '../../../models/student.dart';
 import '../../../services/notification_services/notification.dart';
+import '../../details/student_details.dart';
 import '../../feedback/feedback_student.dart';
 import '../../../decorators/card.dart';
 
@@ -15,7 +18,8 @@ class InternshipDetailPage extends StatefulWidget {
   final Internship internship;
   final String studentId;
 
-  const InternshipDetailPage({super.key, required this.internship, required this.studentId});
+  const InternshipDetailPage(
+      {super.key, required this.internship, required this.studentId});
 
   @override
   _InternshipDetailPageState createState() => _InternshipDetailPageState();
@@ -29,7 +33,6 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
   List<CompanyFeedbackModel> companyFeedback = [];
   final int _currentIndex = 0;
 
-
   @override
   void initState() {
     //check the actual status of the application
@@ -42,7 +45,8 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
   //check the status of the application
   Future<void> _checkApplicationStatus() async {
     try {
-      DocumentSnapshot? internshipDoc = await Internship.checkStatus(widget.internship.id);
+      DocumentSnapshot? internshipDoc =
+          await Internship.checkStatus(widget.internship.id);
 
       //check on existence of the doc
       if (internshipDoc != null && internshipDoc.exists) {
@@ -111,18 +115,49 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
     }
   }
 
+  //fetch applicants from db
+  Future<List<Student>> _fetchStudentApplicants() async {
+    final applicants = widget.internship.applications;
+    List<Student> students = [];
+
+    for (final applicantId in applicants) {
+      try {
+        print('Fetching data for applicant ID: $applicantId');
+        final student = await Student.getStudentByField('uid', applicantId);
+
+        if (student != null) {
+          print('Fetched student: ${student.name} ${student.surname} (ID: ${student.uid})');
+          students.add(student);
+        } else {
+          print('No student found for applicant ID: $applicantId');
+        }
+      } catch (e) {
+        print('Error fetching applicant with ID $applicantId: $e');
+      }
+    }
+
+    print('Total students fetched: ${students.length}');
+    return students;
+  }
+
+
   //load the feedback of the ongoing internship
   //append the feedback of the company and student
   Future<void> _loadFeedbackData() async {
     try {
       print(widget.internship.status);
-      if (widget.internship.status == "Ongoing") {
-        studentFeedback = await StudentFeedbackModel.fetchFeedbackForStudent(widget.studentId);
-        print(studentFeedback);
-      } else if (widget.internship.status == "Terminated" || widget.internship.status == "Archived") {
-        studentFeedback = await StudentFeedbackModel.fetchFeedbackForStudent(widget.studentId);
-        companyFeedback = await CompanyFeedbackModel.fetchFeedbackForCompany(widget.internship.id);
-      }
+      final fetchedStudentFeedback =
+      await StudentFeedbackModel.fetchFeedbackForStudent(
+          widget.internship.id);
+      final fetchedCompanyFeedback =
+      await CompanyFeedbackModel.fetchFeedbackForCompany(
+          widget.internship.id);
+
+      //update the state
+      setState(() {
+        studentFeedback = fetchedStudentFeedback;
+        companyFeedback = fetchedCompanyFeedback;
+      });
     } catch (e) {
       print('Error loading feedback: $e');
     }
@@ -140,67 +175,148 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
-        title: const Text(""),
+        title: const Text("Internship Details"),
         leading: const BackButton(),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            //load internship header
-            InternshipHeader(internship: widget.internship),
-            //if ongoing show load feedbacks
-            if (widget.internship.status == "Ongoing")
-              FutureBuilder<void>(
-                future: _loadFeedbackData(),
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
-                  } else if (snapshot.hasError) {
-                    return const Center(child: Text("Error loading feedback"));
-                  } else if (studentFeedback.isEmpty) {
-                    return const Center(child: Text("No feedback available"));
-                  } else {
-                    return Expanded(
-                      child: PageView.builder(
-                        controller: _pageController,
-                        itemCount: studentFeedback.length,
-                        itemBuilder: (context, index) {
-                          return buildStudentFeedbackCard(feedback: studentFeedback[index], studentFeedback: studentFeedback);
-                        },
-                      ),
-                    );
-                  }
-                },
-              ),
-            if (widget.internship.status == "Terminated" || widget.internship.status == "Archived")
-              Expanded(
-                child: PageView.builder(
-                  controller: _pageController,
-                  itemCount: companyFeedback.length,
-                  itemBuilder: (context, index) {
-                    return null;
-                  
-                    //return _buildAllFeedbackCard(feedback: companyFeedback[index]);
-                  },
-                ),
-              ),
-          ],
-        ),
-      ),
+      body: DefaultTabController(
+          length: 2,
+          child: Scaffold(
+            body: NestedScrollView(
+              headerSliverBuilder:
+                  (BuildContext context, bool innerBoxIsScrolled) {
+                return [
+                  //header scrollable
+                  SliverToBoxAdapter(
+                    child: Container(
+                      child: InternshipHeader(internship: widget.internship),
+                    ),
+                  ),
+                  //tabs
+                  !(widget.internship.status == "CVcollection" ||
+                          widget.internship.status == "Interviewing")
+                      ? SliverPersistentHeader(
+                          pinned: true,
+                          delegate: _SliverTabBarDelegate(
+                            const TabBar(
+                              tabs: [
+                                Tab(text: "Student Feedback"),
+                                Tab(text: "Company Feedback"),
+                              ],
+                            ),
+                          ),
+                        )
+                      : SliverPersistentHeader(
+                          pinned: true,
+                          delegate: _SliverHeaderDelegate(
+                            child: const Padding(
+                              padding: EdgeInsets.all(16.0),
+                              child: Text(
+                                "",
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 18.0,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                ];
+              },
+              body: (widget.internship.status == "CVcollection" ||
+                      widget.internship.status == "Interviewing")
+                  ? FutureBuilder<List<Student>>(
+                      future: _fetchStudentApplicants(),
+                      builder: (context, snapshot) {
+                        if (snapshot.connectionState ==
+                            ConnectionState.waiting) {
+                          return const Center(
+                              child: CircularProgressIndicator());
+                        } else if (snapshot.hasError) {
+                          return Center(
+                            child: Text(
+                              'Error fetching applicants: ${snapshot.error}',
+                            ),
+                          );
+                        } else if (!snapshot.hasData ||
+                            snapshot.data!.isEmpty) {
+                          return const Center(
+                            child: Padding(
+                              padding: EdgeInsets.all(16.0),
+                              child: Text("No applicants yet."),
+                            ),
+                          );
+                        }
+
+                        final applicants = snapshot.data!;
+                        return ListView.builder(
+                          padding: EdgeInsets.all(16.0),
+                          itemCount: applicants.length,
+                          itemBuilder: (context, index) {
+                            final student = applicants[index];
+                            return StudentTile(
+                              student: student,
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => StudentDetailPage(
+                                      studentId: student.uid,
+                                      source: '',
+                                      companyId: widget.internship.companyId,
+                                    ),
+                                  ),
+                                );
+                              },
+                            );
+                          },
+                        );
+                      },
+                    )
+                  : TabBarView(
+                      children: [
+                        studentFeedback.isEmpty
+                            ? const Center(
+                                child: Text("No student feedback available"),
+                              )
+                            : ListView.builder(
+                                itemCount: studentFeedback.length,
+                                itemBuilder: (context, index) {
+                                  return buildStudentFeedbackCard(
+                                    feedback: studentFeedback[index],
+                                    studentFeedback: studentFeedback,
+                                  );
+                                },
+                              ),
+                        companyFeedback.isEmpty
+                            ? const Center(
+                                child: Text("No company feedback available"),
+                              )
+                            : ListView.builder(
+                                itemCount: companyFeedback.length,
+                                itemBuilder: (context, index) {
+                                  return buildCompanyFeedbackCard(
+                                    feedback: companyFeedback[index],
+                                    companyFeedback: companyFeedback,
+                                  );
+                                },
+                              ),
+                      ],
+                    ),
+            ),
+          )),
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (widget.internship.status == "CVcollection")
             Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8.0),
-            child: Text( !_isApplied ?
-              "Application Deadline: ${_formatDate(cvDeadline)}" :
-              "You applied for this internship!",
-              style: const TextStyle(fontWeight: FontWeight.bold),
+              padding: const EdgeInsets.symmetric(vertical: 8.0),
+              child: Text(
+                !_isApplied
+                    ? "Application Deadline: ${_formatDate(cvDeadline)}"
+                    : "You applied for this internship!",
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
             ),
-          ),
           Padding(
             padding: const EdgeInsets.all(16.0),
             child: Center(
@@ -210,22 +326,27 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
                   if (_isApplied && widget.internship.status == "CVcollection")
                     ElevatedButton(
                       onPressed: _retire,
-                      style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+                      style:
+                          ElevatedButton.styleFrom(backgroundColor: Colors.red),
                       child: const Text(
                         "Retire",
                         style: TextStyle(color: Colors.white),
                       ),
                     ),
-                  if (!_isApplied && DateTime.now().isBefore(cvDeadline) && widget.internship.status == "CVcollection")
+                  if (!_isApplied &&
+                      DateTime.now().isBefore(cvDeadline) &&
+                      widget.internship.status == "CVcollection")
                     ElevatedButton(
                       onPressed: _apply,
-                      style: ElevatedButton.styleFrom(backgroundColor: Colors.blue),
+                      style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.blue),
                       child: const Text(
                         "Apply",
                         style: TextStyle(color: Colors.white),
                       ),
                     ),
-                  if (widget.internship.status == "Ongoing" &&  widget.internship.employee.contains(widget.studentId))
+                  if (widget.internship.status == "Ongoing" &&
+                      widget.internship.employee.contains(widget.studentId))
                     Padding(
                       padding: const EdgeInsets.only(top: 16.0),
                       child: ElevatedButton(
@@ -238,7 +359,9 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
                                 studentId: widget.studentId,
                               ),
                             ),
-                          );
+                          ).then((_) {
+                            _loadFeedbackData();
+                          });
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.green,
@@ -256,5 +379,58 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
         ],
       ),
     );
+  }
+}
+
+class _SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
+  final TabBar tabBar;
+
+  _SliverTabBarDelegate(this.tabBar);
+
+  @override
+  double get minExtent => tabBar.preferredSize.height;
+
+  @override
+  double get maxExtent => tabBar.preferredSize.height;
+
+  @override
+  Widget build(
+      BuildContext context, double shrinkOffset, bool overlapsContent) {
+    return Container(
+      color: Colors.white,
+      child: tabBar,
+    );
+  }
+
+  @override
+  bool shouldRebuild(covariant SliverPersistentHeaderDelegate oldDelegate) {
+    return false;
+  }
+}
+
+class _SliverHeaderDelegate extends SliverPersistentHeaderDelegate {
+  final Widget child;
+
+  _SliverHeaderDelegate({required this.child});
+
+  @override
+  double get minExtent => 60.0;
+
+  @override
+  double get maxExtent => 100.0;
+
+  @override
+  Widget build(
+      BuildContext context, double shrinkOffset, bool overlapsContent) {
+    return Container(
+      color: Colors.white,
+      alignment: Alignment.center,
+      child: child,
+    );
+  }
+
+  @override
+  bool shouldRebuild(covariant SliverPersistentHeaderDelegate oldDelegate) {
+    return false;
   }
 }

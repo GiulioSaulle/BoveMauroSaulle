@@ -38,11 +38,8 @@ class _universityInternshipMonitorState
   @override
   void initState() {
     super.initState();
-    //assign current status of the internship
-    _currentStatus = widget.internship.status;
     //load feedback if it is in right state
-    if (!(_currentStatus == "CVcollection" ||
-        _currentStatus == "Interviewing")) {
+    if (!(_currentStatus == "CVcollection" || _currentStatus == "Interviewing")) {
       _loadFeedbackData();
     }
     print("feedback:");
@@ -126,7 +123,7 @@ class _universityInternshipMonitorState
               //applicants
               //check on the applicants presence
               //if there are none print a message
-              !(_currentStatus == "CVcollection" || _currentStatus == "Interviewing") ?
+              !(widget.internship.status == "CVcollection" || widget.internship.status == "Interviewing") ?
                 SliverPersistentHeader(
                   pinned: true,
                   delegate: _SliverTabBarDelegate(
@@ -155,8 +152,8 @@ class _universityInternshipMonitorState
               ),
             ];
           },
-          body: (_currentStatus == "CVcollection" ||
-                  _currentStatus == "Interviewing")
+          body: (widget.internship.status == "CVcollection" ||
+              widget.internship.status == "Interviewing")
               ? FutureBuilder<List<Student>>(
                   future: _fetchStudentApplicants(),
                   builder: (context, snapshot) {

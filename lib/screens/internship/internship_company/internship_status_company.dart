@@ -132,7 +132,9 @@ class _InternshipCompanyDetailPageState
                             companyId: widget.companyId,
                           ),
                         ),
-                      );
+                      ).then((_) {
+                        _loadFeedbackData();
+                      });
                     },
                     style:
                         ElevatedButton.styleFrom(backgroundColor: Colors.green),

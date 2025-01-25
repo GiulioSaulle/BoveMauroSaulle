@@ -105,7 +105,7 @@ class _FeedbackCompanyState extends State<FeedbackCompany> {
                   ),
                   onRatingUpdate: (rating) {
                     setState(() {
-                      _punctualityRating = rating;
+                      _skillLevelRating = rating;
                     });
                   },
                 ),
@@ -126,7 +126,7 @@ class _FeedbackCompanyState extends State<FeedbackCompany> {
                   ),
                   onRatingUpdate: (rating) {
                     setState(() {
-                      _punctualityRating = rating;
+                      _workEthicRating = rating;
                     });
                   },
                 ),
