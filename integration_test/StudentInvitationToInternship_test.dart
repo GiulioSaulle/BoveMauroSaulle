@@ -34,7 +34,46 @@ void main() {
       await tester.pumpAndSettle();
       await Future.delayed(Duration(seconds: 2));
 
-      
+      final menuIcon = find.byIcon(Icons.menu);
+      await tester.tap(menuIcon);
+      await tester.pumpAndSettle();
+
+      final notificationIcon = find.byIcon(Icons.notifications);
+      await tester.tap(notificationIcon);
+      await tester.pumpAndSettle();
+
+      await Future.delayed(Duration(seconds: 2));
+
+
+      final Matches = find.text('Matches').first;
+      expect(Matches, findsOneWidget);
+      await tester.tap(Matches);
+      await tester.pumpAndSettle();
+      await Future.delayed(Duration(seconds: 2));
+
+      final viewMatchedStudents = find.text('Tap to view matched students').first;
+      expect(viewMatchedStudents, findsOneWidget);
+      await tester.tap(viewMatchedStudents);
+      await tester.pumpAndSettle();
+      await Future.delayed(Duration(seconds: 2));
+
+
+      final studentIcon = find.byIcon(Icons.person).first;
+      await tester.tap(studentIcon);
+      await tester.pumpAndSettle();
+      await Future.delayed(Duration(seconds: 2));
+
+
+      final inviteToInternship = find.text('Invite to Internship').first;
+      expect(inviteToInternship, findsOneWidget);
+      await tester.tap(inviteToInternship);
+      await tester.pumpAndSettle();
+      await Future.delayed(Duration(seconds: 2));
+
+      final CVcollection = find.text('CVcollection').first;
+      expect(CVcollection, findsOneWidget);
+      await tester.tap(CVcollection);
+      await tester.pumpAndSettle();
 
     });
 
