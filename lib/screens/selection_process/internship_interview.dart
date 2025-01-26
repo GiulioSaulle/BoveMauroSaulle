@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:percent_indicator/linear_percent_indicator.dart';
 import 'package:swe2/screens/selection_process/student_detail_evaluation.dart';
 import '../../decorators/header_internship.dart';
+import '../../decorators/tiles.dart';
 import '../../models/student.dart';
 import '../../services/notification_services/notification.dart';
+import '../details/student_details.dart';
 import 'interview_company.dart';
 import '../../models/internship.dart';
 
@@ -30,23 +32,32 @@ class _CompanyInternshipInterviewState
     super.initState();
     //parsing is necessary to propagate correctly on page pop
     _currentInternship = widget.internship;
-    _fetchApplicants();
   }
 
-  //fetch applicants from db
-  Future<void> _fetchApplicants() async {
-    try {
-      final applicants =
-          await Internship.fetchApplicants(_currentInternship.id);
-      //setState is NECESSARY because otherwise it don't update the variable,
-      //it modifies it only locally
-      setState(() {
-        _applicants = applicants;
-      });
-    } catch (e) {
-      print("Error fetching applicants: $e");
+  Future<List<Student>> _fetchStudentApplicants() async {
+    final applicants = widget.internship.applications;
+    List<Student> students = [];
+
+    for (final applicantId in applicants) {
+      try {
+        print('Fetching data for applicant ID: $applicantId');
+        final student = await Student.getStudentByField('uid', applicantId);
+
+        if (student != null) {
+          print('Fetched student: ${student.name} ${student.surname} (ID: ${student.uid})');
+          students.add(student);
+        } else {
+          print('No student found for applicant ID: $applicantId');
+        }
+      } catch (e) {
+        print('Error fetching applicant with ID $applicantId: $e');
+      }
     }
+
+    print('Total students fetched: ${students.length}');
+    return students;
   }
+
 
   //get progress value for bottom bar
   double _getProgressValue(DateTime startDate, DateTime cvDeadline) {
@@ -110,7 +121,6 @@ class _CompanyInternshipInterviewState
     DateTime startDate = widget.internship.startingDate;
     DateTime endDate = widget.internship.endingDate;
     DateTime cvDeadline = widget.internship.cvCollectionDeadline;
-    List<String> tasks = widget.internship.tasks;
     final progress = _getProgressValue(startDate, cvDeadline);
 
     return Scaffold(
@@ -147,76 +157,87 @@ class _CompanyInternshipInterviewState
           ),
         ],
       ),
-      body: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+      body: NestedScrollView(
+        headerSliverBuilder: (BuildContext context, bool innerBoxIsScrolled) {
+          return [
             //load internship header
-            InternshipHeader(internship: widget.internship),
-            const SizedBox(height: 16),
-            const Text(
-              "Applicants:",
-              style: TextStyle(fontWeight: FontWeight.bold),
+            SliverToBoxAdapter(
+              child: InternshipHeader(internship: widget.internship),
             ),
-            _applicants.isEmpty
-                ? const Text("No applicants yet. ")
-                : ListView.builder(
-                    shrinkWrap: true,
-                    itemCount: _applicants.length,
-                    itemBuilder: (context, index) {
-                      final applicant = _applicants[index];
-                      return ListTile(
-                        title: Text(
-                            "${applicant['name']} ${applicant['surname']}"),
-                        trailing:
-                            Row(mainAxisSize: MainAxisSize.min, children: [
-                          ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              foregroundColor: Colors.white,
-                              backgroundColor: Colors.green,
-                            ),
-                            child: const Text("Review"),
-                            onPressed: () async {
-                              // Navigate to the StudentDetailPage
-                              Student? student =
-                                  await Student.getStudentByField(
-                                      "name", applicant['name']!);
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => StudentDetailEvaluation(
-                                      student: student,
-                                      companyId: widget.internship.companyId,
-                                      internship: widget.internship),
-                                ),
-                              );
-                            },
-                          ),
-                          const SizedBox(width: 8), // Add spacing between buttons
+            SliverPersistentHeader(
+              pinned: true,
+              delegate: _SliverHeaderDelegate(
+                child: const Padding(
+                  padding: EdgeInsets.all(16.0),
+                  child: Text(
+                    "Applicants:",
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 18.0,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ];
+        },
+          body: FutureBuilder<List<Student>>(
+            future: _fetchStudentApplicants(),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(child: CircularProgressIndicator());
+              } else if (snapshot.hasError) {
+                return Center(
+                  child: Text(
+                    'Error fetching applicants: ${snapshot.error}',
+                  ),
+                );
+              } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                return const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(16.0),
+                    child: Text("No applicants yet."),
+                  ),
+                );
+              }
 
-                          ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              foregroundColor: Colors.white,
-                              backgroundColor: Colors.blue, // Text color
-                            ),
-                            child: const Text("Interview"),
-                            onPressed: () {
-                              // Navigate to the StudentDetailPage
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => InterviewCompanyPage(
-                                    studentName: applicant['name']!,
-                                    internship: widget.internship,
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                        ]),
+              final interviewed_all = snapshot.data!;
+              return  ListView.builder(
+                itemCount: interviewed_all.length,
+                itemBuilder: (context, index) {
+                  final interviewed = interviewed_all[index];
+                  return InterviewedTile(
+                    student: interviewed,
+                    onReview: () {
+                      // Navigate to the StudentDetailPage
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => StudentDetailEvaluation(
+                              student: interviewed,
+                              companyId: widget.internship.companyId,
+                              internship: widget.internship),
+                        ),
                       );
                     },
-                  ),
-          ],
+                    onInterview:  () {
+                      // Navigate to the StudentDetailPage
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => InterviewCompanyPage(
+                            studentName: interviewed.name,
+                            internship: widget.internship,
+                          ),
+                        ),
+                      );
+                    },
+                    internship: widget.internship,
+                  );
+                },
+              );
+            },
+          )
       ),
       bottomNavigationBar: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -238,5 +259,32 @@ class _CompanyInternshipInterviewState
         ),
       ),
     );
+  }
+}
+
+class _SliverHeaderDelegate extends SliverPersistentHeaderDelegate {
+  final Widget child;
+
+  _SliverHeaderDelegate({required this.child});
+
+  @override
+  double get minExtent => 60.0;
+
+  @override
+  double get maxExtent => 100.0;
+
+  @override
+  Widget build(
+      BuildContext context, double shrinkOffset, bool overlapsContent) {
+    return Container(
+      color: Colors.white,
+      alignment: Alignment.center,
+      child: child,
+    );
+  }
+
+  @override
+  bool shouldRebuild(covariant SliverPersistentHeaderDelegate oldDelegate) {
+    return false;
   }
 }

@@ -352,6 +352,7 @@ class _StudentNotificationPageState extends State<StudentNotificationPage> {
                 } catch (e) {
                   print("Error applying: $e");
                 }
+                Navigator.pop(context);
               },
               child: const Text('Apply'),
             ),

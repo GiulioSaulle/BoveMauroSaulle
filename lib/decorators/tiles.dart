@@ -3,6 +3,8 @@ import '../../models/internship.dart';
 import '../../models/student.dart';
 import '../../models/university.dart';
 import '../models/company.dart';
+import '../screens/selection_process/interview_company.dart';
+import '../screens/selection_process/student_detail_evaluation.dart';
 import '../services/utility_functions.dart';
 
 class InternshipTile extends StatelessWidget {
@@ -214,6 +216,82 @@ class ApplicantTile extends StatelessWidget {
   }
 }
 
+class InterviewedTile extends StatelessWidget {
+  final Student student;
+  final Internship internship;
+  final VoidCallback onReview;
+  final VoidCallback onInterview;
+
+  const InterviewedTile({
+    super.key,
+    required this.student,
+    required this.internship,
+    required this.onReview,
+    required this.onInterview,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16.0),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(10.0),
+        boxShadow: const [
+          BoxShadow(
+            color: Colors.grey,
+            blurRadius: 5,
+            spreadRadius: 2,
+            offset: Offset(0, 3),
+          ),
+        ],
+      ),
+      child: ListTile(
+        contentPadding: const EdgeInsets.all(16.0),
+        leading: const Icon(Icons.person, size: 40.0),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              "${student.name} ${student.surname}",
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              "Email: ${student.email}",
+              style: const TextStyle(color: Colors.grey),
+            ),
+          ],
+        ),
+
+        subtitle: Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                foregroundColor: Colors.white,
+                backgroundColor: Colors.green,
+              ),
+              child: const Text("Review"),
+              onPressed: onReview,
+            ),
+            const SizedBox(width: 8),
+
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                foregroundColor: Colors.white,
+                backgroundColor: Colors.blue, // Text color
+              ),
+              child: const Text("Interview"),
+              onPressed: onInterview,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 
 class UniversityTile extends StatelessWidget {
   final University university;
@@ -230,12 +308,12 @@ class UniversityTile extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(10.0),
-          boxShadow: [
+          boxShadow: const [
             BoxShadow(
               color: Colors.grey,
               blurRadius: 5,
               spreadRadius: 2,
-              offset: const Offset(0, 3),
+              offset: Offset(0, 3),
             ),
           ],
         ),
