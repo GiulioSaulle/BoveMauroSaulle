@@ -86,7 +86,8 @@ class _StudentHomePageState extends State<StudentHomePage>
       _internships = internships
           .where((internship) => (!(internship.status == 'Terminated' && internship.employee != widget.student.uid) &&
           !(internship.status == 'Archived' && internship.employee != widget.student.uid) &&
-          !(internship.status == 'Interviewing' && !(internship.applications.contains(widget.student.uid)))
+          !(internship.status == 'Interviewing' && !(internship.applications.contains(widget.student.uid))) &&
+          !(internship.status == 'Ongoing' && !(internship.employee.contains(widget.student.uid)))
       ))
           .toList();
       _companies = companies;

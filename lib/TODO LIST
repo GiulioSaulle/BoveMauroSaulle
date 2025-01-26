@@ -1,8 +1,7 @@
 TODO:
     - refactor general code & commenting
     - add notification uni quando arriva un feedback a un internship seguito
-    - inserisci matching algo e db struct + tutte le funct di backend
-    - internship_modification_test non passato.
+    - inserisci db struct + tutte le funct di backend
     - scrolling
     - Pdf View fix on web
 
