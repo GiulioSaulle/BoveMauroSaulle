@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:swe2/decorators/webpage.dart';
+import 'package:swe2/models/company.dart';
 import 'package:swe2/services/utility_functions.dart';
 import '../../models/student.dart';
 import '../../models/internship.dart';
@@ -47,6 +48,7 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
     //internships of the company
     List<Internship> internships =
         await Internship.getByCompany(widget.companyId);
+    Company company = await Company.getCompanyByField('uid', widget.companyId);
 
     //internships of the company filtered by status
     List<Internship> filteredInternships = internships
@@ -56,6 +58,7 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
         .toList();
 
     //list building by modal bottom sheet (can be changed)
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -77,11 +80,12 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
                     //send invitation using notification service
                     NotificationService notificationService =
                         NotificationService();
-                    await notificationService.sendInvitation(
+                    await notificationService.sendNotificationToStudent(
                       studentId: widget.studentId,
-                      internshipId: internship.id,
-                      internshipTitle: internship.title,
-                      companyId: widget.companyId,
+                      title: 'Invitation Received',
+                      message: 'You have successfully been invited to the internship: ${internship.title}',
+                      sender: company.name,
+                      internshipId: "",
                     );
 
                     ScaffoldMessenger.of(context).showSnackBar(

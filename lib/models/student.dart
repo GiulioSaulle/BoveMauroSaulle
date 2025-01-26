@@ -286,6 +286,16 @@ class Student {
         .snapshots();
   }
 
+  //fetch the notification from db
+  Stream<QuerySnapshot> getInvitationsStream(String studentId) {
+    return _firestore
+        .collection('messages')
+        .doc(studentId)
+        .collection('invitations')
+        .orderBy('timestamp', descending: true)
+        .snapshots();
+  }
+
   //mark as read a message (update the field on db)
   Future<void> markMessageAsRead(String messageId) async {
     try {

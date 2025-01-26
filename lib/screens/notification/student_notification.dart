@@ -6,6 +6,7 @@ import '../../decorators/drawers/student_drawer.dart';
 import '../../models/internship.dart';
 import '../../models/student.dart';
 import '../../services/notification_services/notification.dart';
+import '../internship/internship_student/internship_status_student.dart';
 
 //page for student to view the notifications
 class StudentNotificationPage extends StatefulWidget {
@@ -38,9 +39,6 @@ class _StudentNotificationPageState extends State<StudentNotificationPage> {
             ),
           ],
           bottom: const TabBar(
-            labelColor: Colors.white,
-            unselectedLabelColor: Colors.white70,
-            indicatorColor: Colors.white,
             tabs: [
               Tab(icon: Icon(Icons.message), text: 'Messages'),
               Tab(icon: Icon(Icons.work), text: 'Matches'),
@@ -113,6 +111,11 @@ class _StudentNotificationPageState extends State<StudentNotificationPage> {
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 4),
+                  Text(
+                    'from: ' + message['sender'] ?? '',
+                    style: const TextStyle(fontSize: 12, color: Colors.grey),
+                  ),
+                  const SizedBox(height: 4),
                   //date
                   Text(
                     'Date: $formattedDate',
@@ -120,10 +123,13 @@ class _StudentNotificationPageState extends State<StudentNotificationPage> {
                   ),
                 ],
               ),
-              //sender
-              trailing: Text(
-                'from:\n' + message['sender'] ?? '',
-                style: const TextStyle(fontSize: 12, color: Colors.grey),
+              //delete single message
+              trailing: IconButton(
+                icon: const Icon(Icons.delete, color: Colors.grey),
+                tooltip: 'Delete Message',
+                onPressed: () {
+                  _deleteMessage(messages[index].id);
+                },
               ),
               onTap: () {
                 //when tapped, the message is rendered opaque
@@ -256,6 +262,8 @@ class _StudentNotificationPageState extends State<StudentNotificationPage> {
   //show details about message
   void _showMessageDetails(BuildContext context, Map<String, dynamic> message) {
     bool isAcceptance = message['title']?.contains('Acceptation') ?? false;
+    bool isInvitation = message['title']?.contains('Invitation') ?? false;
+
 
     showDialog(
       context: context,
@@ -283,6 +291,22 @@ class _StudentNotificationPageState extends State<StudentNotificationPage> {
               child: const Text('Reject', style: TextStyle(color: Colors.red)),
             ),
           ],
+          if (isInvitation) ...[
+            //see internship
+            TextButton(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => InternshipDetailPage(
+                        internship: message['internshipId'],
+                        studentId: widget.student.uid),
+                  ),
+                );
+              },
+              child: const Text('See internship'),
+            ),
+          ],
           //close button
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -293,7 +317,28 @@ class _StudentNotificationPageState extends State<StudentNotificationPage> {
     );
   }
 
-  //clear all messages of the user
+  Future<void> _deleteMessage(String messageId) async {
+    try {
+      await FirebaseFirestore.instance
+          .collection('messages')
+          .doc(widget.student.uid)
+          .collection('application')
+          .doc(messageId)
+          .delete();
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Message deleted successfully')),
+      );
+    } catch (e) {
+      print('Error deleting message: $e');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to delete message: $e')),
+      );
+    }
+  }
+
+
+  //clear ALL messages of the user
   //COMPREHENDING the job offers and matches
   void _clearMessages() async {
     try {
