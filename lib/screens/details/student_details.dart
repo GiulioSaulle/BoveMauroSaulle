@@ -83,7 +83,7 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
                     await notificationService.sendNotificationToStudent(
                       studentId: widget.studentId,
                       title: 'Invitation Received',
-                      message: 'You have successfully been invited to the internship: ${internship.title}',
+                      message: 'You have been invited to the internship: ${internship.title}',
                       sender: company.name,
                       internshipId: internship.id,
                     );

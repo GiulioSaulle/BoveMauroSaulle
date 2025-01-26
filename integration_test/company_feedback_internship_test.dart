@@ -75,8 +75,9 @@ void main() {
       await tester.tap(elementWithOngoing.first);
       await tester.pumpAndSettle();
       await Future.delayed(Duration(seconds: 2));
-//look for a button or element with the text
-// 'Give Feedback' and simulate a tap on the button.
+
+      //look for a button or element with the text
+      // 'Give Feedback' and simulate a tap on the button.
       final applyButton = find.text('Give Feedback');
       expect(applyButton, findsWidgets);
       await tester.tap(applyButton.first);
