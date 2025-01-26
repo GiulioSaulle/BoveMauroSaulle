@@ -36,6 +36,7 @@ class NotificationService {
   Future<void> sendNotificationToStudent({
     required String studentId,
     required String title,
+    required String internshipId,
     required String message,
     required String sender,
   }) async {
@@ -48,6 +49,7 @@ class NotificationService {
         'title': title,
         'message': message,
         'sender': sender,
+        'internshipId': internshipId,
         'isRead': false,
         'timestamp': Timestamp.now(),
       });
@@ -78,7 +80,8 @@ class NotificationService {
 
       if (querySnapshot.docs.isNotEmpty) {
         String companyId = querySnapshot.docs.first.id;
-        String companyName = querySnapshot.docs.first['name'] ?? 'Unknown Company';
+        String companyName = querySnapshot.docs.first['name'] ??
+            'Unknown Company';
         String studentName = studentSnapshot.exists
             ? '${studentSnapshot['name']} ${studentSnapshot['surname']}'
             : 'Unknown Student';
@@ -89,6 +92,7 @@ class NotificationService {
           title: 'Application Submitted',
           message: 'You have successfully applied for the internship: $internshipTitle',
           sender: companyName,
+          internshipId: internshipId
         );
 
         //send notification to company
@@ -112,7 +116,7 @@ class NotificationService {
     required String internshipTitle,
   }) async {
     try {
-      // Retrieve student info
+      //retrieve student info
       DocumentSnapshot studentSnapshot = await FirebaseFirestore.instance
           .collection('student')
           .doc(studentId)
@@ -126,23 +130,24 @@ class NotificationService {
 
       if (querySnapshot.docs.isNotEmpty) {
         String companyId = querySnapshot.docs.first.id;
-        String companyName = querySnapshot.docs.first['name'] ?? 'Unknown Company';
+        String companyName = querySnapshot.docs.first['name'] ??
+            'Unknown Company';
         String studentName = studentSnapshot.exists
             ? '${studentSnapshot['name']} ${studentSnapshot['surname']}'
             : 'Unknown Student';
 
         // Send a notification to the student
-      await _firestore
-          .collection('messages')
-          .doc(studentId)
-          .collection('application')
-          .add({
-        'title': 'Application Withdrawn',
-        'message': 'You have successfully withdrawn your application for the internship: $internshipTitle',
-        'sender': companyName,
-        'isRead': false,
-        'timestamp': FieldValue.serverTimestamp(),
-      });
+        await _firestore
+            .collection('messages')
+            .doc(studentId)
+            .collection('application')
+            .add({
+          'title': 'Application Withdrawn',
+          'message': 'You have successfully withdrawn your application for the internship: $internshipTitle',
+          'sender': companyName,
+          'isRead': false,
+          'timestamp': FieldValue.serverTimestamp(),
+        });
 
         // Send notification to company
         await FirebaseFirestore.instance
@@ -164,52 +169,13 @@ class NotificationService {
 
 
   //listens for changes to a specific status
-  Stream<List<Map<String, dynamic>>> listenForStatusChanges(String collectionName) {
+  Stream<List<Map<String, dynamic>>> listenForStatusChanges(
+      String collectionName) {
     return _firestore.collection(collectionName).snapshots().map((snapshot) {
       return snapshot.docs.map((doc) {
         return doc.data();
       }).toList();
     });
-  }
-
-  //send an invitation to the student for an internship
-  Future<void> sendInvitation({
-    required String studentId,
-    required String internshipId,
-    required String internshipTitle,
-    required String companyId,
-  }) async {
-    try {
-      //fetch student details
-      DocumentSnapshot studentSnapshot = await _firestore
-          .collection('student')
-          .doc(studentId)
-          .get();
-
-      //case student snapshot is not present
-      if (studentSnapshot.exists) {
-        String studentName = '${studentSnapshot['name']} ${studentSnapshot['surname']}';
-
-        //send a notification to the student
-        await _firestore
-            .collection('messages')
-            .doc(studentId)
-            .collection('invitations')
-            .add({
-          'title': 'Internship Invitation',
-          'message': 'You have been invited to the internship: $internshipTitle',
-          'sender': companyId,
-          'isRead': false,
-          'timestamp': FieldValue.serverTimestamp(),
-        });
-
-        print('Invitation sent to $studentName for internship: $internshipTitle');
-      } else {
-        print('Student not found for ID: $studentId');
-      }
-    } catch (e) {
-      throw Exception('Failed to send invitation');
-    }
   }
 
   //clear all messages of the user
@@ -228,17 +194,20 @@ class NotificationService {
         await doc.reference.delete();
       }
 
-      print('All messages cleared for user: $userId in collection: $collection');
+      print(
+          'All messages cleared for user: $userId in collection: $collection');
     } catch (e) {
       throw Exception('Failed to clear messages');
     }
   }
 
   //fetch matched internships for a student
-  Future<List<Map<String, dynamic>>> fetchMatchedInternships(String studentId) async {
+  Future<List<Map<String, dynamic>>> fetchMatchedInternships(
+      String studentId) async {
     try {
       //retrieve match
-      DocumentSnapshot matchSnapshot = await _firestore.collection('match').doc(studentId).get();
+      DocumentSnapshot matchSnapshot = await _firestore.collection('match').doc(
+          studentId).get();
 
       //existence check
       if (!matchSnapshot.exists) {
@@ -255,7 +224,8 @@ class NotificationService {
           .where(FieldPath.documentId, whereIn: internshipIds)
           .get();
 
-      return internshipsSnapshot.docs.map((doc) => doc.data() as Map<String, dynamic>).toList();
+      return internshipsSnapshot.docs.map((doc) =>
+      doc.data() as Map<String, dynamic>).toList();
     } catch (e) {
       print('Error fetching matched internships for student: $e');
       throw Exception('Failed to fetch matched internships');
@@ -266,7 +236,8 @@ class NotificationService {
   Future<List<Student>> fetchStudentsForInternship(String internshipId) async {
     try {
       //retrieve internship from match
-      DocumentSnapshot<Map<String, dynamic>> matchDoc = await FirebaseFirestore.instance
+      DocumentSnapshot<Map<String, dynamic>> matchDoc = await FirebaseFirestore
+          .instance
           .collection('match')
           .doc(internshipId)
           .get();
@@ -277,7 +248,8 @@ class NotificationService {
       }
 
       //list of student
-      List<String> studentIds = List<String>.from(matchDoc.data()?['matches'] ?? []);
+      List<String> studentIds = List<String>.from(
+          matchDoc.data()?['matches'] ?? []);
 
       if (studentIds.isEmpty) {
         print('No students found for match: $internshipId');
@@ -285,13 +257,16 @@ class NotificationService {
       }
 
       //retrieve student details
-      QuerySnapshot<Map<String, dynamic>> studentSnapshots = await FirebaseFirestore.instance
+      QuerySnapshot<
+          Map<String, dynamic>> studentSnapshots = await FirebaseFirestore
+          .instance
           .collection('student')
           .where(FieldPath.documentId, whereIn: studentIds)
           .get();
 
       //convert to Student
-      return studentSnapshots.docs.map((doc) => Student.fromDocument(doc)).toList();
+      return studentSnapshots.docs.map((doc) => Student.fromDocument(doc))
+          .toList();
     } catch (e) {
       print('Error fetching students for internship $internshipId: $e');
       throw Exception('Failed to fetch students for internship $internshipId.');
@@ -299,7 +274,8 @@ class NotificationService {
   }
 
   //fetch internships in company and match collection
-  Future<List<Map<String, dynamic>>> fetchCompanyInternshipsMatched(String companyId) async {
+  Future<List<Map<String, dynamic>>> fetchCompanyInternshipsMatched(
+      String companyId) async {
     try {
       //retrieve company internshipIds
       Company company = await Company.fetchCompany(companyId);
@@ -308,7 +284,8 @@ class NotificationService {
       //iterate on internshipId
       for (String internshipId in company.internshipIds) {
         //check if internshipId is in match
-        DocumentSnapshot<Map<String, dynamic>> matchDoc = await FirebaseFirestore.instance
+        DocumentSnapshot<
+            Map<String, dynamic>> matchDoc = await FirebaseFirestore.instance
             .collection('match')
             .doc(internshipId)
             .get();
@@ -319,7 +296,9 @@ class NotificationService {
         }
 
         //retrieve internship from collection
-        DocumentSnapshot<Map<String, dynamic>> internshipDoc = await FirebaseFirestore.instance
+        DocumentSnapshot<
+            Map<String, dynamic>> internshipDoc = await FirebaseFirestore
+            .instance
             .collection('internships')
             .doc(internshipId)
             .get();
@@ -337,7 +316,6 @@ class NotificationService {
           'id': internshipId,
           'title': internshipTitle,
         });
-
       }
 
       return internships;

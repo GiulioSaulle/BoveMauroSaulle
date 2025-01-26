@@ -3,6 +3,7 @@ import 'package:percent_indicator/linear_percent_indicator.dart';
 import 'package:swe2/screens/selection_process/student_detail_evaluation.dart';
 import '../../decorators/header_internship.dart';
 import '../../models/student.dart';
+import '../../services/notification_services/notification.dart';
 import 'interview_company.dart';
 import '../../models/internship.dart';
 
@@ -74,12 +75,24 @@ class _CompanyInternshipInterviewState
 
   //delete the internship
   Future<void> _deleteInternship() async {
+    final NotificationService _notificationService = NotificationService();
+
     try {
       //call method to delete the internship
       await Internship.delete(
           _currentInternship.companyId, _currentInternship.id);
 
-      //TODO send notification to user
+      //notify each applicant
+      for (String studentId in widget.internship.applications) {
+        await _notificationService.sendNotificationToStudent(
+          studentId: studentId,
+          title: 'Internship Deleted',
+          message: 'The internship "${widget.internship.title}" has been removed by ${widget.internship.companyName}.',
+          sender: widget.internship.companyName,
+          internshipId: widget.internship.id,
+        );
+      }
+
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Internship deleted successfully.')),
       );

@@ -13,7 +13,7 @@ import '../../../decorators/card.dart';
 
 //this page is dedicated to all information's to visualize
 //about the internship by the student
-//this is diverse for student which is part of the internship and the one who is not
+//this is different for student which is part of the internship and the one who is not
 class InternshipDetailPage extends StatefulWidget {
   final Internship internship;
   final String studentId;

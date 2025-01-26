@@ -112,6 +112,7 @@ class _CompanyInternshipStatusState extends State<CompanyInternshipStatus> {
           title: 'Internship Deleted',
           message: 'The internship "${widget.internship.title}" has been removed by ${widget.internship.companyName}.',
           sender: widget.internship.companyName,
+          internshipId: widget.internship.id,
         );
       }
 
