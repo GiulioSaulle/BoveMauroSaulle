@@ -38,6 +38,7 @@ class InternshipHeader extends StatelessWidget {
 
             //company and location
             Text(
+              key: Key("company_name"),
               "Company: ${internship.companyName}",
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),

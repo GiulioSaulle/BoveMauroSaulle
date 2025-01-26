@@ -33,6 +33,7 @@ class _StudentNotificationPageState extends State<StudentNotificationPage> {
           actions: [
             //to delete messages
             IconButton(
+              key: Key("delete all"),
               icon: const Icon(Icons.delete),
               onPressed: _clearMessages,
               tooltip: 'Clear Messages',
