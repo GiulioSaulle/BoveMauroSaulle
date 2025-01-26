@@ -19,7 +19,7 @@ void main() {
         options: DefaultFirebaseOptions.currentPlatform,
       );
     });
-
+//company login
     testWidgets('Navigates through internship creation', (tester) async {
       await tester.pumpWidget(MyApp(user: null,));
 
@@ -66,7 +66,7 @@ void main() {
           scrollAttempts++;
         }
       }
-      //InternshipTile containing CVcollection
+      //internshipTile containing CVcollection
       final elementWithOngoing = find.descendant(
         of: find.byType(InternshipTile),
         matching: find.text('Ongoing'),
@@ -76,7 +76,8 @@ void main() {
       await tester.tap(elementWithOngoing.first);
       await tester.pumpAndSettle();
       await Future.delayed(Duration(seconds: 2));
-
+//look for a button or element with the text
+// 'Give Feedback' and simulate a tap on the button.
       final applyButton = find.text('Give Feedback');
       expect(applyButton, findsWidgets);
       await tester.tap(applyButton.first);
@@ -99,12 +100,12 @@ void main() {
       await tester.pumpAndSettle();
 
 
-      final SubmitButton = find.text('Submit Feedback'); // Adjust as needed
+      final SubmitButton = find.text('Submit Feedback'); //adjust as needed
       expect(SubmitButton, findsWidgets);
       await tester.tap(SubmitButton);
       await tester.pumpAndSettle();
 
-      final CompanyFeedbacks = find.text('Company Feedback'); // Adjust as needed
+      final CompanyFeedbacks = find.text('Company Feedback'); //adjust as needed
       expect(CompanyFeedbacks, findsWidgets);
       await tester.tap(CompanyFeedbacks);
       await tester.pumpAndSettle();
