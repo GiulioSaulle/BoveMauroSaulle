@@ -133,7 +133,7 @@ void main() {
       await Future.delayed(Duration(seconds: 1));
       FocusManager.instance.primaryFocus?.unfocus();
 
-      await tester.drag(find.byType(MaterialApp), const Offset(0.0, -200),);
+      await tester.drag(find.byType(MaterialApp), const Offset(0.0, -300),);
       await Future.delayed(Duration(seconds: 2));
 
       // ATTITUDE

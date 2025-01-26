@@ -121,7 +121,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Confirm successful application
-      await Future.delayed(Duration(seconds: 2));
+      await Future.delayed(Duration(seconds: 4));
       expect(find.text('You applied for this internship!'), findsOneWidget);
 
       final editIcon = find.byIcon(Icons.arrow_back);

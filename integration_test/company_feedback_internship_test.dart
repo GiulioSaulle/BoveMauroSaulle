@@ -2,7 +2,6 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:intl/intl.dart';
 import 'package:swe2/decorators/tiles.dart';
 import 'package:swe2/firebase_options.dart';
 import 'package:swe2/main.dart';
