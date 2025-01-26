@@ -220,7 +220,7 @@ class _StudentNotificationPageState extends State<StudentNotificationPage> {
       //notify the company of acceptance
       await notificationService.sendNotificationToCompany(
         message: '${widget.student.name} ${widget.student.surname} has accepted the position for internship ${message['title']}.',
-        collection: 'notifications',
+        collection: 'application',
         companyId: companyId,
         title: 'Position Accepted',
         sender: widget.student.uid,
@@ -247,7 +247,7 @@ class _StudentNotificationPageState extends State<StudentNotificationPage> {
       //notify the company of rejection
       await notificationService.sendNotificationToCompany(
         message: '${widget.student.name} ${widget.student.surname} has rejected the position for internship ${message['title']}.',
-        collection: 'notifications',
+        collection: 'application',
         companyId: companyId,
         title: 'Position Rejected',
         sender: widget.student.uid,
@@ -299,13 +299,11 @@ class _StudentNotificationPageState extends State<StudentNotificationPage> {
             TextButton(
               onPressed: () async {
                 try {
-                  // 1. Fetch the internship using the ID
-                  print(message);
+                  //fetch the internship using the ID
                   String internshipId = message['internshipId'];
-                  print(internshipId);
                   Internship? internship = await Internship.getById(internshipId);
 
-                  // 2. Check if internship exists
+                  //check if internship exists
                   if (internship == null) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(content: Text('Internship not found!')),
@@ -313,7 +311,7 @@ class _StudentNotificationPageState extends State<StudentNotificationPage> {
                     return;
                   }
 
-                  // 3. Navigate to the details page AFTER fetching the object
+                  //navigate to the details page AFTER fetching the object
                   Navigator.push(
                     context,
                     MaterialPageRoute(
@@ -330,6 +328,32 @@ class _StudentNotificationPageState extends State<StudentNotificationPage> {
                 }
               },
               child: const Text('See internship'),
+            ),
+            //apply button
+            TextButton(
+              onPressed: () async {
+                String internshipId = message['internshipId'];
+                Internship? internship = await Internship.getById(internshipId);
+                try {
+                  //call the model method
+                  await internship.apply(widget.student.uid);
+
+                  //notify the application to the company
+                  await _notificationService.notifyApplication(
+                    internshipId: internshipId,
+                    studentId: widget.student.uid,
+                    internshipTitle: internship.title,
+                  );
+
+                  //scaffold message
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Applied successfully')),
+                  );
+                } catch (e) {
+                  print("Error applying: $e");
+                }
+              },
+              child: const Text('Apply'),
             ),
           ],
           //close button

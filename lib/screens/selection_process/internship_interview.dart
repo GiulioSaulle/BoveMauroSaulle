@@ -147,9 +147,7 @@ class _CompanyInternshipInterviewState
           ),
         ],
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
+      body: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             //load internship header
@@ -219,7 +217,6 @@ class _CompanyInternshipInterviewState
                     },
                   ),
           ],
-        ),
       ),
       bottomNavigationBar: Padding(
         padding: const EdgeInsets.all(16.0),
