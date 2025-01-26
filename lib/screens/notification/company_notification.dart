@@ -162,6 +162,7 @@ class _CompanyNotificationPageState extends State<CompanyNotificationPage> {
             final internshipTitle = internship['title'];
 
             return ListTile(
+              key: Key('matchedInternship'),
               title: Text('Match found for internship: $internshipTitle'),
               subtitle: const Text('Tap to view matched students'),
               onTap: () => _showMatchedStudentsDialog(context, internshipId),

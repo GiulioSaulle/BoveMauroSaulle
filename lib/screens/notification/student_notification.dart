@@ -40,6 +40,9 @@ class _StudentNotificationPageState extends State<StudentNotificationPage> {
             ),
           ],
           bottom: const TabBar(
+            labelColor: Colors.white,
+            unselectedLabelColor: Colors.white70,
+            indicatorColor: Colors.white,
             tabs: [
               Tab(icon: Icon(Icons.message), text: 'Messages'),
               Tab(icon: Icon(Icons.work), text: 'Matches'),
@@ -293,17 +296,38 @@ class _StudentNotificationPageState extends State<StudentNotificationPage> {
             ),
           ],
           if (isInvitation) ...[
-            //see internship
             TextButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => InternshipDetailPage(
-                        internship: message['internshipId'],
-                        studentId: widget.student.uid),
-                  ),
-                );
+              onPressed: () async {
+                try {
+                  // 1. Fetch the internship using the ID
+                  print(message);
+                  String internshipId = message['internshipId'];
+                  print(internshipId);
+                  Internship? internship = await Internship.getById(internshipId);
+
+                  // 2. Check if internship exists
+                  if (internship == null) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Internship not found!')),
+                    );
+                    return;
+                  }
+
+                  // 3. Navigate to the details page AFTER fetching the object
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => InternshipDetailPage(
+                        internship: internship,
+                        studentId: widget.student.uid,
+                      ),
+                    ),
+                  );
+                } catch (e) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Error: $e')),
+                  );
+                }
               },
               child: const Text('See internship'),
             ),

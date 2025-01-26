@@ -85,7 +85,7 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
                       title: 'Invitation Received',
                       message: 'You have successfully been invited to the internship: ${internship.title}',
                       sender: company.name,
-                      internshipId: "",
+                      internshipId: internship.id,
                     );
 
                     ScaffoldMessenger.of(context).showSnackBar(
@@ -190,9 +190,13 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
                             ),
                           ),
                           const SizedBox(height: 10),
-                          //email
-                          Text('Email: ${student.email}',
-                              style: const TextStyle(fontSize: 16)),
+                          // Email
+                          Text(
+                            'Email: ${student.email}',
+                            key: Key('student_email_text'),
+                            style: const TextStyle(fontSize: 16),
+                          ),
+
                           const SizedBox(height: 10),
                           //university
                           Text('University: ${student.university}',
