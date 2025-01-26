@@ -189,13 +189,28 @@ class _StudentNotificationPageState extends State<StudentNotificationPage> {
   }
 
   //show details about internship
-  void _showInternshipDetails(BuildContext context, Map<String, dynamic> internship) {
+  Future<void> _showInternshipDetails(BuildContext context, Map<String, dynamic> internship) async {
+    print("id of internship");
+    print(internship["id"]);
+    Internship internshipObj = await Internship.getById(internship['id']);
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(internship['title'] ?? 'No Title'),
         content: Text(internship['description'] ?? 'No Description'),
         actions: [
+          TextButton(
+            onPressed: () =>   Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => InternshipDetailPage(
+                  internship: internshipObj,
+                  studentId: widget.student.uid,
+                ),
+              ),
+            ),
+            child: const Text('More details'),
+          ),
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: const Text('Close'),

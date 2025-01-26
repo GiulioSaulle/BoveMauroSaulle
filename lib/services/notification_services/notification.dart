@@ -224,8 +224,12 @@ class NotificationService {
           .where(FieldPath.documentId, whereIn: internshipIds)
           .get();
 
-      return internshipsSnapshot.docs.map((doc) =>
-      doc.data() as Map<String, dynamic>).toList();
+      //add 'id' field to each map
+      return internshipsSnapshot.docs.map((doc) {
+        final data = doc.data() as Map<String, dynamic>;
+        data['id'] = doc.id;
+        return data;
+      }).toList();
     } catch (e) {
       print('Error fetching matched internships for student: $e');
       throw Exception('Failed to fetch matched internships');
