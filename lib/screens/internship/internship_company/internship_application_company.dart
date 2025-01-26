@@ -198,7 +198,7 @@ class _CompanyInternshipStatusState extends State<CompanyInternshipStatus> {
               ),
               SliverPersistentHeader(
                 pinned: true,
-                delegate: _SliverHeaderDelegate(
+                delegate: SliverHeaderDelegate(
                   child: const Padding(
                     padding: EdgeInsets.all(16.0),
                     child: Text(
@@ -304,29 +304,3 @@ class _CompanyInternshipStatusState extends State<CompanyInternshipStatus> {
   }
 }
 
-class _SliverHeaderDelegate extends SliverPersistentHeaderDelegate {
-  final Widget child;
-
-  _SliverHeaderDelegate({required this.child});
-
-  @override
-  double get minExtent => 60.0;
-
-  @override
-  double get maxExtent => 100.0;
-
-  @override
-  Widget build(
-      BuildContext context, double shrinkOffset, bool overlapsContent) {
-    return Container(
-      color: Colors.white,
-      alignment: Alignment.center,
-      child: child,
-    );
-  }
-
-  @override
-  bool shouldRebuild(covariant SliverPersistentHeaderDelegate oldDelegate) {
-    return false;
-  }
-}

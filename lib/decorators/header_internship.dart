@@ -243,3 +243,34 @@ class InternshipHeader extends StatelessWidget {
     );
   }
 }
+
+
+class SliverHeaderDelegate extends SliverPersistentHeaderDelegate {
+  final Widget child;
+
+  SliverHeaderDelegate({required this.child});
+
+  @override
+  double get minExtent => 60.0;
+
+  @override
+  double get maxExtent => 100.0;
+
+  @override
+  Widget build(
+      BuildContext context, double shrinkOffset, bool overlapsContent) {
+    return Material(
+      elevation: 4,
+      child: Container(
+        color: Colors.white,
+        alignment: Alignment.center,
+        child: child,
+      ),
+    );
+  }
+
+  @override
+  bool shouldRebuild(covariant SliverPersistentHeaderDelegate oldDelegate) {
+    return false;
+  }
+}

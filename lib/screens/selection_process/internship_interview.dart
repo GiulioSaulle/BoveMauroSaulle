@@ -24,7 +24,6 @@ class CompanyInternshipInterview extends StatefulWidget {
 class _CompanyInternshipInterviewState
     extends State<CompanyInternshipInterview> {
   late Internship _currentInternship;
-  List<Map<String, String>> _applicants = [];
   bool hasFeedback = false;
 
   @override
@@ -166,7 +165,7 @@ class _CompanyInternshipInterviewState
             ),
             SliverPersistentHeader(
               pinned: true,
-              delegate: _SliverHeaderDelegate(
+              delegate: SliverHeaderDelegate(
                 child: const Padding(
                   padding: EdgeInsets.all(16.0),
                   child: Text(
@@ -202,39 +201,42 @@ class _CompanyInternshipInterviewState
               }
 
               final interviewed_all = snapshot.data!;
-              return  ListView.builder(
-                itemCount: interviewed_all.length,
-                itemBuilder: (context, index) {
-                  final interviewed = interviewed_all[index];
-                  return InterviewedTile(
-                    student: interviewed,
-                    onReview: () {
-                      // Navigate to the StudentDetailPage
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => StudentDetailEvaluation(
-                              student: interviewed,
-                              companyId: widget.internship.companyId,
-                              internship: widget.internship),
-                        ),
-                      );
-                    },
-                    onInterview:  () {
-                      // Navigate to the StudentDetailPage
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => InterviewCompanyPage(
-                            studentName: interviewed.name,
-                            internship: widget.internship,
+              return  Padding(
+                padding: EdgeInsets.only(top: 0.0),
+                child: ListView.builder(
+                  itemCount: interviewed_all.length,
+                  itemBuilder: (context, index) {
+                    final interviewed = interviewed_all[index];
+                    return InterviewedTile(
+                      student: interviewed,
+                      onReview: () {
+                        // Navigate to the StudentDetailPage
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => StudentDetailEvaluation(
+                                student: interviewed,
+                                companyId: widget.internship.companyId,
+                                internship: widget.internship),
                           ),
-                        ),
-                      );
-                    },
-                    internship: widget.internship,
-                  );
-                },
+                        );
+                      },
+                      onInterview:  () {
+                        //navigate to the StudentDetailPage
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => InterviewCompanyPage(
+                              studentName: interviewed.name,
+                              internship: widget.internship,
+                            ),
+                          ),
+                        );
+                      },
+                      internship: widget.internship,
+                    );
+                  },
+                ),
               );
             },
           )
@@ -262,29 +264,3 @@ class _CompanyInternshipInterviewState
   }
 }
 
-class _SliverHeaderDelegate extends SliverPersistentHeaderDelegate {
-  final Widget child;
-
-  _SliverHeaderDelegate({required this.child});
-
-  @override
-  double get minExtent => 60.0;
-
-  @override
-  double get maxExtent => 100.0;
-
-  @override
-  Widget build(
-      BuildContext context, double shrinkOffset, bool overlapsContent) {
-    return Container(
-      color: Colors.white,
-      alignment: Alignment.center,
-      child: child,
-    );
-  }
-
-  @override
-  bool shouldRebuild(covariant SliverPersistentHeaderDelegate oldDelegate) {
-    return false;
-  }
-}

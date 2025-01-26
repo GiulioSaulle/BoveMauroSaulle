@@ -223,7 +223,7 @@ class _StudentNotificationPageState extends State<StudentNotificationPage> {
         collection: 'application',
         companyId: companyId,
         title: 'Position Accepted',
-        sender: widget.student.uid,
+        sender: widget.student.name + " " + widget.student.surname,
       );
 
       ScaffoldMessenger.of(context).showSnackBar(
