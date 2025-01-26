@@ -41,10 +41,11 @@ class _InterviewCompanyPageState extends State<InterviewCompanyPage> {
   Future<void> _loadStudent() async {
     try {
       print(widget.studentName);
-      Student? student = await Student.getStudentByField('name', widget.studentName);
+      Student? student = await Student.getStudentByField(
+          'name', widget.studentName);
       print(student.uid);
-        this.student = student;
-        } catch (e) {
+      this.student = student;
+    } catch (e) {
       print('Error fetching student: $e');
     }
   }
@@ -98,13 +99,13 @@ class _InterviewCompanyPageState extends State<InterviewCompanyPage> {
     try {
       //call the addEvaluation method
       await InterviewEvaluation.addEvaluation(
-        studentId: student!.uid,
-        internshipId: widget.internship.id,
-        note: note,
-        communicationSkills: _communicationSkillsRating,
-        technicalKnowledge: _technicalKnowledgeRating,
-        problemSolving: _problemSolvingRating,
-        culturalFit: _culturalFitRating);
+          studentId: student!.uid,
+          internshipId: widget.internship.id,
+          note: note,
+          communicationSkills: _communicationSkillsRating,
+          technicalKnowledge: _technicalKnowledgeRating,
+          problemSolving: _problemSolvingRating,
+          culturalFit: _culturalFitRating);
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Feedback saved successfully!')),
@@ -122,122 +123,126 @@ class _InterviewCompanyPageState extends State<InterviewCompanyPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Interview')),
-      body: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      ElevatedButton(
-                        onPressed: _startVideoCall,
-                        child: const Text('Start Video Call'),
-                      ),
-                      const Text(
-                        'Add Evaluation',
-                        style: TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      TextField(
-                        controller: _noteController,
-                        decoration: const InputDecoration(
-                          hintText: 'Enter your note here',
-                        ),
-                        maxLines: 6,
-                      ),
-                      const SizedBox(height: 16),
-                      const Text('Communication Skills'),
-                      RatingBar.builder(
-                        initialRating: _communicationSkillsRating,
-                        minRating: 0,
-                        direction: Axis.horizontal,
-                        allowHalfRating: true,
-                        itemCount: 5,
-                        itemBuilder: (context, _) => const Icon(
-                          Icons.star,
-                          color: Colors.amber,
-                        ),
-                        onRatingUpdate: (rating) {
-                          setState(() {
-                            _communicationSkillsRating = rating;
-                          });
-                        },
-                      ),
-                      const SizedBox(height: 16),
-                      const Text('Technical Knowledge'),
-                      RatingBar.builder(
-                        initialRating: _technicalKnowledgeRating,
-                        minRating: 0,
-                        direction: Axis.horizontal,
-                        allowHalfRating: true,
-                        itemCount: 5,
-                        itemBuilder: (context, _) => const Icon(
-                          Icons.star,
-                          color: Colors.amber,
-                        ),
-                        onRatingUpdate: (rating) {
-                          setState(() {
-                            _technicalKnowledgeRating = rating;
-                          });
-                        },
-                      ),
-                      const SizedBox(height: 16),
-                      const Text('Problem Solving'),
-                      RatingBar.builder(
-                        initialRating: _problemSolvingRating,
-                        minRating: 0,
-                        direction: Axis.horizontal,
-                        allowHalfRating: true,
-                        itemCount: 5,
-                        itemBuilder: (context, _) => const Icon(
-                          Icons.star,
-                          color: Colors.amber,
-                        ),
-                        onRatingUpdate: (rating) {
-                          setState(() {
-                            _problemSolvingRating = rating;
-                          });
-                        },
-                      ),
-                      const SizedBox(height: 16),
-                      const Text('Cultural Fit'),
-                      RatingBar.builder(
-                        initialRating: _culturalFitRating,
-                        minRating: 0,
-                        direction: Axis.horizontal,
-                        allowHalfRating: true,
-                        itemCount: 5,
-                        itemBuilder: (context, _) => const Icon(
-                          Icons.star,
-                          color: Colors.amber,
-                        ),
-                        onRatingUpdate: (rating) {
-                          setState(() {
-                            _culturalFitRating = rating;
-                          });
-                        },
-                      ),
-                      const SizedBox(height: 16),
-                      ElevatedButton(
-                        onPressed: _saveEvaluation,
-                        child: const Text('Save Evaluation'),
-                      ),
-                      const SizedBox(height: 20),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          ElevatedButton(
-                            onPressed: () {
-                              Navigator.pop(context);
-                            },
-                            child: const Text('Close'),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+      body: SingleChildScrollView( // Added SingleChildScrollView
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ElevatedButton(
+                onPressed: _startVideoCall,
+                child: const Text('Start Video Call'),
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                'Add Evaluation',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              TextField(
+                key: const Key('note_interview_field'), // Added Key
+                controller: _noteController,
+                decoration: const InputDecoration(
+                  hintText: 'Enter your note here',
                 ),
-              ],
-            ),
+                maxLines: 6,
+              ),
+              const SizedBox(height: 16),
+              const Text('Communication Skills'),
+              RatingBar.builder(
+                initialRating: _communicationSkillsRating,
+                minRating: 0,
+                direction: Axis.horizontal,
+                allowHalfRating: true,
+                itemCount: 5,
+                itemBuilder: (context, _) =>
+                const Icon(
+                  Icons.star,
+                  color: Colors.amber,
+                ),
+                onRatingUpdate: (rating) {
+                  setState(() {
+                    _communicationSkillsRating = rating;
+                  });
+                },
+              ),
+              const SizedBox(height: 16),
+              const Text('Technical Knowledge'),
+              RatingBar.builder(
+                initialRating: _technicalKnowledgeRating,
+                minRating: 0,
+                direction: Axis.horizontal,
+                allowHalfRating: true,
+                itemCount: 5,
+                itemBuilder: (context, _) =>
+                const Icon(
+                  Icons.star,
+                  color: Colors.amber,
+                ),
+                onRatingUpdate: (rating) {
+                  setState(() {
+                    _technicalKnowledgeRating = rating;
+                  });
+                },
+              ),
+              const SizedBox(height: 16),
+              const Text('Problem Solving'),
+              RatingBar.builder(
+                initialRating: _problemSolvingRating,
+                minRating: 0,
+                direction: Axis.horizontal,
+                allowHalfRating: true,
+                itemCount: 5,
+                itemBuilder: (context, _) =>
+                const Icon(
+                  Icons.star,
+                  color: Colors.amber,
+                ),
+                onRatingUpdate: (rating) {
+                  setState(() {
+                    _problemSolvingRating = rating;
+                  });
+                },
+              ),
+              const SizedBox(height: 16),
+              const Text('Cultural Fit'),
+              RatingBar.builder(
+                initialRating: _culturalFitRating,
+                minRating: 0,
+                direction: Axis.horizontal,
+                allowHalfRating: true,
+                itemCount: 5,
+                itemBuilder: (context, _) =>
+                const Icon(
+                  Icons.star,
+                  color: Colors.amber,
+                ),
+                onRatingUpdate: (rating) {
+                  setState(() {
+                    _culturalFitRating = rating;
+                  });
+                },
+              ),
+              const SizedBox(height: 16),
+              ElevatedButton(
+                onPressed: _saveEvaluation,
+                child: const Text('Save Evaluation'),
+              ),
+              const SizedBox(height: 20),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  ElevatedButton(
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
+                    child: const Text('Close'),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
