@@ -54,8 +54,11 @@ class InternshipHeader extends StatelessWidget {
                 runSpacing: 4.0,
                 children: tasks.map((task) {
                   return Chip(
-                    label: Text(task),
-                    backgroundColor: Colors.blue.shade100,
+                    label: Text(
+                      task,
+                      style: TextStyle(color: Color(0xFFFFFFFF)), // Dark Teal Text
+                    ),
+                    backgroundColor: Colors.teal[400],
                   );
                 }).toList(),
               ),
