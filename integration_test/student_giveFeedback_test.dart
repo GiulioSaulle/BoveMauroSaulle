@@ -99,7 +99,7 @@ void main() {
 
       //enter feedback in the comment field
       final comments = find.byKey(Key('commentStudent'));
-      await tester.enterText(comments, 'The internship is great');
+      await tester.enterText(comments, 'Great internship experience');
       await Future.delayed(Duration(seconds: 2));
 
 
@@ -113,12 +113,6 @@ void main() {
       await Future.delayed(Duration(seconds: 2));
       final managementsupportRating = find.byKey(Key('Management Support'));
       await tester.tap(managementsupportRating);
-
-      final commentField = find.byKey(Key('Comment'));
-      await tester.enterText(commentField, 'Great internship experience');
-      await Future.delayed(Duration(seconds: 2));
-
-
 
 
 
