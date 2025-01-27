@@ -70,7 +70,9 @@ class _FeedbackStudentState extends State<FeedbackStudent> {
               ),
               const SizedBox(height: 16),
               const Text('Flexibility'),
-              RatingBar.builder(
+          Container(
+             key: const Key('Flexibility'),
+             child: RatingBar.builder(
                 initialRating: 0,
                 minRating: 1,
                 direction: Axis.horizontal,
@@ -86,9 +88,12 @@ class _FeedbackStudentState extends State<FeedbackStudent> {
                   });
                 },
               ),
+          ),
               const SizedBox(height: 16),
               const Text('Learning Experience'),
-              RatingBar.builder(
+          Container(
+            key: const Key('Learning Experience'),
+              child:RatingBar.builder(
                 initialRating: 0,
                 minRating: 1,
                 direction: Axis.horizontal,
@@ -104,9 +109,12 @@ class _FeedbackStudentState extends State<FeedbackStudent> {
                   });
                 },
               ),
+          ),
               const SizedBox(height: 16),
               const Text('Management Support'),
-              RatingBar.builder(
+          Container(
+            key: const Key('Management Support'),
+              child: RatingBar.builder(
                 initialRating: 0,
                 minRating: 1,
                 direction: Axis.horizontal,
@@ -122,6 +130,7 @@ class _FeedbackStudentState extends State<FeedbackStudent> {
                   });
                 },
               ),
+          ),
               const SizedBox(height: 32),
               Center(
                 child: ElevatedButton(

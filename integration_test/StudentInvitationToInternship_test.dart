@@ -9,18 +9,24 @@ import 'package:swe2/screens/home/company_homepage.dart';
 import 'package:swe2/screens/internship/internship_company/internship_creation.dart';
 
 void main() {
+  //initialize the integration test binding
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
+  //group of tests for inviting a student to an internship
   group('internship CV collection company interaction', () {
+    //setup executed once to initialize Firebase
     setUpAll(() async {
       await Firebase.initializeApp(
         options: DefaultFirebaseOptions.currentPlatform,
       );
     });
 
+    //test: verify navigation through internship creation and invitation process
     testWidgets('Navigates through internship creation', (tester) async {
+      //load the main app
       await tester.pumpWidget(MyApp(user: null,));
 
+      //log in as a company
       final emailField = find.byType(TextField).at(0);
       final passwordField = find.byType(TextField).at(1);
       final loginButton = find.byType(ElevatedButton);
@@ -34,6 +40,7 @@ void main() {
       await tester.pumpAndSettle();
       await Future.delayed(Duration(seconds: 2));
 
+      //open the menu and notifications
       final menuIcon = find.byIcon(Icons.menu);
       await tester.tap(menuIcon);
       await tester.pumpAndSettle();
@@ -41,27 +48,21 @@ void main() {
       final notificationIcon = find.byIcon(Icons.notifications);
       await tester.tap(notificationIcon);
       await tester.pumpAndSettle();
-
       await Future.delayed(Duration(seconds: 2));
 
-
+      //navigate to "Matches" section
       final Matches = find.text('Matches').first;
       expect(Matches, findsOneWidget);
       await tester.tap(Matches);
       await tester.pumpAndSettle();
       await Future.delayed(Duration(seconds: 2));
 
-      // First find the ListTile using the key pattern
-      // Create the key
+      //locate the internship tile for a matched internship
       final internshipTileKey = Key('matchedInternship');
-
-      // Find ALL widgets with this key, then take the first one
       final matchedInternshipTile = find.byKey(internshipTileKey).first;
-
-      // Verify and interact
       expect(matchedInternshipTile, findsOneWidget);
 
-      // Extract the title text before tapping
+      //extract the title of the internship
       final titleWidget = tester.widget<Text>(
           find.descendant(
             of: matchedInternshipTile,
@@ -70,51 +71,50 @@ void main() {
       );
       final extractedInternshipTitle = titleWidget.data!.split(': ').last;
 
-      // Proceed with interaction
+      //tap on the matched internship tile
       await tester.tap(matchedInternshipTile);
       await tester.pumpAndSettle();
 
-
+      //select a student from the list
       final studentIcon = find.byIcon(Icons.person).first;
       await tester.tap(studentIcon);
       await tester.pumpAndSettle();
       await Future.delayed(Duration(seconds: 2));
 
-
+      //extract the email of the selected student
       final email = find.byKey(const Key("student_email_text"));
       expect(email, findsOneWidget);
-
-      // Extract the full text from the widget
       final emailWidget = tester.widget<Text>(email);
       final fullEmailText = emailWidget.data!;
-
-      // Extract just the email portion
       final actualEmail = fullEmailText.split(': ')[1].trim();
 
-
+      //invite the student to the internship
       final inviteToInternship = find.text('Invite to Internship').first;
       expect(inviteToInternship, findsOneWidget);
       await tester.tap(inviteToInternship);
       await tester.pumpAndSettle();
       await Future.delayed(Duration(seconds: 2));
 
+      //verify the "CVcollection" stage is selected
       final CVcollection = find.text('CVcollection').first;
       expect(CVcollection, findsOneWidget);
       await tester.tap(CVcollection);
       await tester.pumpAndSettle();
       await Future.delayed(Duration(seconds: 2));
 
+      //navigate back to the previous page
       final editIcon = find.byIcon(Icons.arrow_back);
       await tester.tap(editIcon);
       await tester.pumpAndSettle();
       await Future.delayed(Duration(seconds: 2));
 
-
+      //close the notification menu
       final close = find.text('Close').first;
       expect(close, findsOneWidget);
       await tester.tap(close);
       await tester.pumpAndSettle();
 
+      //log out as the company
       final menuIcon2 = find.byIcon(Icons.menu);
       await tester.tap(menuIcon2);
       await tester.pumpAndSettle();
@@ -123,6 +123,7 @@ void main() {
       await tester.tap(logout);
       await tester.pumpAndSettle();
 
+      //log in as the invited student
       final emailField2 = find.byType(TextField).at(0);
       final passwordField2 = find.byType(TextField).at(1);
       final loginButton2 = find.byType(ElevatedButton);
@@ -136,6 +137,7 @@ void main() {
       await tester.pumpAndSettle();
       await Future.delayed(Duration(seconds: 2));
 
+      //open the student's notifications
       final menuIcon3 = find.byIcon(Icons.menu);
       await tester.tap(menuIcon3);
       await tester.pumpAndSettle();
@@ -146,9 +148,7 @@ void main() {
 
       await Future.delayed(Duration(seconds: 7));
 
-
-      // We verify if there is a notification which contains the word informatics
-      // and the title of the internship for which this student has been invited
+      //verify notification contains the internship title and department
       final internshipTitleFinder = find.byWidgetPredicate((widget) {
         return widget is Text &&
             widget.data!.contains(extractedInternshipTitle);
@@ -161,8 +161,6 @@ void main() {
 
       expect(internshipTitleFinder, findsAny);
       expect(departmentFinder, findsAny);
-
     });
-
   });
 }

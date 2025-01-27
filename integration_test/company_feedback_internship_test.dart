@@ -10,44 +10,54 @@ import 'package:swe2/screens/home/student_homepage.dart';
 import 'package:swe2/screens/internship/internship_company/internship_creation.dart';
 
 void main() {
+  //initialize the integration test
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
+  //group of tests for company interaction with internship CV collection
   group('internship CV collection company interaction', () {
+    //setup executed once to initialize firebase
     setUpAll(() async {
       await Firebase.initializeApp(
         options: DefaultFirebaseOptions.currentPlatform,
       );
     });
-//company login
+
+
     testWidgets('Navigates through internship creation', (tester) async {
+      //load the main app
       await tester.pumpWidget(MyApp(user: null,));
 
+      //find email and password text fields and the login button
       final emailField = find.byType(TextField).at(0);
       final passwordField = find.byType(TextField).at(1);
       final loginButton = find.byType(ElevatedButton);
 
+      //enter login credentials
       await tester.enterText(emailField, 'informatics@mail.it');
       await Future.delayed(Duration(seconds: 2));
       await tester.enterText(passwordField, '123456');
       await Future.delayed(Duration(seconds: 2));
+
+      //simulate tapping the login button
       await tester.ensureVisible(loginButton);
       await tester.tap(loginButton);
       await tester.pumpAndSettle();
       await Future.delayed(Duration(seconds: 2));
 
-
+      //wait for the company homepage to load
       await tester.pumpAndSettle();
       await Future.delayed(Duration(seconds: 5));
       expect(find.byType(CompanyHomePage), findsOneWidget);
       await Future.delayed(Duration(seconds: 2));
 
-      //flag if ongoing found
+
       bool found = false;
 
       //max scroll attempts, prevents infinite loop
       const maxScrollAttempts = 20;
       int scrollAttempts = 0;
 
+      //scroll through the internships to find one with "Ongoing" status
       while (!found && scrollAttempts < maxScrollAttempts) {
         final statusWidgets = find.byKey(const Key("status_check"));
 
@@ -65,29 +75,32 @@ void main() {
           scrollAttempts++;
         }
       }
-      //internshipTile containing CVcollection
+
+      //find the internship tile containing "Ongoing"
       final elementWithOngoing = find.descendant(
         of: find.byType(InternshipTile),
         matching: find.text('Ongoing'),
       );
 
+      //ensure the internship tile with "Ongoing" is found
       expect(elementWithOngoing, findsAny);
       await tester.tap(elementWithOngoing.first);
       await tester.pumpAndSettle();
       await Future.delayed(Duration(seconds: 2));
 
       //look for a button or element with the text
-      // 'Give Feedback' and simulate a tap on the button.
+      //'Give Feedback' and simulate a tap on the button
       final applyButton = find.text('Give Feedback');
       expect(applyButton, findsWidgets);
       await tester.tap(applyButton.first);
       await tester.pumpAndSettle();
 
+      //enter feedback in the comment field
       final comments = find.byKey(Key('commentCompany'));
       await tester.enterText(comments, 'The intern is mediocre');
       await Future.delayed(Duration(seconds: 2));
 
-      // Tap on ratings close to 5 stars for all categories.
+      //tap on ratings close to 5 stars for all categories
       final punctualityRating = find.byKey(Key('punctualityRating'));
       await tester.tap(punctualityRating);
       await Future.delayed(Duration(seconds: 2));
@@ -99,21 +112,21 @@ void main() {
 
       await tester.pumpAndSettle();
 
-
+      //tap the submit feedback button
       final SubmitButton = find.text('Submit Feedback'); //adjust as needed
       expect(SubmitButton, findsWidgets);
       await tester.tap(SubmitButton);
       await tester.pumpAndSettle();
 
+      //navigate to the company feedback page
       final CompanyFeedbacks = find.text('Company Feedback'); //adjust as needed
       expect(CompanyFeedbacks, findsWidgets);
       await tester.tap(CompanyFeedbacks);
       await tester.pumpAndSettle();
 
-
+      //verify the feedback is displayed correctly
       final textFinder = find.text('The intern is mediocre');
       expect(textFinder, findsOneWidget);
-
     });
   });
 }

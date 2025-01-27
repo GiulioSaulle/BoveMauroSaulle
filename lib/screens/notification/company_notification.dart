@@ -132,7 +132,7 @@ class _CompanyNotificationPageState extends State<CompanyNotificationPage> {
     );
   }
 
-  //Matches
+  //matches
   Widget _buildMatchesTab() {
     return FutureBuilder<List<Map<String, dynamic>>>(
       future: _notificationService.fetchCompanyInternshipsMatched(widget.company.uid),

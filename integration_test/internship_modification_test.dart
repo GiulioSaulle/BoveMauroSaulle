@@ -14,9 +14,12 @@ import 'package:swe2/screens/internship/internship_company/internship_creation.d
 import 'package:swe2/screens/internship/internship_company/internship_edit.dart';
 
 void main() {
+  //initialize the integration test binding
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
+  //group of tests for internship modification
   group('internship modification', () {
+    //setup executed once to initialize firebase
     setUpAll(() async {
       await Firebase.initializeApp(
         options: DefaultFirebaseOptions.currentPlatform,
@@ -24,12 +27,15 @@ void main() {
     });
 
     testWidgets('Navigates through internship and modify one', (tester) async {
+      //load the main app
       await tester.pumpWidget(MyApp(user: null,));
 
+      //find email and password text fields and the login button
       final emailField = find.byType(TextField).at(0);
       final passwordField = find.byType(TextField).at(1);
       final loginButton = find.byType(ElevatedButton);
 
+      //enter login credentials
       await tester.enterText(emailField, 'informatics@mail.it');
       await tester.enterText(passwordField, '123456');
       await tester.ensureVisible(loginButton);
@@ -37,6 +43,7 @@ void main() {
       await tester.pumpAndSettle();
       await Future.delayed(Duration(seconds: 2));
 
+      //wait for the company homepage to load
       await tester.pumpAndSettle();
       await Future.delayed(Duration(seconds: 5));
       expect(find.byType(CompanyHomePage), findsOneWidget);
@@ -48,6 +55,7 @@ void main() {
       const maxScrollAttempts = 20;
       int scrollAttempts = 0;
 
+      //scroll through internships to find one with "CVcollection" status
       while (!found && scrollAttempts < maxScrollAttempts) {
         final statusWidgets = find.byKey(const Key("status_check"));
 
@@ -69,67 +77,72 @@ void main() {
       //reason printed if found == false
       expect(found, isTrue, reason: 'CVcollection not found after scrolling');
 
-      //InternshipTile containing CVcollection
+      //find the internship tile containing "CVcollection"
       final elementWithCVcollection = find.descendant(
         of: find.byType(InternshipTile),
         matching: find.text('CVcollection'),
       );
-      
-      //tap on the internship
+
+      //tap on the internship tile
       expect(elementWithCVcollection, findsAny);
       await tester.tap(elementWithCVcollection.first);
       await tester.pumpAndSettle();
       await Future.delayed(Duration(seconds: 2));
+
+      //verify the internship status page is loaded
       final statusPageFinder = find.byType(CompanyInternshipStatus);
       expect(statusPageFinder, findsOneWidget);
+
       //retrieve the internshipId from the widget
       final statusPageWidget = tester.widget<CompanyInternshipStatus>(statusPageFinder);
       final internshipId = statusPageWidget.internship.id;
 
-      //description
-      //always in same position, charged from header
+      //verify the description field
       var description = find.byType(Text).at(8);
       var descriptionWidget = tester.widget<Text>(description);
       expect(descriptionWidget.data, 'This is a test description for the internship.');
       await tester.pumpAndSettle();
       await Future.delayed(Duration(seconds: 1));
 
+      //tap the edit icon to modify the internship
       final editIcon = find.byIcon(Icons.edit);
       await tester.tap(editIcon.at(0));
       await tester.pumpAndSettle();
 
+      //verify the edit internship page is loaded
       expect(find.byType(EditInternshipPage), findsOneWidget);
 
+      //find fields for description and application domain
       final descriptionField = find.byType(TextFormField).at(1);
       final applicationDomainField = find.byType(TextFormField).at(2);
 
-      //update description
+      //update the internship description
       await tester.enterText(descriptionField, 'Updated description for the internship.');
       await Future.delayed(Duration(seconds: 1));
 
-      //update application domain
+      //update the application domain
       await tester.enterText(applicationDomainField, 'Updated Application Domain');
       await Future.delayed(Duration(seconds: 1));
 
-      //scroll down
+      //scroll down to access the update button
       await tester.drag(find.byType(MaterialApp), const Offset(0.0, -700),);
       FocusManager.instance.primaryFocus?.unfocus();
       await Future.delayed(Duration(seconds: 2));
 
-      //tap Update Internship
+      //tap the update internship button
       final updateButton = find.widgetWithText(ElevatedButton, 'Update Internship');
       await tester.ensureVisible(updateButton);
       await tester.tap(updateButton);
       await tester.pumpAndSettle();
       await Future.delayed(Duration(seconds: 1));
 
-      //description
+      //verify the updated description
       description = find.byType(Text).at(8);
       descriptionWidget = tester.widget<Text>(description);
       expect(descriptionWidget.data, 'Updated description for the internship.');
       await Future.delayed(Duration(seconds: 1));
 
-      //reset correctly the db
+      //reset the database to the original state
       await FirebaseFirestore.instance
           .collection('internships')
           .doc(internshipId)

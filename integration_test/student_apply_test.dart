@@ -14,200 +14,182 @@ import 'package:swe2/main.dart' as app;
 import 'package:swe2/screens/internship/internship_company/internship_application_company.dart';
 import 'package:swe2/screens/internship/internship_student/internship_status_student.dart';
 
-// If you need direct access to MyApp, you could do:
-// import 'package:swe2/main.dart';
-
+//initialize the integration test binding
 void main() {
-  // Binding for integration tests
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
+  //group of tests for student applying to an internship
   group('Student Apply Integration Test', () {
-    // Initialize Firebase once before all tests
+    //initialize Firebase before running all tests
     setUpAll(() async {
       await Firebase.initializeApp(
         options: DefaultFirebaseOptions.currentPlatform,
       );
     });
 
+    //test: verify that a student can successfully apply to an internship
     testWidgets('Student applies to an internship successfully',
-        (tester) async {
-      await tester.pumpWidget(MyApp(
-        user: null,
-      ));
+            (tester) async {
+          //load the main application
+          await tester.pumpWidget(MyApp(
+            user: null,
+          ));
 
-      // 1. Log in
-      final emailField = find.byType(TextField).at(0);
-      final passwordField = find.byType(TextField).at(1);
-      final loginButton = find.byType(ElevatedButton);
+          //log in as a student
+          final emailField = find.byType(TextField).at(0);
+          final passwordField = find.byType(TextField).at(1);
+          final loginButton = find.byType(ElevatedButton);
 
-      await tester.enterText(emailField, 'giuliosaulle@polimi.it');
-      await Future.delayed(Duration(seconds: 2));
-      await tester.enterText(passwordField, '123456');
-      await Future.delayed(Duration(seconds: 2));
-      await tester.ensureVisible(loginButton);
-      await tester.tap(loginButton);
-      await tester.pumpAndSettle();
-      await Future.delayed(Duration(seconds: 2));
+          //enter email and password
+          await tester.enterText(emailField, 'giuliosaulle@polimi.it');
+          await Future.delayed(Duration(seconds: 2));
+          await tester.enterText(passwordField, '123456');
+          await Future.delayed(Duration(seconds: 2));
+          await tester.ensureVisible(loginButton);
+          await tester.tap(loginButton);
+          await tester.pumpAndSettle();
+          await Future.delayed(Duration(seconds: 2));
 
-      //ensure the home page is visible
-      await tester.pumpAndSettle();
-      expect(find.byType(StudentHomePage), findsOneWidget);
+          //verify that the home page is displayed
+          await tester.pumpAndSettle();
+          expect(find.byType(StudentHomePage), findsOneWidget);
 
-      //flag if CVcollection found
-      bool found = false;
+          //search for an internship with "CVcollection" status
+          bool found = false;
 
-      //max scroll attempts, prevents infinite loop
-      const maxScrollAttempts = 20;
-      int scrollAttempts = 0;
+          //limit the number of scroll attempts
+          const maxScrollAttempts = 20;
+          int scrollAttempts = 0;
 
-      while (!found && scrollAttempts < maxScrollAttempts) {
-        final statusWidgets = find.byKey(const Key("status_check"));
+          while (!found && scrollAttempts < maxScrollAttempts) {
+            final statusWidgets = find.byKey(const Key("status_check"));
 
-        //check if found "CVcollection"
-        try {
-          statusWidgets.evaluate().firstWhere(
-                (element) => (element.widget as Text).data == "CVcollection",
+            //check if "CVcollection" is present
+            try {
+              statusWidgets.evaluate().firstWhere(
+                    (element) => (element.widget as Text).data == "CVcollection",
                 orElse: () => throw Exception(),
               );
-          found = true;
-        } catch (_) {
-          //continue scrolling
-          await tester.drag(
-              find.byType(Scrollable).at(0), const Offset(0, -400));
+              found = true;
+            } catch (_) {
+              //continue scrolling
+              await tester.drag(
+                  find.byType(Scrollable).at(0), const Offset(0, -400));
+              await tester.pumpAndSettle();
+              scrollAttempts++;
+            }
+          }
+
+          //verify that "CVcollection" is found
+          expect(found, isTrue, reason: 'CVcollection not found after scrolling');
+
+          //find the internship tile containing "CVcollection"
+          final elementWithCVcollection = find.descendant(
+            of: find.byType(InternshipTile),
+            matching: find.text('CVcollection'),
+          );
+
+          //select the internship
+          expect(elementWithCVcollection, findsAny);
+          await tester.tap(elementWithCVcollection.first);
           await tester.pumpAndSettle();
-          scrollAttempts++;
-        }
-      }
+          await Future.delayed(Duration(seconds: 2));
+          expect(find.byType(InternshipDetailPage), findsOneWidget);
 
-      //reason printed if found == false
-      expect(found, isTrue, reason: 'CVcollection not found after scrolling');
+          //retrieve the company name from the internship details
+          final companyNameFinder = find.byKey(const Key('company_name'));
+          expect(companyNameFinder, findsOneWidget);
+          final Text companyNameWidget = tester.widget<Text>(companyNameFinder);
+          final String companyName = companyNameWidget.data!.split(': ')[1];
 
-      //InternshipTile containing CVcollection
-      final elementWithCVcollection = find.descendant(
-        of: find.byType(InternshipTile),
-        matching: find.text('CVcollection'),
-      );
+          //handle the "Retire" button if present
+          if (find.text('Retire').evaluate().isNotEmpty) {
+            final retireButton = find.text('Retire');
+            expect(retireButton, findsWidgets);
+            await tester.tap(retireButton.first);
+            await tester.pumpAndSettle();
+            await Future.delayed(Duration(seconds: 3));
+          }
 
-      //tap on the internship
-      expect(elementWithCVcollection, findsAny);
-      await tester.tap(elementWithCVcollection.first);
-      await tester.pumpAndSettle();
-      await Future.delayed(Duration(seconds: 2));
-      expect(find.byType(InternshipDetailPage), findsOneWidget);
-      
-      //take some data from the internship so that to verify that
-      //also the company received the email
-      final companyNameFinder = find.byKey(const Key('company_name'));
-      expect(companyNameFinder, findsOneWidget);
-      //get the actual name
-      final Text companyNameWidget = tester.widget<Text>(companyNameFinder);
-      final String companyName = companyNameWidget.data!.split(': ')[1];
+          //apply for the internship
+          final applyButton = find.text('Apply');
+          expect(applyButton, findsWidgets);
+          await tester.tap(applyButton);
+          await tester.pumpAndSettle();
 
-      //handle if retire from previous tests
-      if (find.text('Retire').evaluate().isNotEmpty) {
-        // If "Retire" button is present, handle retirement
-        final retireButton = find.text('Retire'); // Adjust as needed
-        expect(retireButton, findsWidgets);
-        await tester.tap(retireButton.first);
-        await tester.pumpAndSettle();
-        await Future.delayed(Duration(seconds: 3));
-      }
+          //verify successful application
+          await Future.delayed(Duration(seconds: 4));
+          expect(find.text('You applied for this internship!'), findsOneWidget);
 
+          //navigate back to the home page
+          final editIcon = find.byIcon(Icons.arrow_back);
+          await tester.tap(editIcon);
+          await tester.pumpAndSettle();
 
-      // If "Apply" button is present, handle application
-      final applyButton = find.text('Apply'); // Adjust as needed
-      expect(applyButton, findsWidgets);
-      await tester.tap(applyButton);
-      await tester.pumpAndSettle();
+          //open the menu
+          var menuIcon = find.byIcon(Icons.menu);
+          await tester.tap(menuIcon);
+          await tester.pumpAndSettle();
 
-      // Confirm successful application
-      await Future.delayed(Duration(seconds: 4));
-      expect(find.text('You applied for this internship!'), findsOneWidget);
+          //open notifications
+          var notificationIcon = find.byIcon(Icons.notifications);
+          await tester.tap(notificationIcon);
+          await tester.pumpAndSettle();
 
-      final editIcon = find.byIcon(Icons.arrow_back);
-      await tester.tap(editIcon);
-      await tester.pumpAndSettle();
+          await Future.delayed(Duration(seconds: 2));
 
-      var menuIcon = find.byIcon(Icons.menu);
-      await tester.tap(menuIcon);
-      await tester.pumpAndSettle();
+          //verify that "Application Submitted" notification is present
+          final notificationButtonSubmitted =
+              find.text('Application Submitted').first;
+          expect(notificationButtonSubmitted, findsOneWidget);
 
-      var notificationIcon = find.byIcon(Icons.notifications);
-      await tester.tap(notificationIcon);
-      await tester.pumpAndSettle();
+          //select the notification
+          await tester.tap(notificationButtonSubmitted);
+          await tester.pumpAndSettle();
 
-      await Future.delayed(Duration(seconds: 2));
+          //close the notification
+          final close = find.text('Close');
+          expect(close, findsOneWidget);
+          await tester.tap(close);
+          await tester.pumpAndSettle();
 
-      //find the first "Application Submitted" text widget
-      final notificationButtonSubmitted =
-          find.text('Application Submitted').first;
-      expect(notificationButtonSubmitted, findsOneWidget);
+          //clear all notifications
+          final bin = find.byKey(Key("delete all"));
+          expect(bin, findsOneWidget);
+          await tester.tap(bin);
+          await tester.pumpAndSettle();
 
-      // Tap on the "Application Submitted" widget
-      await tester.tap(notificationButtonSubmitted);
-      await tester.pumpAndSettle();
+          await Future.delayed(Duration(seconds: 4));
 
-      // Find the "close" button
-      final close = find.text('Close');
-      expect(close, findsOneWidget);
+          //verify that there are no "Application Submitted" notifications remaining
+          expect(find.text('New Application Received'), findsNothing);
 
-      //tap on the "close" button
-      await tester.tap(close);
-      await tester.pumpAndSettle();
+          //log out and log in as the company
+          final logout = find.byIcon(Icons.logout);
+          await tester.tap(logout);
+          await tester.pumpAndSettle();
 
-      //find the trash bin icon
-      final bin = find.byKey(Key("delete all"));
-      expect(bin, findsOneWidget);
+          //enter company credentials
+          await tester.enterText(emailField, companyName + '@mail.it');
+          await Future.delayed(Duration(seconds: 2));
+          await tester.enterText(passwordField, '123456');
+          await Future.delayed(Duration(seconds: 2));
+          await tester.ensureVisible(loginButton);
+          await tester.tap(loginButton);
+          await tester.pumpAndSettle();
+          await Future.delayed(Duration(seconds: 2));
 
-      //tap on the trash bin icon
-      await tester.tap(bin);
-      await tester.pumpAndSettle();
+          //verify that the company home page is displayed
+          await tester.pumpAndSettle();
+          expect(find.byType(CompanyHomePage), findsOneWidget);
 
-      await Future.delayed(Duration(seconds: 4));
-
-      await tester.tap(menuIcon);
-      await tester.pumpAndSettle();
-
-      final notificationIcon2 = find.byIcon(Icons.notifications);
-      await tester.tap(notificationIcon2);
-      await tester.pumpAndSettle();
-
-      await Future.delayed(Duration(seconds: 2));
-
-      //DON'T find the first "Application Submitted" text widget
-      expect(find.text('New Application Received'), findsNothing);
-
-      await tester.tap(menuIcon);
-      await tester.pumpAndSettle();
-
-      final logout = find.byIcon(Icons.logout);
-      await tester.tap(logout);
-      await tester.pumpAndSettle();
-
-      await tester.enterText(emailField, companyName + '@mail.it');
-      await Future.delayed(Duration(seconds: 2));
-      await tester.enterText(passwordField, '123456');
-      await Future.delayed(Duration(seconds: 2));
-      await tester.ensureVisible(loginButton);
-      await tester.tap(loginButton);
-      await tester.pumpAndSettle();
-      await Future.delayed(Duration(seconds: 2));
-
-      await tester.pumpAndSettle();
-      expect(find.byType(CompanyHomePage), findsOneWidget);
-
-      await tester.tap(menuIcon);
-      await tester.pumpAndSettle();
-
-      await tester.tap(notificationIcon);
-      await tester.pumpAndSettle();
-
-      await Future.delayed(Duration(seconds: 2));
-
-      //find the first "New Application Received" text widget
-      final notificationApplication =
-          find.text('New Application Received').first;
-      expect(notificationApplication, findsOneWidget);
+          //verify that the "New Application Received" notification is present
+          await tester.tap(notificationIcon);
+          await tester.pumpAndSettle();
+          await Future.delayed(Duration(seconds: 2));
+          final notificationApplication =
+              find.text('New Application Received').first;
+          expect(notificationApplication, findsOneWidget);
         });
   });
 }

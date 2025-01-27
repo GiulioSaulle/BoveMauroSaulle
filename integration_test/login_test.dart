@@ -10,22 +10,30 @@ import 'package:swe2/screens/home/student_homepage.dart';
 import 'package:swe2/screens/home/university_homepage.dart';
 
 void main() {
+  //initialize the integration test binding
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
+  //group of tests for successful login cases
   group('login tests successful', (){
+    //setup executed once to initialize firebase
     setUpAll(() async {
       await Firebase.initializeApp(
         options: DefaultFirebaseOptions.currentPlatform,
       );
     });
+
+    //test: verifies navigation to StudentHomePage upon successful login as a student
     testWidgets('Navigates to StudentHomePage when authenticated as a student',
             (tester) async {
+          //load the main app
           await tester.pumpWidget(MyApp(user: null,));
 
+          //find email and password text fields and the login button
           final emailField = find.byType(TextField).at(0);
           final passwordField = find.byType(TextField).at(1);
           final loginButton = find.byType(ElevatedButton);
 
+          //enter student credentials
           await tester.enterText(emailField, 'giuliosaulle@polimi.it');
           await Future.delayed(Duration(seconds: 2));
           await tester.enterText(passwordField, '123456');
@@ -33,24 +41,29 @@ void main() {
 
           await tester.ensureVisible(loginButton);
 
+          //simulate tapping the login button
           await tester.tap(loginButton);
           await tester.pumpAndSettle();
           await Future.delayed(Duration(seconds: 2));
 
-          // Launch the app
+          //verify navigation to StudentHomePage
           await tester.pumpAndSettle();
           await Future.delayed(Duration(seconds: 5));
           expect(find.byType(StudentHomePage), findsOneWidget);
         });
 
+    //test: verifies navigation to CompanyHomePage upon successful login as a company
     testWidgets('Navigates to CompanyHomePage when authenticated as a company',
             (tester) async {
+          //load the main app
           await tester.pumpWidget(MyApp(user: null,));
 
+          //find email and password text fields and the login button
           final emailField = find.byType(TextField).at(0);
           final passwordField = find.byType(TextField).at(1);
           final loginButton = find.byType(ElevatedButton);
 
+          //enter company credentials
           await tester.enterText(emailField, 'informatics@mail.it');
           await Future.delayed(Duration(seconds: 2));
           await tester.enterText(passwordField, '123456');
@@ -58,24 +71,29 @@ void main() {
 
           await tester.ensureVisible(loginButton);
 
+          //simulate tapping the login button
           await tester.tap(loginButton);
           await tester.pumpAndSettle();
           await Future.delayed(Duration(seconds: 2));
 
-          // Launch the app
+          //verify navigation to CompanyHomePage
           await tester.pumpAndSettle();
           await Future.delayed(Duration(seconds: 5));
           expect(find.byType(CompanyHomePage), findsOneWidget);
         });
 
+    //test: verifies navigation to UniversityHomePage upon successful login as a university
     testWidgets('Navigates to UniversityHomePage when authenticated as a university',
             (tester) async {
+          //load the main app
           await tester.pumpWidget(MyApp(user: null,));
 
+          //find email and password text fields and the login button
           final emailField = find.byType(TextField).at(0);
           final passwordField = find.byType(TextField).at(1);
           final loginButton = find.byType(ElevatedButton);
 
+          //enter university credentials
           await tester.enterText(emailField, 'polimi@mail.it');
           await Future.delayed(Duration(seconds: 2));
           await tester.enterText(passwordField, '123456');
@@ -83,57 +101,32 @@ void main() {
 
           await tester.ensureVisible(loginButton);
 
+          //simulate tapping the login button
           await tester.tap(loginButton);
           await tester.pumpAndSettle();
           await Future.delayed(Duration(seconds: 2));
 
-          // Launch the app
+          //verify navigation to UniversityHomePage
           await tester.pumpAndSettle();
           await Future.delayed(Duration(seconds: 5));
           expect(find.byType(UniversityHomePage), findsOneWidget);
         });
 
-    /*
+    //test: verifies error messages for unexpected login errors
     testWidgets('error messages', (tester) async {
-          await tester.pumpWidget(MyApp(user: null,));
+      //load the main app
+      await tester.pumpWidget(MyApp(user: null,));
 
-          //scroll down
-          await tester.drag(find.byType(TextField).at(0), const Offset(0.0, -600));
-
-          final emailField = find.byType(TextField).at(0);
-          final passwordField = find.byType(TextField).at(1);
-          final loginButton = find.byType(ElevatedButton);
-
-          await Future.delayed(Duration(seconds: 3));
-          await tester.tap(loginButton);
-          await Future.delayed(Duration(seconds: 2));
-
-
-          expect(find.textContaining('The email address is badly formatted'), findsOneWidget);
-
-          await tester.enterText(emailField, 'giuliosaulle@polimi.it');
-          await tester.enterText(passwordField, ' ');
-          await Future.delayed(Duration(seconds: 2));
-
-          expect(find.textContaining('A non-empty password must be provided'), findsOneWidget);
-
-          await tester.enterText(emailField, 'giuliosaulle@polimi.it');
-          await tester.enterText(passwordField, '123');
-          await Future.delayed(Duration(seconds: 2));
-
-          expect(find.textContaining('The supplied auth credential is incorrect, malformed or has expired.'), findsOneWidget);
-    });
-     */
-    testWidgets('error messages', (tester) async {await tester.pumpWidget(MyApp(user: null,));
-
+      //find email and password text fields and the login button
       final emailField = find.byType(TextField).at(0);
       final passwordField = find.byType(TextField).at(1);
       final loginButton = find.byType(ElevatedButton);
 
+      //simulate tapping the login button without entering credentials
       await tester.tap(loginButton);
       await Future.delayed(Duration(seconds: 2));
 
-
+      //verify the error message for an unexpected error
       expect(find.textContaining('An unexpected error occurred: Please try again.'), findsOneWidget);
     });
 
