@@ -34,8 +34,10 @@ class _CompanyInternshipInterviewState
   }
 
   Future<List<Student>> _fetchStudentApplicants() async {
-    final applicantsData = await Internship.fetchApplicants(widget.internship.id);
-    widget.internship.applications = applicantsData.map((e) => e['id']!).toList();
+    final applicantsData =
+        await Internship.fetchApplicants(widget.internship.id);
+    widget.internship.applications =
+        applicantsData.map((e) => e['id']!).toList();
 
     List<Student> students = [];
 
@@ -45,7 +47,8 @@ class _CompanyInternshipInterviewState
         final student = await Student.getStudentByField('uid', applicantId);
 
         if (student != null) {
-          print('Fetched student: ${student.name} ${student.surname} (ID: ${student.uid})');
+          print(
+              'Fetched student: ${student.name} ${student.surname} (ID: ${student.uid})');
           students.add(student);
         } else {
           print('No student found for applicant ID: $applicantId');
@@ -59,27 +62,12 @@ class _CompanyInternshipInterviewState
     return students;
   }
 
-
   //get progress value for bottom bar
   double _getProgressValue(DateTime startDate, DateTime cvDeadline) {
     final progress = startDate.difference(DateTime.now()).inDays;
     final total = startDate.difference(cvDeadline).inDays;
 
     return 1 - (progress / total).clamp(0, 1);
-  }
-
-  //get colors for bottom bar
-  Color _getBarColor(double progress, DateTime startDate, DateTime cvDeadline) {
-    //assuming progress is a value between 0.0 and 1.0
-    print("progress");
-    print(progress);
-    if (progress > 0.5) {
-      //interpolate between red and yellow
-      return Color.lerp(Colors.red, Colors.yellow, progress/2)!;
-    } else {
-      //interpolate between yellow and green
-      return Color.lerp(Colors.yellow, Colors.green, progress/2)!;
-    }
   }
 
   //delete the internship
@@ -96,7 +84,8 @@ class _CompanyInternshipInterviewState
         await _notificationService.sendNotificationToStudent(
           studentId: studentId,
           title: 'Internship Deleted',
-          message: 'The internship "${widget.internship.title}" has been removed by ${widget.internship.companyName}.',
+          message:
+              'The internship "${widget.internship.title}" has been removed by ${widget.internship.companyName}.',
           sender: widget.internship.companyName,
           internshipId: widget.internship.id,
         );
@@ -134,8 +123,8 @@ class _CompanyInternshipInterviewState
                 context: context,
                 builder: (context) => AlertDialog(
                   title: const Text("Delete Internship"),
-                  content:
-                      const Text("Are you sure you want to delete this internship?"),
+                  content: const Text(
+                      "Are you sure you want to delete this internship?"),
                   actions: [
                     TextButton(
                       child: const Text("Cancel"),
@@ -156,29 +145,29 @@ class _CompanyInternshipInterviewState
         ],
       ),
       body: NestedScrollView(
-        headerSliverBuilder: (BuildContext context, bool innerBoxIsScrolled) {
-          return [
-            //load internship header
-            SliverToBoxAdapter(
-              child: InternshipHeader(internship: widget.internship),
-            ),
-            SliverPersistentHeader(
-              pinned: true,
-              delegate: SliverHeaderDelegate(
-                child: const Padding(
-                  padding: EdgeInsets.all(16.0),
-                  child: Text(
-                    "Applicants:",
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 18.0,
+          headerSliverBuilder: (BuildContext context, bool innerBoxIsScrolled) {
+            return [
+              //load internship header
+              SliverToBoxAdapter(
+                child: InternshipHeader(internship: widget.internship),
+              ),
+              SliverPersistentHeader(
+                pinned: true,
+                delegate: SliverHeaderDelegate(
+                  child: const Padding(
+                    padding: EdgeInsets.all(16.0),
+                    child: Text(
+                      "Applicants:",
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 18.0,
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-          ];
-        },
+            ];
+          },
           body: FutureBuilder<List<Student>>(
             future: _fetchStudentApplicants(),
             builder: (context, snapshot) {
@@ -200,7 +189,7 @@ class _CompanyInternshipInterviewState
               }
 
               final interviewed_all = snapshot.data!;
-              return  Padding(
+              return Padding(
                 padding: EdgeInsets.only(top: 0.0),
                 child: ListView.builder(
                   itemCount: interviewed_all.length,
@@ -225,7 +214,7 @@ class _CompanyInternshipInterviewState
                           });
                         });
                       },
-                      onInterview:  () {
+                      onInterview: () {
                         //navigate to the StudentDetailPage
                         Navigator.push(
                           context,
@@ -243,15 +232,21 @@ class _CompanyInternshipInterviewState
                 ),
               );
             },
-          )
-      ),
+          )),
       bottomNavigationBar: Padding(
         padding: const EdgeInsets.all(16.0),
         child: LinearPercentIndicator(
           lineHeight: 30.0,
           percent: progress,
           backgroundColor: Colors.grey.shade300,
-          progressColor: _getBarColor(progress, startDate, endDate),
+          linearGradient: const LinearGradient(
+            colors: [
+              Colors.teal,
+              Colors.tealAccent,
+              Colors.greenAccent,
+            ],
+            stops: [0.0, 0.5, 1.0],
+          ),
           barRadius: const Radius.circular(10),
           center: Text(
             "Internship starts in: ${-DateTime.now().difference(startDate).inDays} days",
@@ -267,4 +262,3 @@ class _CompanyInternshipInterviewState
     );
   }
 }
-

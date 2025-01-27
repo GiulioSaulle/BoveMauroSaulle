@@ -107,7 +107,7 @@ class University {
     }
   }
 
-  //fetches and creates a University instance corresponding to the user id passed as param
+  //fetches and creates a University instance corresponding to the id passed as param
   static Future<University> fetchUniversity(String uid) async {
     try {
       DocumentSnapshot<Map<String, dynamic>> snapshot =
@@ -125,6 +125,38 @@ class University {
         location: data['location'] ?? 'Unknown',
         webpage: data['webpage'] ?? 'Unknown',
         students: List<String>.from(data['studentIds'] ?? []),
+      );
+    } catch (e) {
+      throw Exception("Error fetching university data: $e");
+    }
+  }
+
+  //get university by name field
+  static Future<University> getUniversityByName(String name) async {
+    try {
+      //find university by name
+      QuerySnapshot<Map<String, dynamic>> querySnapshot = await FirebaseFirestore.instance
+          .collection('university')
+          .where('name', isEqualTo: name)
+          .limit(1)
+          .get();
+
+      //check if empty
+      if (querySnapshot.docs.isEmpty) {
+        throw Exception("University document does not exist!");
+      }
+      //only keep the first one
+      DocumentSnapshot<Map<String, dynamic>> doc = querySnapshot.docs.first;
+
+      //build object by doc
+      Map<String, dynamic> data = doc.data()!;
+      return University(
+        uid: doc.id,
+        name: data['name'] ?? 'Unknown',
+        email: data['email'] ?? 'Unknown',
+        location: data['location'] ?? 'Unknown',
+        webpage: data['webpage'] ?? 'Unknown',
+        students: List<String>.from(data['students'] ?? []),
       );
     } catch (e) {
       throw Exception("Error fetching university data: $e");

@@ -23,14 +23,13 @@ class universityInternshipMonitor extends StatefulWidget {
 
 class _universityInternshipMonitorState
     extends State<universityInternshipMonitor> {
-  String _currentStatus = 'CVcollection';
+  late String _currentStatus = widget.internship.status;
   List<StudentFeedbackModel> studentFeedback = [];
   List<CompanyFeedbackModel> companyFeedback = [];
   final List<String> _statuses = [
     'CVcollection',
     'Interviewing',
     'Ongoing',
-    'Completed',
     'Terminated',
     'Archived'
   ];
@@ -236,12 +235,12 @@ class _universityInternshipMonitorState
           child: LinearPercentIndicator(
             lineHeight: 30.0,
             percent: _getProgressValue(),
-            backgroundColor: Colors.grey.shade300,
+            backgroundColor: Colors.grey.shade100,
             linearGradient: const LinearGradient(
               colors: [
-                Colors.redAccent,
-                Colors.yellow,
-                Colors.green,
+                Colors.teal,
+                Colors.tealAccent,
+                Colors.greenAccent,
               ],
               stops: [0.0, 0.5, 1.0],
             ),
