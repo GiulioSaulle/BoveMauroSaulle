@@ -3,7 +3,6 @@ import '../../decorators/card.dart';
 import '../../models/interview_evaluation.dart';
 import '../../models/student.dart';
 import '../../models/internship.dart';
-import '../../services/matching_algorithm_statistical.dart';
 
 //this gives a page where the company can see the evaluations that the student had
 //received for this page and from the previous interviews that has been done
@@ -20,21 +19,27 @@ class StudentDetailEvaluation extends StatefulWidget {
   });
 
   @override
-  _StudentDetailEvaluationState createState() => _StudentDetailEvaluationState();
+  _StudentDetailEvaluationState createState() =>
+      _StudentDetailEvaluationState();
 }
 
-class _StudentDetailEvaluationState extends State<StudentDetailEvaluation> with TickerProviderStateMixin {
+class _StudentDetailEvaluationState extends State<StudentDetailEvaluation>
+    with TickerProviderStateMixin {
   late Future<Student> student;
   late TabController _tabController;
+
   //local Lists of evaluations updated via model
   List<InterviewEvaluation> thisInternshipEvaluations = [];
   List<InterviewEvaluation> previousExperiencesEvaluations = [];
+  bool _hirable = true;
+  bool _isLoading = true;
 
   //initialize tab controller and fetches data
   @override
   void initState() {
     super.initState();
     _fetchEvaluations();
+    _isHirable();
     _tabController = TabController(length: 2, vsync: this);
   }
 
@@ -55,7 +60,8 @@ class _StudentDetailEvaluationState extends State<StudentDetailEvaluation> with 
       );
 
       //retrieve evaluations for previous experiences
-      previousExperiencesEvaluations = await InterviewEvaluation.getPreviousEvaluations(
+      previousExperiencesEvaluations =
+          await InterviewEvaluation.getPreviousEvaluations(
         widget.student.uid,
       );
 
@@ -65,22 +71,36 @@ class _StudentDetailEvaluationState extends State<StudentDetailEvaluation> with 
     }
   }
 
+  Future<void> _isHirable() async {
+    try {
+      bool hirable = await Internship.checkIfHired(
+          widget.student.uid, widget.internship.id);
+
+      setState(() {
+        _hirable = !hirable;
+        _isLoading = false;
+      });
+    } catch (e) {
+      print('Error fetching evaluations: $e');
+      setState(() {
+        _isLoading = true;
+      });
+    }
+  }
+
   //these methods are to add or eliminate the students from internship collection
   //call hire method
   Future<void> _hireStudent() async {
     try {
       //hire the student by adding to employee field and update the status
-      widget.internship.hireApplicant(widget.student.uid, widget.internship.title, widget.internship.id);
-
-      //add interaction hired
-      await addInteraction(
-          studentId: widget.student.uid,
-          internshipId: widget.internship.id,
-          action: 'hired');
+      widget.internship.hireApplicant(
+          widget.student.uid, widget.internship.title, widget.internship.id);
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Student hired successfully!')),
       );
+
+      Navigator.pop(context);
     } catch (e) {
       print('Error hiring student: $e');
       ScaffoldMessenger.of(context).showSnackBar(
@@ -93,17 +113,14 @@ class _StudentDetailEvaluationState extends State<StudentDetailEvaluation> with 
   Future<void> _rejectStudent() async {
     try {
       //reject the student and cancel his application from the db
-      await  widget.internship.rejectApplicant(widget.student.uid, widget.internship.id);
-
-      //add interaction rejected
-      await addInteraction(
-          studentId: widget.student.uid,
-          internshipId: widget.internship.id,
-          action: 'rejected');
+      await widget.internship
+          .rejectApplicant(widget.student.uid, widget.internship.id);
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Student rejected successfully!')),
       );
+
+      Navigator.pop(context);
     } catch (e) {
       print('Error rejecting student: $e');
       ScaffoldMessenger.of(context).showSnackBar(
@@ -132,7 +149,8 @@ class _StudentDetailEvaluationState extends State<StudentDetailEvaluation> with 
                 //name
                 Text(
                   'Name: ${widget.student.name} ${widget.student.surname}',
-                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  style: const TextStyle(
+                      fontSize: 20, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 10),
                 //email
@@ -179,28 +197,43 @@ class _StudentDetailEvaluationState extends State<StudentDetailEvaluation> with 
       //buttons to hire or reject student
       bottomNavigationBar: Padding(
         padding: const EdgeInsets.all(16.0),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: [
-            //hire
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                  foregroundColor: Colors.white, backgroundColor: Colors.green),
-              onPressed: _hireStudent,
-              child: const Text('Hire'),
-            ),
-            //reject
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                  foregroundColor: Colors.white, backgroundColor: Colors.red),
-              onPressed: _rejectStudent,
-              child: const Text('Reject'),
-            ),
-          ],
-        ),
+        child:
+            //if its loading, wait to show buttons
+            _isLoading
+                ? const Center(child: CircularProgressIndicator())
+                :
+                //if hirable show row, if not show only reject
+                _hirable
+                    ? Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          //hire
+                          ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                                foregroundColor: Colors.white,
+                                backgroundColor: Colors.green),
+                            onPressed: _hireStudent,
+                            child: const Text('Hire'),
+                          ),
+                          //reject
+                          ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                                foregroundColor: Colors.white,
+                                backgroundColor: Colors.red),
+                            onPressed: _rejectStudent,
+                            child: const Text('Reject'),
+                          ),
+                        ],
+                      )
+                    : //reject
+                    ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                            foregroundColor: Colors.white,
+                            backgroundColor: Colors.red),
+                        onPressed: _rejectStudent,
+                        child: const Text('Reject'),
+                      ),
       ),
     );
   }
-
-
 }

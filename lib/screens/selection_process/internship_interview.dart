@@ -34,10 +34,12 @@ class _CompanyInternshipInterviewState
   }
 
   Future<List<Student>> _fetchStudentApplicants() async {
-    final applicants = widget.internship.applications;
+    final applicantsData = await Internship.fetchApplicants(widget.internship.id);
+    widget.internship.applications = applicantsData.map((e) => e['id']!).toList();
+
     List<Student> students = [];
 
-    for (final applicantId in applicants) {
+    for (final applicantId in widget.internship.applications) {
       try {
         print('Fetching data for applicant ID: $applicantId');
         final student = await Student.getStudentByField('uid', applicantId);
@@ -62,24 +64,21 @@ class _CompanyInternshipInterviewState
   double _getProgressValue(DateTime startDate, DateTime cvDeadline) {
     final progress = startDate.difference(DateTime.now()).inDays;
     final total = startDate.difference(cvDeadline).inDays;
-    print(total);
 
-    print(total / progress);
-    return (progress / total).clamp(0, 1);
+    return 1 - (progress / total).clamp(0, 1);
   }
 
   //get colors for bottom bar
   Color _getBarColor(double progress, DateTime startDate, DateTime cvDeadline) {
-    final total = startDate.difference(cvDeadline).inDays;
-
     //assuming progress is a value between 0.0 and 1.0
+    print("progress");
     print(progress);
-    if (progress > total * 0.5) {
+    if (progress > 0.5) {
       //interpolate between red and yellow
-      return Color.lerp(Colors.red, Colors.yellow, progress * 2)!;
+      return Color.lerp(Colors.red, Colors.yellow, progress/2)!;
     } else {
       //interpolate between yellow and green
-      return Color.lerp(Colors.yellow, Colors.green, (progress - 0.5) * 2)!;
+      return Color.lerp(Colors.yellow, Colors.green, progress/2)!;
     }
   }
 
@@ -210,7 +209,7 @@ class _CompanyInternshipInterviewState
                     return InterviewedTile(
                       student: interviewed,
                       onReview: () {
-                        // Navigate to the StudentDetailPage
+                        //go to StudentDetailPage
                         Navigator.push(
                           context,
                           MaterialPageRoute(
@@ -219,7 +218,12 @@ class _CompanyInternshipInterviewState
                                 companyId: widget.internship.companyId,
                                 internship: widget.internship),
                           ),
-                        );
+                        ).then((_) {
+                          //reload applicants
+                          setState(() {
+                            _fetchStudentApplicants();
+                          });
+                        });
                       },
                       onInterview:  () {
                         //navigate to the StudentDetailPage
