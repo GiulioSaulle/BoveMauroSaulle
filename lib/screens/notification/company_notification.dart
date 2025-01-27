@@ -16,7 +16,8 @@ class CompanyNotificationPage extends StatefulWidget {
   const CompanyNotificationPage({super.key, required this.company});
 
   @override
-  _CompanyNotificationPageState createState() => _CompanyNotificationPageState();
+  _CompanyNotificationPageState createState() =>
+      _CompanyNotificationPageState();
 }
 
 class _CompanyNotificationPageState extends State<CompanyNotificationPage> {
@@ -112,14 +113,24 @@ class _CompanyNotificationPageState extends State<CompanyNotificationPage> {
                   ),
                   const SizedBox(height: 4),
                   Text(
+                    'from: ' + message['sender'] ?? '',
+                    style: const TextStyle(fontSize: 12, color: Colors.grey),
+                  ),
+                  const SizedBox(height: 4),
+                  //date
+                  Text(
                     'Date: $formattedDate',
                     style: const TextStyle(fontSize: 12, color: Colors.grey),
                   ),
                 ],
               ),
-              trailing: Text(
-                'from:\n' + (message['sender'] ?? ''),
-                style: const TextStyle(fontSize: 12, color: Colors.grey),
+              //delete single message
+              trailing: IconButton(
+                icon: const Icon(Icons.delete, color: Colors.grey),
+                tooltip: 'Delete Message',
+                onPressed: () {
+                  _deleteMessage(messages[index].id);
+                },
               ),
               onTap: () {
                 widget.company.markMessageAsRead(messages[index].id);
@@ -135,7 +146,8 @@ class _CompanyNotificationPageState extends State<CompanyNotificationPage> {
   //matches
   Widget _buildMatchesTab() {
     return FutureBuilder<List<Map<String, dynamic>>>(
-      future: _notificationService.fetchCompanyInternshipsMatched(widget.company.uid),
+      future: _notificationService
+          .fetchCompanyInternshipsMatched(widget.company.uid),
       builder: (context, snapshot) {
         //check connection error
         if (snapshot.connectionState == ConnectionState.waiting) {
@@ -168,19 +180,24 @@ class _CompanyNotificationPageState extends State<CompanyNotificationPage> {
               onTap: () => _showMatchedStudentsDialog(context, internshipId),
             );
           },
-        );      },
+        );
+      },
     );
   }
 
   //show matched student dialog window
-  Future<void> _showMatchedStudentsDialog(BuildContext context, String internshipId) async {
+  Future<void> _showMatchedStudentsDialog(
+      BuildContext context, String internshipId) async {
     try {
       //list of students
-      List<Student> students = await _notificationService.fetchStudentsForInternship(internshipId);
+      List<Student> students =
+          await _notificationService.fetchStudentsForInternship(internshipId);
 
       if (students.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('No students found for internship ID: $internshipId')),
+          SnackBar(
+              content:
+                  Text('No students found for internship ID: $internshipId')),
         );
         return;
       }
@@ -199,21 +216,19 @@ class _CompanyNotificationPageState extends State<CompanyNotificationPage> {
                 itemBuilder: (context, index) {
                   final student = students[index];
                   return ListTile(
-                    leading: const Icon(Icons.person),
-                    title: Text('${student.name} ${student.surname}'),
-                    subtitle: Text(student.email),
-                    onTap: () =>  Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => StudentDetailPage(
-                          studentId: student.uid,
-                          source: '',
-                          companyId: widget.company.uid,
-                        ),
-                      ),
-                    )
-
-                  );
+                      leading: const Icon(Icons.person),
+                      title: Text('${student.name} ${student.surname}'),
+                      subtitle: Text(student.email),
+                      onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => StudentDetailPage(
+                                studentId: student.uid,
+                                source: '',
+                                companyId: widget.company.uid,
+                              ),
+                            ),
+                          ));
                 },
               ),
             ),
@@ -251,6 +266,27 @@ class _CompanyNotificationPageState extends State<CompanyNotificationPage> {
       ),
     );
   }
+
+  Future<void> _deleteMessage(String messageId) async {
+    try {
+      await FirebaseFirestore.instance
+          .collection('messages')
+          .doc(widget.company.uid)
+          .collection('application')
+          .doc(messageId)
+          .delete();
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Message deleted successfully')),
+      );
+    } catch (e) {
+      print('Error deleting message: $e');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to delete message: $e')),
+      );
+    }
+  }
+
 
   //clear all messages of the user
   //COMPREHENDING the job offers and matches

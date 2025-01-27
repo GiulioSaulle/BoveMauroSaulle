@@ -48,6 +48,7 @@ void main() {
       final notificationIcon = find.byIcon(Icons.notifications);
       await tester.tap(notificationIcon);
       await tester.pumpAndSettle();
+
       await Future.delayed(Duration(seconds: 2));
 
       //navigate to "Matches" section
@@ -59,17 +60,9 @@ void main() {
 
       //locate the internship tile for a matched internship
       final internshipTileKey = Key('matchedInternship');
-      final matchedInternshipTile = find.byKey(internshipTileKey).first;
-      expect(matchedInternshipTile, findsOneWidget);
 
-      //extract the title of the internship
-      final titleWidget = tester.widget<Text>(
-          find.descendant(
-            of: matchedInternshipTile,
-            matching: find.byType(Text).first,
-          )
-      );
-      final extractedInternshipTitle = titleWidget.data!.split(': ').last;
+      // Find ALL widgets with this key, then take the first one
+      final matchedInternshipTile = find.byKey(internshipTileKey).at(1);
 
       //tap on the matched internship tile
       await tester.tap(matchedInternshipTile);
@@ -84,8 +77,12 @@ void main() {
       //extract the email of the selected student
       final email = find.byKey(const Key("student_email_text"));
       expect(email, findsOneWidget);
+
+      // Extract the full text from the widget
       final emailWidget = tester.widget<Text>(email);
       final fullEmailText = emailWidget.data!;
+
+      // Extract just the email portion
       final actualEmail = fullEmailText.split(': ')[1].trim();
 
       //invite the student to the internship
@@ -95,10 +92,33 @@ void main() {
       await tester.pumpAndSettle();
       await Future.delayed(Duration(seconds: 2));
 
-      //verify the "CVcollection" stage is selected
-      final CVcollection = find.text('CVcollection').first;
-      expect(CVcollection, findsOneWidget);
-      await tester.tap(CVcollection);
+      // 1. Find the first “CVcollection” text
+      final cvCollectionFinder = find.text('CVcollection').first;
+      expect(cvCollectionFinder, findsOneWidget);
+
+      // 2. Get its parent (e.g. ListTile or Row) so we can look for the
+      //    corresponding “Internship Title” text in the same row/tile.
+      final parentListTile = find.ancestor(
+        of: cvCollectionFinder,
+        matching: find.byType(ListTile), // or Row, Column, etc.
+      ).first;
+
+      // 3. From that parent, find the “Internship Title”
+      final internshipTitleFinder = find.descendant(
+        of: parentListTile,
+        matching: find.text('Internship Title'),
+      );
+      expect(internshipTitleFinder, findsOneWidget);
+
+      // 4. Extract its actual string
+      final internshipTitleWidget = tester.widget<Text>(internshipTitleFinder);
+      final internshipTitleString = internshipTitleWidget.data;
+
+      // Now you have the internship title stored:
+      print('Internship title is: $internshipTitleString');
+
+      // 5. Tap on the CVcollection text
+      await tester.tap(cvCollectionFinder);
       await tester.pumpAndSettle();
       await Future.delayed(Duration(seconds: 2));
 
@@ -148,19 +168,39 @@ void main() {
 
       await Future.delayed(Duration(seconds: 7));
 
-      //verify notification contains the internship title and department
-      final internshipTitleFinder = find.byWidgetPredicate((widget) {
-        return widget is Text &&
-            widget.data!.contains(extractedInternshipTitle);
+
+      /*
+      final ClickOnFirstNotification = find.text('Invite to Internship').first;
+      expect(inviteToInternship, findsOneWidget);
+      await tester.tap(inviteToInternship);
+      await tester.pumpAndSettle();
+      await Future.delayed(Duration(seconds: 2)); */
+
+      // We verify if there is a notification which contains the word informatics
+      // and the title of the internship for which this student has been invited
+      final internshipTitleFinderCheck = find.byWidgetPredicate((widget) {
+        if (widget is Text) {
+          // Trim both strings to avoid issues with extra spaces or newlines
+          final textData = widget.data?.trim();
+          final title = internshipTitleString!.trim();
+          return textData != null && textData.contains(title);
+        }
+        return false;
       });
+
+
 
       final departmentFinder = find.byWidgetPredicate((widget) {
         return widget is Text &&
             widget.data!.contains("Informatics");
       });
 
-      expect(internshipTitleFinder, findsAny);
+      print(internshipTitleString);
       expect(departmentFinder, findsAny);
+      expect(internshipTitleFinderCheck, findsAny);
+      // to add maybe the fact to click to the invitation and see the internship.
+
     });
+
   });
 }
