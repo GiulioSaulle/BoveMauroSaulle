@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:swe2/models/company.dart';
+import 'package:swe2/models/university.dart';
 
 import '../../models/student.dart';
 
@@ -29,6 +30,32 @@ class NotificationService {
       print('Notification sent to company: $companyId');
     } catch (e) {
       throw Exception('Failed to send notification to company');
+    }
+  }
+
+  //send a notification to a company
+  Future<void> sendNotificationToUniversity({
+    required String collection,
+    required String universityId,
+    required String title,
+    required String message,
+    required String sender,
+  }) async {
+    try {
+      await _firestore
+          .collection('messages')
+          .doc(universityId)
+          .collection(collection)
+          .add({
+        'title': title,
+        'message': message,
+        'sender': sender,
+        'isRead': false,
+        'timestamp': Timestamp.now(),
+      });
+      print('Notification sent to university: $universityId');
+    } catch (e) {
+      throw Exception('Failed to send notification to university');
     }
   }
 

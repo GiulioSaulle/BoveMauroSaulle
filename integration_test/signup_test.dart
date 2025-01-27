@@ -70,9 +70,13 @@ void main() {
                   await tester.enterText(surnameField, 'testone');
                   await Future.delayed(Duration(seconds: 2));
 
+                  //unfocus any active input field
+                  FocusManager.instance.primaryFocus?.unfocus();
+                  await tester.pumpAndSettle();
+
                   //select university
                   await tester.tap(universityField);
-                  await tester.enterText(universityField, 'P');
+                  await tester.enterText(universityField, 'Poli');
                   await Future.delayed(Duration(seconds: 6));
                   final firstOptionUniversity = find.textContaining('Polimi').first;
                   await Future.delayed(Duration(seconds: 6));

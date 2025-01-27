@@ -87,17 +87,6 @@ class _CompanyInternshipStatusState extends State<CompanyInternshipStatus> {
     return 1 - (remainingDays / totalDays).clamp(0.0, 1.0);
   }
 
-  Color _getBarColor(double progress) {
-    //convert progress back to days for color decision
-    print(progress);
-    if (progress < 0.35) {
-      return Colors.green;
-    } else if (progress > 0.35 && progress < 0.75) {
-      return Colors.yellow;
-    } else {
-      return Colors.red;
-    }
-  }
 
   Future<void> _deleteInternship() async {
     final NotificationService _notificationService = NotificationService();
@@ -287,7 +276,14 @@ class _CompanyInternshipStatusState extends State<CompanyInternshipStatus> {
           lineHeight: 30.0,
           percent: progress,
           backgroundColor: Colors.grey.shade300,
-          progressColor: _getBarColor(progress),
+          linearGradient: const LinearGradient(
+            colors: [
+              Colors.teal,
+              Colors.tealAccent,
+              Colors.greenAccent,
+            ],
+            stops: [0.0, 0.5, 1.0],
+          ),
           barRadius: const Radius.circular(10),
           center: Text(
             "Can submit CV until: ${DateFormat('dd/MM/yyyy').format(cvDeadline)}",

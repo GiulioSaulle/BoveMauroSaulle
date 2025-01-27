@@ -101,7 +101,6 @@ class _UniversityNotificationPageState extends State<UniversityNotificationPage>
         },
       ),
     );
-
   }
 
   //show details of the message by popping a box
@@ -123,6 +122,25 @@ class _UniversityNotificationPageState extends State<UniversityNotificationPage>
     );
   }
 
+  Future<void> _deleteMessage(String messageId) async {
+    try {
+      await FirebaseFirestore.instance
+          .collection('messages')
+          .doc(widget.university.uid)
+          .collection('application')
+          .doc(messageId)
+          .delete();
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Message deleted successfully')),
+      );
+    } catch (e) {
+      print('Error deleting message: $e');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to delete message: $e')),
+      );
+    }
+  }
 
   void _clearMessages() async {
     final messages = await FirebaseFirestore.instance

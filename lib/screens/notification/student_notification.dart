@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:intl/intl.dart';
+import 'package:swe2/models/university.dart';
 import '../../decorators/drawers/student_drawer.dart';
 import '../../models/internship.dart';
 import '../../models/student.dart';
@@ -238,6 +239,18 @@ class _StudentNotificationPageState extends State<StudentNotificationPage> {
         collection: 'application',
         companyId: companyId,
         title: 'Position Accepted',
+        sender: widget.student.name + " " + widget.student.surname,
+      );
+
+      //get university id
+      University university = await University.getUniversityByName(widget.student.university);
+
+      //notify university of acceptance
+      await notificationService.sendNotificationToUniversity(
+        message: '${widget.student.name} ${widget.student.surname} has accepted the position for internship ${message['title']}.',
+        collection: 'application',
+        universityId: university.uid,
+        title: 'One of your student has been hired',
         sender: widget.student.name + " " + widget.student.surname,
       );
 
