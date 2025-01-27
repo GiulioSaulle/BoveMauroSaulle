@@ -97,7 +97,7 @@ class _StudentDetailEvaluationState extends State<StudentDetailEvaluation>
           widget.student.uid, widget.internship.title, widget.internship.id);
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Student hired successfully!')),
+        const SnackBar(content: Text('Hire request sent')),
       );
 
       Navigator.pop(context);
