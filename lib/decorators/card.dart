@@ -5,6 +5,9 @@ import '../models/interview_evaluation.dart';
 import '../services/utility_functions.dart';
 
 //build card for student feedback
+//ATTENTION to double parsing is necessary
+//cause the db set numbers as "number" var
+//while on mobile it needs double var
 Widget buildStudentFeedbackCard({required StudentFeedbackModel feedback, required studentFeedback}) {
   print("Feedback data: ${studentFeedback.length}");
   return Card(
@@ -20,7 +23,7 @@ Widget buildStudentFeedbackCard({required StudentFeedbackModel feedback, require
           const SizedBox(height: 16),
           const Text('Flexibility'),
           RatingBarIndicator(
-            rating: feedback.flexibility,
+            rating: feedback.flexibility.toDouble(),
             itemBuilder: (context, _) => const Icon(
               Icons.star,
               color: Colors.amber,
@@ -32,7 +35,7 @@ Widget buildStudentFeedbackCard({required StudentFeedbackModel feedback, require
           const SizedBox(height: 16),
           const Text('Learning Experience'),
           RatingBarIndicator(
-            rating: feedback.learningExperience,
+            rating: feedback.learningExperience.toDouble(),
             itemBuilder: (context, _) => const Icon(
               Icons.star,
               color: Colors.amber,
@@ -43,7 +46,7 @@ Widget buildStudentFeedbackCard({required StudentFeedbackModel feedback, require
           ),                         const SizedBox(height: 16),
           const Text('Management Support'),
           RatingBarIndicator(
-            rating: feedback.managementSupport,
+            rating: feedback.managementSupport.toDouble(),
             itemBuilder: (context, _) => const Icon(
               Icons.star,
               color: Colors.amber,
@@ -74,7 +77,7 @@ Widget buildCompanyFeedbackCard({required CompanyFeedbackModel feedback, require
           const SizedBox(height: 16),
           const Text('Punctuality'),
           RatingBarIndicator(
-            rating: feedback.punctuality,
+            rating: feedback.punctuality.toDouble(),
             itemBuilder: (context, _) => const Icon(
               Icons.star,
               color: Colors.amber,
@@ -86,7 +89,7 @@ Widget buildCompanyFeedbackCard({required CompanyFeedbackModel feedback, require
           const SizedBox(height: 16),
           const Text('Skill Level'),
           RatingBarIndicator(
-            rating: feedback.skillLevel,
+            rating: feedback.skillLevel.toDouble(),
             itemBuilder: (context, _) => const Icon(
               Icons.star,
               color: Colors.amber,
@@ -97,7 +100,7 @@ Widget buildCompanyFeedbackCard({required CompanyFeedbackModel feedback, require
           ),                         const SizedBox(height: 16),
           const Text('Work Ethic'),
           RatingBarIndicator(
-            rating: feedback.workEthic,
+            rating: feedback.workEthic.toDouble(),
             itemBuilder: (context, _) => const Icon(
               Icons.star,
               color: Colors.amber,
@@ -132,7 +135,7 @@ Widget buildEvaluationCards(List<InterviewEvaluation> evaluations) {
               const SizedBox(height: 8),
               const Text('Communication Skills:'),
               RatingBarIndicator(
-                rating: evaluation.communicationSkills,
+                rating: evaluation.communicationSkills.toDouble(),
                 itemBuilder: (context, _) => const Icon(
                   Icons.star,
                   color: Colors.amber,
@@ -144,7 +147,7 @@ Widget buildEvaluationCards(List<InterviewEvaluation> evaluations) {
               const SizedBox(height: 8),
               const Text('Technical Knowledge:'),
               RatingBarIndicator(
-                rating: evaluation.technicalKnowledge,
+                rating: evaluation.technicalKnowledge.toDouble(),
                 itemBuilder: (context, _) => const Icon(
                   Icons.star,
                   color: Colors.amber,
@@ -156,7 +159,7 @@ Widget buildEvaluationCards(List<InterviewEvaluation> evaluations) {
               const SizedBox(height: 8),
               const Text('Problem Solving:'),
               RatingBarIndicator(
-                rating: evaluation.problemSolving,
+                rating: evaluation.problemSolving.toDouble(),
                 itemBuilder: (context, _) => const Icon(
                   Icons.star,
                   color: Colors.amber,
@@ -168,7 +171,7 @@ Widget buildEvaluationCards(List<InterviewEvaluation> evaluations) {
               const SizedBox(height: 8),
               const Text('Cultural Fit:'),
               RatingBarIndicator(
-                rating: evaluation.culturalFit,
+                rating: evaluation.culturalFit.toDouble(),
                 itemBuilder: (context, _) => const Icon(
                   Icons.star,
                   color: Colors.amber,
