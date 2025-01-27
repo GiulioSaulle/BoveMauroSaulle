@@ -34,19 +34,27 @@ void main() {
       //load the main app
       await tester.pumpWidget(MyApp(user: null,));
 
-      //student logs in
+      //find email and password text fields and the login button
       final emailField = find.byType(TextField).at(0);
       final passwordField = find.byType(TextField).at(1);
       final loginButton = find.byType(ElevatedButton);
 
+      //enter student credentials
       await tester.enterText(emailField, 'giuliosaulle@polimi.it');
       await Future.delayed(Duration(seconds: 2));
       await tester.enterText(passwordField, '123456');
       await Future.delayed(Duration(seconds: 2));
+
+      await tester.ensureVisible(loginButton);
+
+      //simulate tapping the login button
       await tester.tap(loginButton);
       await tester.pumpAndSettle();
+      await Future.delayed(Duration(seconds: 2));
 
       //verify navigation to StudentHomePage
+      await tester.pumpAndSettle();
+      await Future.delayed(Duration(seconds: 5));
       expect(find.byType(StudentHomePage), findsOneWidget);
 
       //scroll to find an internship with "Ongoing" status
@@ -90,7 +98,7 @@ void main() {
       await tester.pumpAndSettle();
 
       //enter feedback in the comment field
-      final comments = find.byKey(Key('comment'));
+      final comments = find.byKey(Key('commentStudent'));
       await tester.enterText(comments, 'The internship is great');
       await Future.delayed(Duration(seconds: 2));
 

@@ -61,6 +61,7 @@ class _FeedbackStudentState extends State<FeedbackStudent> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               TextField(
+                key: const Key('commentStudent'),
                 controller: _commentController,
                 maxLines: 3,
                 decoration: const InputDecoration(
