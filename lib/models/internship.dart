@@ -361,6 +361,28 @@ class Internship {
     }
   }
 
+  //add a new interaction to the 'interactions' collection.
+  static Future<void> addInteraction({
+    required String studentId,
+    required String internshipId,
+    required String action,
+  }) async {
+    try {
+      await FirebaseFirestore.instance
+          .collection('interactions')
+          .doc(internshipId)
+          .set({
+        'studentId': studentId,
+        'internshipId': internshipId,
+        'action': action,
+        'timestamp': Timestamp.now(),
+      });
+    } catch (e) {
+      throw Exception('Error adding interaction: $e');
+    }
+  }
+
+
   Future<void> rejectApplicant(String applicantId, String internshipId) async {
     try {
       await FirebaseFirestore.instance.collection('internships').doc(internshipId).update({
@@ -373,6 +395,31 @@ class Internship {
 
   void hireApplicant(String studentId, String internshipName, String internshipId) async {
     try {
+      //check if there is already a hireable request,
+      //if so, delete that message
+      if(await checkIfAnyoneIsHired(studentId, internshipId)){
+        //delete the application message
+        QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+            .collection('messages')
+            .doc(studentId)
+            .collection('application')
+            .where('title', isEqualTo: 'Internship Acceptation')
+            .where('sender', isEqualTo: companyName)
+            .where('internshipId', isEqualTo: internshipId)
+            .where('companyId', isEqualTo: companyId)
+            .get();
+
+        for (QueryDocumentSnapshot doc in querySnapshot.docs) {
+          await doc.reference.delete();
+        }
+
+        //add interaction hired
+        await addInteraction(
+            studentId: studentId,
+            internshipId: internshipId,
+            action: 'hired');
+      }
+
       // Construct the notification message
       final message = {
         'title': 'Internship Acceptation',
@@ -393,6 +440,61 @@ class Internship {
 
     } catch (e) {
       print('Error sending notification: $e');
+    }
+  }
+
+  //check if a student is hired for this internship
+  static Future<bool> checkIfHired(String studentId, String internshipId) async {
+    try {
+      //fetch doc
+      DocumentSnapshot<Map<String, dynamic>> documentSnapshot =
+      await FirebaseFirestore.instance
+          .collection('interactions')
+          .doc(internshipId)
+          .get();
+
+      //check document, if is hired
+      if (documentSnapshot.exists) {
+        final data = documentSnapshot.data();
+        if (data != null && data['studentId'] == studentId && data['action'] == 'hired') {
+          return true;
+        }
+      }
+      //no hired found
+      print('No students have been hired for internship ID: $internshipId');
+      return false;
+
+    } catch (e) {
+      print('Error checking for hired student: $e');
+      return false;
+    }
+  }
+
+  //check if there is a student hired for this internship
+  static Future<bool> checkIfAnyoneIsHired(String studentId, String internshipId) async {
+    try {
+      //fetch doc
+      DocumentSnapshot<Map<String, dynamic>> documentSnapshot =
+      await FirebaseFirestore.instance
+          .collection('interactions')
+          .doc(internshipId)
+          .get();
+
+      //check document, if there is someone hired
+      //with a different studentId
+      if (documentSnapshot.exists) {
+        final data = documentSnapshot.data();
+        if (data != null && data['studentId'] != studentId && data['action'] == 'hired') {
+          return true;
+        }
+      }
+      //no hired found
+      print('No students have been hired for internship ID: $internshipId');
+      return false;
+
+    } catch (e) {
+      print('Error checking for hired student: $e');
+      return false;
     }
   }
 
