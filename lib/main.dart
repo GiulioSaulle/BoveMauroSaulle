@@ -69,6 +69,16 @@ class MyApp extends StatelessWidget {
         drawerTheme: DrawerThemeData(
           backgroundColor: Colors.white
         ),
+        cardTheme: CardTheme(
+          color: Colors.white, // Default card background color
+          shadowColor: Colors.grey.withOpacity(0.2), // Shadow color with transparency
+          elevation: 4, // Default elevation
+          margin: EdgeInsets.all(8), // Default margin
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12), // Rounded corners
+            side: BorderSide(color: Colors.grey[300]!), // Border color
+          ),
+        ),
         cardColor: Colors.white,
         listTileTheme: ListTileThemeData(
           tileColor: Colors.white,
