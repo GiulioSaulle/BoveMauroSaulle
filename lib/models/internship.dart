@@ -398,19 +398,23 @@ class Internship {
       //check if there is already a hireable request,
       //if so, delete that message
       if(await checkIfAnyoneIsHired(studentId, internshipId)){
-        //delete the application message
-        QuerySnapshot querySnapshot = await FirebaseFirestore.instance
-            .collection('messages')
-            .doc(studentId)
-            .collection('application')
-            .where('title', isEqualTo: 'Internship Acceptation')
-            .where('sender', isEqualTo: companyName)
-            .where('internshipId', isEqualTo: internshipId)
-            .where('companyId', isEqualTo: companyId)
-            .get();
+        //delete the application message of other students
+        for (String otherStudentId in applications) {
+          //DON't skip the currently hiring student, we will delete old messages
+          //query and delete documents for each student in the applications list
+          QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+              .collection('messages')
+              .doc(otherStudentId)
+              .collection('application')
+              .where('title', isEqualTo: 'Internship Acceptation')
+              .where('sender', isEqualTo: companyName)
+              .where('internshipId', isEqualTo: internshipId)
+              .where('companyId', isEqualTo: companyId)
+              .get();
 
-        for (QueryDocumentSnapshot doc in querySnapshot.docs) {
-          await doc.reference.delete();
+          for (QueryDocumentSnapshot doc in querySnapshot.docs) {
+            await doc.reference.delete();
+          }
         }
 
         //add interaction hired
