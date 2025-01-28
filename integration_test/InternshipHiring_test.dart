@@ -363,7 +363,7 @@ void main() {
             FirebaseFirestore.instance
                 .collection('internships')
                 .doc("UgunhMVITiIw1lLz4QwQ")
-                .update({'employee': "", 'applications': [uid1, uid2]});
+                .update({'status': "Interviewing",'employee': "", 'applications': [uid1, uid2]});
           } else {
             throw Exception('Integration Test Error: Employee field is already empty.');
           }

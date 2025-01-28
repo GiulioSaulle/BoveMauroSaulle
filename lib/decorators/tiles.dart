@@ -38,6 +38,7 @@ class InternshipTile extends StatelessWidget {
               leading: const Icon(Icons.work, size: 40.0),
               title: Text(
                 internship.title,
+                key: Key('company_name_text'),
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
               subtitle: Column(

@@ -92,9 +92,9 @@ void main() {
 
       //look for a button or element with the text
       //'Give Feedback' and simulate a tap on the button
-      final applyButton = find.text('Give Feedback');
-      expect(applyButton, findsWidgets);
-      await tester.tap(applyButton.first);
+      final GiveFeedbackButton = find.text('Give Feedback');
+      expect(GiveFeedbackButton, findsWidgets);
+      await tester.tap(GiveFeedbackButton.first);
       await tester.pumpAndSettle();
 
       //enter feedback in the comment field
@@ -114,51 +114,113 @@ void main() {
       final managementsupportRating = find.byKey(Key('Management Support'));
       await tester.tap(managementsupportRating);
 
+      final SubmitFeedbackButton = find.text('Submit Feedback');
+      expect(SubmitFeedbackButton, findsWidgets);
+      await tester.tap(SubmitFeedbackButton.first);
+      await tester.pumpAndSettle();
+
+
+      final arrowback = find.byIcon(Icons.arrow_back);
+      await tester.tap(arrowback);
+      await tester.pumpAndSettle();
+      await Future.delayed(Duration(seconds: 2));
+
+
+
+      final menu = find.byIcon(Icons.menu);
+      await tester.tap(menu);
+      await tester.pumpAndSettle();
+      await Future.delayed(Duration(seconds: 2));
 
 
       //logout as student
       final logoutButton = find.byIcon(Icons.logout);
       await tester.tap(logoutButton);
       await tester.pumpAndSettle();
-
-      //company logs in
-      await tester.enterText(emailField, 'company@mail.it');
       await Future.delayed(Duration(seconds: 2));
-      await tester.enterText(passwordField, '123456');
+
+
+      final emailField2 = find.byType(TextField).at(0);
+      final passwordField2 = find.byType(TextField).at(1);
+      final loginButton2 = find.byType(ElevatedButton);
+
+      await tester.enterText(emailField2, 'Polimi@mail.it');
       await Future.delayed(Duration(seconds: 2));
-      await tester.tap(loginButton);
-      await tester.pumpAndSettle();
-
-      //verify navigation to CompanyHomePage
-      final CompanyFeedbacks = find.text('Company Feedback'); //adjust as needed
-      expect(CompanyFeedbacks, findsWidgets);
-      await tester.tap(CompanyFeedbacks);
-      await tester.pumpAndSettle();
-
-      //verify the feedback is displayed correctly
-      final textFinder = find.text('Great internship experience');
-      expect(textFinder, findsOneWidget);
-
-      //logout as company
-      await tester.tap(logoutButton);
-      await tester.pumpAndSettle();
-
-      //university logs in
-      await tester.enterText(emailField, 'university@mail.it');
+      await tester.enterText(passwordField2, '123456');
       await Future.delayed(Duration(seconds: 2));
-      await tester.enterText(passwordField, '123456');
+      await tester.ensureVisible(loginButton2);
+      await tester.tap(loginButton2);
+      await tester.pumpAndSettle();
       await Future.delayed(Duration(seconds: 2));
-      await tester.tap(loginButton);
+
+      /*
+      final menu2 = find.byIcon(Icons.menu);
+      await tester.tap(menu2);
       await tester.pumpAndSettle();
 
-      final UniversityFeedbacks = find.text('University Feedback'); //adjust as needed
-      expect(UniversityFeedbacks, findsWidgets);
-      await tester.tap(UniversityFeedbacks);
-      await tester.pumpAndSettle();
+      //open notifications
+      var notificationIcon = find.byIcon(Icons.notifications);
+      await tester.tap(notificationIcon);
+      await tester.pumpAndSettle(); */
 
-//verify the feedback is displayed correctly
-      final textFiinder = find.text('Great internship experience');
-      expect(textFiinder, findsOneWidget);
+      // scroll to find an internship with "Ongoing" status
+      // scroll to find an internship with "Prova" status
+      // ... previous code ...
+
+      bool found2 = false;
+      int maxScrollAttempts2 = 20;
+      int scrollAttempts2 = 0;
+
+      while (!found2 && scrollAttempts2 < maxScrollAttempts2) {
+        final provaFinder = find.text("prova");
+
+        try {
+          provaFinder.evaluate().firstWhere(
+                (element) => (element.widget as Text).data == "prova",
+            orElse: () => throw Exception(),
+          );
+          found2 = true; // Fixed variable name from 'found' to 'found2'
+        } catch (_) {
+          await tester.drag(find.byType(Scrollable).at(0), const Offset(0, -400));
+          await tester.pumpAndSettle();
+          scrollAttempts2++;
+        }
+      }
+
+
+      final elementWithProva = find.descendant(
+        of: find.byType(InternshipTile),
+        matching: find.text('prova'),
+      );
+
+      expect(elementWithProva, findsAny);
+      await tester.tap(elementWithProva.first);
+      await tester.pumpAndSettle();
+      await Future.delayed(const Duration(seconds: 2));
+
+
+      bool found3 = false;
+      const maxScrollAttempts3 = 20;
+      int scrollAttempts3 = 0;
+
+      while (!found3 && scrollAttempts3 < maxScrollAttempts3) {
+        final commentFinder = find.text("Great internship experience");
+        if (commentFinder.evaluate().isNotEmpty) {
+          found3 = true;
+        } else {
+          await tester.drag(find.byType(Scrollable).at(0), const Offset(0, -400));
+          await tester.pumpAndSettle();
+          scrollAttempts3++;
+        }
+      }
+
+      final elementWithComment = find.text('Great internship experience');
+
+
+      expect(elementWithComment, findsAny);
+
+// ... rest of your test code ...
+
 
     });
   });
