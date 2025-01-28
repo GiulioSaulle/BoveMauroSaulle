@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_rating_bar/flutter_rating_bar.dart';
+import 'package:swe2/models/interview_evaluation.dart';
+import 'package:swe2/screens/selection_process/student_detail_evaluation.dart';
 import '../../models/internship.dart';
 import '../../models/student.dart';
 import '../../models/university.dart';
@@ -9,7 +12,8 @@ class InternshipTile extends StatelessWidget {
   final Internship internship;
   final VoidCallback onTap;
 
-  const InternshipTile({super.key, required this.internship, required this.onTap});
+  const InternshipTile(
+      {super.key, required this.internship, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -57,14 +61,14 @@ class InternshipTile extends StatelessWidget {
               child: Row(
                 children: [
                   Text(
-                  internship.status,
+                    internship.status,
                     key: Key("status_check"),
                     style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black,
+                    ),
                   ),
-                ),
                   const SizedBox(width: 5),
                   CircleAvatar(
                     radius: 5,
@@ -79,7 +83,6 @@ class InternshipTile extends StatelessWidget {
       ),
     );
   }
-
 
   Color _getStatusColor(String status) {
     switch (status) {
@@ -166,52 +169,70 @@ class ApplicantTile extends StatelessWidget {
           ),
         ],
       ),
-      child: ListTile(
-        contentPadding: const EdgeInsets.all(16.0),
-        leading: const Icon(Icons.person, size: 40.0),
-        title: Column(
+      child: Padding(
+        padding: const EdgeInsets.all(32.0),
+        child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              "${student.name} ${student.surname}",
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              "Email: ${student.email}",
-              style: const TextStyle(color: Colors.grey),
-            ),
-          ],
-        ),
+            //icon
+            const Icon(Icons.person, size: 40.0),
 
-        subtitle: Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                foregroundColor: Colors.white,
-                backgroundColor: Colors.blue,
+            const SizedBox(width: 16),
+
+            //name and email
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "${student.name} ${student.surname}",
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    "Email: ${student.email}",
+                    style: const TextStyle(color: Colors.grey),
+                  ),
+                ],
               ),
-              child: const Text("Review"),
-              onPressed: onReview,
             ),
-            const SizedBox(width: 8),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                foregroundColor: Colors.white,
-                backgroundColor: Colors.red,
+
+            //buttons
+            Padding(
+              padding: const EdgeInsets.only(top: 16.0),
+                child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      foregroundColor: Colors.white,
+                      backgroundColor: Colors.blue,
+                    ),
+                    child: const Text("Review"),
+                    onPressed: onReview,
+                  ),
+                  const SizedBox(width: 8),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      foregroundColor: Colors.white,
+                      backgroundColor: Colors.red,
+                    ),
+                    child: const Text("Reject"),
+                    onPressed: onReject,
+                  ),
+                ],
               ),
-              child: const Text("Reject"),
-              onPressed: onReject,
             ),
           ],
         ),
       ),
     );
   }
+
 }
 
-class InterviewedTile extends StatelessWidget {
+class InterviewedTile extends StatefulWidget {
   final Student student;
   final Internship internship;
   final VoidCallback onReview;
@@ -226,9 +247,45 @@ class InterviewedTile extends StatelessWidget {
   });
 
   @override
+  _InterviewedTileState createState() => _InterviewedTileState();
+}
+
+class _InterviewedTileState extends State<InterviewedTile> {
+  double totalRating = 0.0;
+  bool isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchTotalRating();
+  }
+
+  //fetches rating
+  Future<void> _fetchTotalRating() async {
+    try {
+      final totalRatingData = await InterviewEvaluation.getTotalRating(
+        widget.student.uid,
+        widget.internship.id,
+      );
+
+      if (totalRatingData != null) {
+        setState(() {
+          totalRating = totalRatingData['totalRating'];
+        });
+      }
+    } catch (e) {
+      print('Error fetching total rating: $e');
+    } finally {
+      setState(() {
+        isLoading = false;
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 16.0),
+      margin: const EdgeInsets.all(8.0),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(10.0),
@@ -241,45 +298,77 @@ class InterviewedTile extends StatelessWidget {
           ),
         ],
       ),
-      child: ListTile(
-        contentPadding: const EdgeInsets.all(16.0),
-        leading: const Icon(Icons.person, size: 40.0),
-        title: Column(
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              "${student.name} ${student.surname}",
-              style: const TextStyle(fontWeight: FontWeight.bold),
+            //icon
+            const Padding(
+              padding: EdgeInsets.all(8.0),
+              child: Icon(Icons.person, size: 40.0),
             ),
-            const SizedBox(height: 4),
-            Text(
-              "Email: ${student.email}",
-              style: const TextStyle(color: Colors.grey),
-            ),
-          ],
-        ),
 
-        subtitle: Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            ElevatedButton(
-              key: const Key('reviewButton'),
-              style: ElevatedButton.styleFrom(
-                foregroundColor: Colors.white,
-                backgroundColor: Colors.green,
-              ),
-              child: const Text("Review"),
-              onPressed: onReview,
-            ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 16),
 
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                foregroundColor: Colors.white,
-                backgroundColor: Colors.blue, // Text color
+            //student info and rating
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "${widget.student.name} ${widget.student.surname}",
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    "Email: ${widget.student.email}",
+                    style: const TextStyle(color: Colors.grey),
+                  ),
+                  const SizedBox(height: 8),
+                  isLoading
+                      ? const CircularProgressIndicator()
+                      : RatingBarIndicator(
+                          rating: totalRating,
+                          itemBuilder: (context, _) => const Icon(
+                            Icons.star,
+                            color: Colors.tealAccent,
+                          ),
+                          itemCount: 5,
+                          itemSize: 20.0,
+                          direction: Axis.horizontal,
+                        ),
+                ],
               ),
-              child: const Text("Interview"),
-              onPressed: onInterview,
+            ),
+
+            //buttons
+            Padding(
+              padding: const EdgeInsets.only(top: 16.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  ElevatedButton(
+                    key: const Key('reviewButton'),
+                    style: ElevatedButton.styleFrom(
+                      foregroundColor: Colors.white,
+                      backgroundColor: Colors.green,
+                    ),
+                    child: const Text("Review"),
+                    onPressed: widget.onReview,
+                  ),
+                  const SizedBox(width: 8),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      foregroundColor: Colors.white,
+                      backgroundColor: Colors.blue,
+                    ),
+                    child: const Text("Interview"),
+                    onPressed: widget.onInterview,
+                  ),
+                ],
+              ),
             ),
           ],
         ),
@@ -288,12 +377,12 @@ class InterviewedTile extends StatelessWidget {
   }
 }
 
-
 class UniversityTile extends StatelessWidget {
   final University university;
   final VoidCallback onTap;
 
-  const UniversityTile({super.key, required this.university, required this.onTap});
+  const UniversityTile(
+      {super.key, required this.university, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -379,4 +468,3 @@ class CompanyTile extends StatelessWidget {
     );
   }
 }
-

@@ -312,6 +312,18 @@ class Student {
     }
   }
 
+  //mark as read a message (update the field on db)
+  Future<void> getCurrentEvaluation(String messageId) async {
+    try {
+
+    } catch (e) {
+      print("Error marking message as read: $e");
+      throw Exception("Could not mark message as read.");
+    }
+  }
+
+
+
   //clear all data locally
   void clearData() {
     name = '';

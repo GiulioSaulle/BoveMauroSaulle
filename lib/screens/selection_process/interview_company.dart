@@ -42,7 +42,7 @@ class _InterviewCompanyPageState extends State<InterviewCompanyPage> {
     try {
       print(widget.studentName);
       Student? student =
-          await Student.getStudentByField('name', widget.studentName);
+      await Student.getStudentByField('name', widget.studentName);
       print(student.uid);
       this.student = student;
     } catch (e) {
@@ -97,6 +97,10 @@ class _InterviewCompanyPageState extends State<InterviewCompanyPage> {
     }
 
     try {
+      //calculate total rating
+      double rating = (_culturalFitRating + _problemSolvingRating +
+          _technicalKnowledgeRating
+          + _communicationSkillsRating) / 4;
       //call the addEvaluation method
       await InterviewEvaluation.addEvaluation(
           studentId: student!.uid,
@@ -105,7 +109,9 @@ class _InterviewCompanyPageState extends State<InterviewCompanyPage> {
           communicationSkills: _communicationSkillsRating,
           technicalKnowledge: _technicalKnowledgeRating,
           problemSolving: _problemSolvingRating,
-          culturalFit: _culturalFitRating);
+          culturalFit: _culturalFitRating,
+          newRating: rating,
+      );
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -159,7 +165,8 @@ class _InterviewCompanyPageState extends State<InterviewCompanyPage> {
                 direction: Axis.horizontal,
                 allowHalfRating: true,
                 itemCount: 5,
-                itemBuilder: (context, _) => const Icon(
+                itemBuilder: (context, _) =>
+                const Icon(
                   Icons.star,
                   color: Colors.amber,
                 ),
@@ -177,7 +184,8 @@ class _InterviewCompanyPageState extends State<InterviewCompanyPage> {
                 direction: Axis.horizontal,
                 allowHalfRating: true,
                 itemCount: 5,
-                itemBuilder: (context, _) => const Icon(
+                itemBuilder: (context, _) =>
+                const Icon(
                   Icons.star,
                   color: Colors.amber,
                 ),
@@ -195,7 +203,8 @@ class _InterviewCompanyPageState extends State<InterviewCompanyPage> {
                 direction: Axis.horizontal,
                 allowHalfRating: true,
                 itemCount: 5,
-                itemBuilder: (context, _) => const Icon(
+                itemBuilder: (context, _) =>
+                const Icon(
                   Icons.star,
                   color: Colors.amber,
                 ),
@@ -213,7 +222,8 @@ class _InterviewCompanyPageState extends State<InterviewCompanyPage> {
                 direction: Axis.horizontal,
                 allowHalfRating: true,
                 itemCount: 5,
-                itemBuilder: (context, _) => const Icon(
+                itemBuilder: (context, _) =>
+                const Icon(
                   Icons.star,
                   color: Colors.amber,
                 ),
