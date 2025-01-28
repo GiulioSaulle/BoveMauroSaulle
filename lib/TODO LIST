@@ -3,6 +3,10 @@ TODO:
     - add notification uni quando arriva un feedback a un internship seguito
     - inserisci db struct + tutte le funct di backend
     - Pdf View fix on web
+    - notifica a uni quando un feedback è available
+    - filtrare di default i risultati che Uni ha nella barra di ricerca per le internship che sono ongoing che
+      riguardano suoi studenti
+
 
 
 TODO ADDITIONAL:
