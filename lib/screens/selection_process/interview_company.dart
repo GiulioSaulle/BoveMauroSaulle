@@ -41,8 +41,8 @@ class _InterviewCompanyPageState extends State<InterviewCompanyPage> {
   Future<void> _loadStudent() async {
     try {
       print(widget.studentName);
-      Student? student = await Student.getStudentByField(
-          'name', widget.studentName);
+      Student? student =
+          await Student.getStudentByField('name', widget.studentName);
       print(student.uid);
       this.student = student;
     } catch (e) {
@@ -108,13 +108,17 @@ class _InterviewCompanyPageState extends State<InterviewCompanyPage> {
           culturalFit: _culturalFitRating);
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Feedback saved successfully!')),
+        const SnackBar(
+          content: Text('Review saved successfully!'),
+          duration: const Duration(milliseconds: 500),
+          //behavior: SnackBarBehavior.floating,
+        ),
       );
       _noteController.clear();
     } catch (e) {
-      print('Error saving feedback: $e');
+      print('Review saving feedback: $e');
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Error saving feedback.')),
+        const SnackBar(content: Text('Error saving review.')),
       );
     }
   }
@@ -123,7 +127,8 @@ class _InterviewCompanyPageState extends State<InterviewCompanyPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Interview')),
-      body: SingleChildScrollView( // Added SingleChildScrollView
+      body: SingleChildScrollView(
+        // Added SingleChildScrollView
         child: Padding(
           padding: const EdgeInsets.all(16.0),
           child: Column(
@@ -139,7 +144,7 @@ class _InterviewCompanyPageState extends State<InterviewCompanyPage> {
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
               TextField(
-                key: const Key('note_interview_field'), // Added Key
+                key: const Key('note_interview_field'),
                 controller: _noteController,
                 decoration: const InputDecoration(
                   hintText: 'Enter your note here',
@@ -154,8 +159,7 @@ class _InterviewCompanyPageState extends State<InterviewCompanyPage> {
                 direction: Axis.horizontal,
                 allowHalfRating: true,
                 itemCount: 5,
-                itemBuilder: (context, _) =>
-                const Icon(
+                itemBuilder: (context, _) => const Icon(
                   Icons.star,
                   color: Colors.amber,
                 ),
@@ -173,8 +177,7 @@ class _InterviewCompanyPageState extends State<InterviewCompanyPage> {
                 direction: Axis.horizontal,
                 allowHalfRating: true,
                 itemCount: 5,
-                itemBuilder: (context, _) =>
-                const Icon(
+                itemBuilder: (context, _) => const Icon(
                   Icons.star,
                   color: Colors.amber,
                 ),
@@ -192,8 +195,7 @@ class _InterviewCompanyPageState extends State<InterviewCompanyPage> {
                 direction: Axis.horizontal,
                 allowHalfRating: true,
                 itemCount: 5,
-                itemBuilder: (context, _) =>
-                const Icon(
+                itemBuilder: (context, _) => const Icon(
                   Icons.star,
                   color: Colors.amber,
                 ),
@@ -211,8 +213,7 @@ class _InterviewCompanyPageState extends State<InterviewCompanyPage> {
                 direction: Axis.horizontal,
                 allowHalfRating: true,
                 itemCount: 5,
-                itemBuilder: (context, _) =>
-                const Icon(
+                itemBuilder: (context, _) => const Icon(
                   Icons.star,
                   color: Colors.amber,
                 ),
