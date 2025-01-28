@@ -128,7 +128,7 @@ class _InternshipCompanyDetailPageState
                         context,
                         MaterialPageRoute(
                           builder: (context) => FeedbackCompany(
-                            internshipId: widget.internship.id,
+                            internship: widget.internship,
                             companyId: widget.companyId,
                           ),
                         ),

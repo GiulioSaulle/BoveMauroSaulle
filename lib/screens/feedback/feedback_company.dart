@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
+import 'package:swe2/models/internship.dart';
+import 'package:swe2/models/student.dart';
+import 'package:swe2/models/university.dart';
 import '../../models/feedback.dart';
+import '../../services/notification_services/notification.dart';
 
 class FeedbackCompany extends StatefulWidget {
-  final String internshipId;
+  final Internship internship;
   final String companyId;
 
-  const FeedbackCompany({super.key, required this.internshipId, required this.companyId});
+  const FeedbackCompany({super.key, required this.internship, required this.companyId});
 
   @override
   _FeedbackCompanyState createState() => _FeedbackCompanyState();
@@ -19,10 +23,12 @@ class _FeedbackCompanyState extends State<FeedbackCompany> {
   double _workEthicRating = 0;
 
   Future<void> _submitFeedback() async {
+    final NotificationService _notificationService = NotificationService();
+
     try {
       // Create feedback object
       final feedback = CompanyFeedbackModel(
-        internshipId: widget.internshipId,
+        internshipId: widget.internship.id,
         punctuality: _punctualityRating,
         skillLevel: _skillLevelRating,
         workEthic: _workEthicRating,
@@ -31,7 +37,31 @@ class _FeedbackCompanyState extends State<FeedbackCompany> {
       );
 
       // Save feedback using the model
-      await feedback.save(widget.internshipId);
+      await feedback.save(widget.internship.id);
+
+      //send notification to student
+      await _notificationService.sendNotificationToStudent(
+        studentId: widget.internship.employee,
+        title: 'Feedback Received',
+        message:
+        'You have received a feedback for the internship "${widget.internship.title}" by ${widget.internship.companyName}.',
+        sender: widget.internship.companyName,
+        internshipId: widget.internship.id,
+      );
+
+      //retrieve university id of employee
+      Student student = await Student.getStudentByField('uid', widget.internship.employee);
+      University university = await University.getUniversityByName(student.university);
+
+      //send notification to university
+      await _notificationService.sendNotificationToUniversity(
+        universityId: university.uid,
+        title: 'Company Feedback Received',
+        message:
+        'The student ${student.name} ${student.surname} have received a feedback for the internship "${widget.internship.title}" by ${widget.internship.companyName}.',
+        sender: widget.internship.companyName,
+        collection: 'application',
+      );
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Feedback submitted successfully.')),

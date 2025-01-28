@@ -355,7 +355,7 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
                             context,
                             MaterialPageRoute(
                               builder: (context) => FeedbackStudent(
-                                internshipId: widget.internship.id,
+                                internship: widget.internship,
                                 studentId: widget.studentId,
                               ),
                             ),
