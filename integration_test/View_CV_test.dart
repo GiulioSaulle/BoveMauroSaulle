@@ -1,0 +1,103 @@
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:swe2/decorators/tiles.dart';
+import 'package:swe2/firebase_options.dart';
+import 'package:swe2/main.dart';
+import 'package:swe2/screens/home/company_homepage.dart';
+import 'package:swe2/screens/home/student_homepage.dart';
+import 'package:swe2/screens/internship/internship_company/internship_creation.dart';
+
+
+
+void main() {
+  //initialize the integration test
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  //group of tests for company interaction with internship CV collection
+  group('See CV', () {
+    //setup executed once to initialize firebase
+    setUpAll(() async {
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
+    });
+
+
+    testWidgets('Navigates through internship creation', (tester) async {
+      //load the main app
+      await tester.pumpWidget(MyApp(user: null,));
+
+      //find email and password text fields and the login button
+      final emailField = find.byType(TextField).at(0);
+      final passwordField = find.byType(TextField).at(1);
+      final loginButton = find.byType(ElevatedButton);
+
+      //enter login credentials
+      await tester.enterText(emailField, 'informatics@mail.it');
+      await Future.delayed(Duration(seconds: 2));
+      await tester.enterText(passwordField, '123456');
+      await Future.delayed(Duration(seconds: 2));
+
+      //simulate tapping the login button
+      await tester.ensureVisible(loginButton);
+      await tester.tap(loginButton);
+      await tester.pumpAndSettle();
+      await Future.delayed(Duration(seconds: 2));
+
+      //wait for the company homepage to load
+      await tester.pumpAndSettle();
+      await Future.delayed(Duration(seconds: 5));
+      expect(find.byType(CompanyHomePage), findsOneWidget);
+      await Future.delayed(Duration(seconds: 2));
+
+      final applyButton = find.text('Students');
+      expect(applyButton, findsWidgets);
+      await tester.tap(applyButton.first);
+      await tester.pumpAndSettle();
+
+
+      bool found = false;
+
+      //max scroll attempts, prevents infinite loop
+      const maxScrollAttempts = 20;
+      int scrollAttempts = 0;
+
+      //scroll through the internships to find one with "Ongoing" status
+      while (!found && scrollAttempts < maxScrollAttempts) {
+        final statusWidgets = find.text("Giulietta Saulla");
+
+        //check if found "Ongoing"
+        try {
+          statusWidgets.evaluate().firstWhere(
+                (element) => (element.widget as Text).data == "Giulietta Saulla",
+            orElse: () => throw Exception(),
+          );
+          found = true;
+        } catch (_) {
+          //continue scrolling
+          await tester.drag(find.byType(Scrollable).at(0), const Offset(0, -400));
+          await tester.pumpAndSettle();
+          scrollAttempts++;
+        }
+      }
+
+      final giulioStudent = find.text('Giulietta Saulla');
+
+      //ensure the internship tile with "Ongoing" is found
+      expect(giulioStudent, findsAny);
+      await tester.tap(giulioStudent.first);
+      await tester.pumpAndSettle();
+      await Future.delayed(Duration(seconds: 2));
+
+      final viewCV = find.text('View CV');
+      expect(viewCV, findsOneWidget);
+      await tester.tap(viewCV);
+      await tester.pumpAndSettle();
+
+      await Future.delayed(Duration(seconds: 5));
+
+    });
+  });
+}
