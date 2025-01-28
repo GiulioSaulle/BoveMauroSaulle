@@ -291,9 +291,8 @@ class _InternshipHeaderState extends State<InternshipHeader> {
                         Text("${student!.name} ${student!.surname}")
                       ],
                     )
-                  : const Text(" "),
+                  : const SizedBox.shrink(),
             const SizedBox(height: 4),
-
           ],
         ),
       ),
@@ -303,14 +302,15 @@ class _InternshipHeaderState extends State<InternshipHeader> {
 
 class SliverHeaderDelegate extends SliverPersistentHeaderDelegate {
   final Widget child;
+  final bool showBar;
 
-  SliverHeaderDelegate({required this.child});
-
-  @override
-  double get minExtent => 60.0;
+  SliverHeaderDelegate({required this.child, required this.showBar});
 
   @override
-  double get maxExtent => 100.0;
+  double get minExtent => showBar ? 60.0 : 0.0;
+
+  @override
+  double get maxExtent => showBar ? 100.0 : 10.0;
 
   @override
   Widget build(

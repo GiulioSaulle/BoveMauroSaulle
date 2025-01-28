@@ -47,7 +47,7 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
   Future<void> _checkApplicationStatus() async {
     try {
       DocumentSnapshot? internshipDoc =
-      await Internship.checkStatus(widget.internship.id);
+          await Internship.checkStatus(widget.internship.id);
 
       //check on existence of the doc
       if (internshipDoc != null && internshipDoc.exists) {
@@ -127,8 +127,8 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
         final student = await Student.getStudentByField('uid', applicantId);
 
         if (student != null) {
-          print('Fetched student: ${student.name} ${student
-              .surname} (ID: ${student.uid})');
+          print(
+              'Fetched student: ${student.name} ${student.surname} (ID: ${student.uid})');
           students.add(student);
         } else {
           print('No student found for applicant ID: $applicantId');
@@ -142,18 +142,17 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
     return students;
   }
 
-
   //load the feedback of the ongoing internship
   //append the feedback of the company and student
   Future<void> _loadFeedbackData() async {
     try {
       print(widget.internship.status);
       final fetchedStudentFeedback =
-      await StudentFeedbackModel.fetchFeedbackForStudent(
-          widget.internship.id);
+          await StudentFeedbackModel.fetchFeedbackForStudent(
+              widget.internship.id);
       final fetchedCompanyFeedback =
-      await CompanyFeedbackModel.fetchFeedbackForCompany(
-          widget.internship.id);
+          await CompanyFeedbackModel.fetchFeedbackForCompany(
+              widget.internship.id);
 
       //update the state
       setState(() {
@@ -205,116 +204,106 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
                   ),
                   //tabs
                   !(widget.internship.status == "CVcollection" ||
-                      widget.internship.status == "Interviewing")
+                          widget.internship.status == "Interviewing")
                       ? SliverPersistentHeader(
-                    pinned: true,
-                    delegate: _SliverTabBarDelegate(
-                      const TabBar(
-                        tabs: [
-                          Tab(text: "Student Feedback"),
-                          Tab(text: "Company Feedback"),
-                        ],
-                      ),
-                    ),
-                  )
+                          pinned: true,
+                          delegate: _SliverTabBarDelegate(
+                            const TabBar(
+                              tabs: [
+                                Tab(text: "Student Feedback"),
+                                Tab(text: "Company Feedback"),
+                              ],
+                            ),
+                          ),
+                        )
                       : SliverPersistentHeader(
-                    pinned: true,
-                    delegate: SliverHeaderDelegate(
-                      child: const Padding(
-                        padding: EdgeInsets.all(16.0),
-                        child: Text(
-                          "",
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 18.0,
+                          delegate: SliverHeaderDelegate(
+                            showBar: false,
+                            child: const SizedBox.shrink(),
                           ),
                         ),
-                      ),
-                    ),
-                  ),
                 ];
               },
               body: (widget.internship.status == "CVcollection" ||
-                  widget.internship.status == "Interviewing")
+                      widget.internship.status == "Interviewing")
                   ? FutureBuilder<List<Student>>(
-                future: _fetchStudentApplicants(),
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState ==
-                      ConnectionState.waiting) {
-                    return const Center(
-                        child: CircularProgressIndicator());
-                  } else if (snapshot.hasError) {
-                    return Center(
-                      child: Text(
-                        'Error fetching applicants: ${snapshot.error}',
-                      ),
-                    );
-                  } else if (!snapshot.hasData ||
-                      snapshot.data!.isEmpty) {
-                    return const Center(
-                      child: Padding(
-                        padding: EdgeInsets.all(16.0),
-                        child: Text("No applicants yet."),
-                      ),
-                    );
-                  }
-
-                  final applicants = snapshot.data!;
-                  return ListView.builder(
-                    padding: EdgeInsets.all(16.0),
-                    itemCount: applicants.length,
-                    itemBuilder: (context, index) {
-                      final student = applicants[index];
-                      return StudentTile(
-                        student: student,
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) =>
-                                  StudentDetailPage(
-                                    studentId: student.uid,
-                                    source: '',
-                                    companyId: widget.internship.companyId,
-                                  ),
+                      future: _fetchStudentApplicants(),
+                      builder: (context, snapshot) {
+                        if (snapshot.connectionState ==
+                            ConnectionState.waiting) {
+                          return const Center(
+                              child: CircularProgressIndicator());
+                        } else if (snapshot.hasError) {
+                          return Center(
+                            child: Text(
+                              'Error fetching applicants: ${snapshot.error}',
                             ),
                           );
-                        },
-                      );
-                    },
-                  );
-                },
-              )
+                        } else if (!snapshot.hasData ||
+                            snapshot.data!.isEmpty) {
+                          return const Center(
+                            child: Padding(
+                              padding: EdgeInsets.all(16.0),
+                              child: Text("No applicants yet."),
+                            ),
+                          );
+                        }
+
+                        final applicants = snapshot.data!;
+                        return ListView.builder(
+                          padding: EdgeInsets.all(16.0),
+                          itemCount: applicants.length,
+                          itemBuilder: (context, index) {
+                            final student = applicants[index];
+                            return StudentTile(
+                              student: student,
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => StudentDetailPage(
+                                      studentId: student.uid,
+                                      source: '',
+                                      companyId: widget.internship.companyId,
+                                    ),
+                                  ),
+                                );
+                              },
+                            );
+                          },
+                        );
+                      },
+                    )
                   : TabBarView(
-                children: [
-                  studentFeedback.isEmpty
-                      ? const Center(
-                    child: Text("No student feedback available"),
-                  )
-                      : ListView.builder(
-                    itemCount: studentFeedback.length,
-                    itemBuilder: (context, index) {
-                      return buildStudentFeedbackCard(
-                        feedback: studentFeedback[index],
-                        studentFeedback: studentFeedback,
-                      );
-                    },
-                  ),
-                  companyFeedback.isEmpty
-                      ? const Center(
-                    child: Text("No company feedback available"),
-                  )
-                      : ListView.builder(
-                    itemCount: companyFeedback.length,
-                    itemBuilder: (context, index) {
-                      return buildCompanyFeedbackCard(
-                        feedback: companyFeedback[index],
-                        companyFeedback: companyFeedback,
-                      );
-                    },
-                  ),
-                ],
-              ),
+                      children: [
+                        studentFeedback.isEmpty
+                            ? const Center(
+                                child: Text("No student feedback available"),
+                              )
+                            : ListView.builder(
+                                itemCount: studentFeedback.length,
+                                itemBuilder: (context, index) {
+                                  return buildStudentFeedbackCard(
+                                    feedback: studentFeedback[index],
+                                    studentFeedback: studentFeedback,
+                                  );
+                                },
+                              ),
+                        companyFeedback.isEmpty
+                            ? const Center(
+                                child: Text("No company feedback available"),
+                              )
+                            : ListView.builder(
+                                itemCount: companyFeedback.length,
+                                itemBuilder: (context, index) {
+                                  return buildCompanyFeedbackCard(
+                                    feedback: companyFeedback[index],
+                                    companyFeedback: companyFeedback,
+                                  );
+                                },
+                              ),
+                      ],
+                    ),
             ),
           )),
       bottomNavigationBar: Column(
@@ -322,72 +311,73 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
         children: [
           if (widget.internship.status == "CVcollection")
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8.0),
-              child:
-              !_isApplied ?
-              Column(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(top: 16.0, right: 16.0, left: 16.0),
-                    child: LinearPercentIndicator(
-                      lineHeight: 30.0,
-                      percent: progress,
-                      backgroundColor: Colors.grey.shade300,
-                      linearGradient: const LinearGradient(
-                        colors: [
-                          Colors.teal,
-                          Colors.tealAccent,
-                          Colors.greenAccent,
+                padding: const EdgeInsets.symmetric(vertical: 8.0),
+                child: !_isApplied
+                    ? Column(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(
+                                top: 16.0, right: 16.0, left: 16.0),
+                            child: LinearPercentIndicator(
+                              lineHeight: 30.0,
+                              percent: progress,
+                              backgroundColor: Colors.grey.shade300,
+                              linearGradient: const LinearGradient(
+                                colors: [
+                                  Colors.teal,
+                                  Colors.tealAccent,
+                                  Colors.greenAccent,
+                                ],
+                                stops: [0.0, 0.5, 1.0],
+                              ),
+                              barRadius: const Radius.circular(10),
+                              center: Text(
+                                "Can submit CV until: ${DateFormat('dd/MM/yyyy').format(cvDeadline)}",
+                                style: const TextStyle(
+                                  fontSize: 16.0,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              animation: true,
+                              animationDuration: 1500,
+                            ),
+                          ),
                         ],
-                        stops: [0.0, 0.5, 1.0],
-                      ),
-                      barRadius: const Radius.circular(10),
-                      center: Text(
-                        "Can submit CV until: ${DateFormat('dd/MM/yyyy').format(cvDeadline)}",
-                        style: const TextStyle(
-                          fontSize: 16.0,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      animation: true,
-                      animationDuration: 1500,
-                    ),
-                  ),
-                ],
-              ):
-              Column(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(top: 16.0, right: 16.0, left: 16.0),
-                    child: LinearPercentIndicator(
-                      lineHeight: 30.0,
-                      percent: progress,
-                      backgroundColor: Colors.grey.shade300,
-                      linearGradient: const LinearGradient(
-                        colors: [
-                          Colors.teal,
-                          Colors.tealAccent,
-                          Colors.greenAccent,
+                      )
+                    : Column(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(
+                                top: 16.0, right: 16.0, left: 16.0),
+                            child: LinearPercentIndicator(
+                              lineHeight: 30.0,
+                              percent: progress,
+                              backgroundColor: Colors.grey.shade300,
+                              linearGradient: const LinearGradient(
+                                colors: [
+                                  Colors.teal,
+                                  Colors.tealAccent,
+                                  Colors.greenAccent,
+                                ],
+                                stops: [0.0, 0.5, 1.0],
+                              ),
+                              barRadius: const Radius.circular(10),
+                              center: Text(
+                                "Interview phase starts in ${daysUntil} days",
+                                style: const TextStyle(
+                                  fontSize: 16.0,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              animation: true,
+                              animationDuration: 1500,
+                            ),
+                          ),
                         ],
-                        stops: [0.0, 0.5, 1.0],
-                      ),
-                      barRadius: const Radius.circular(10),
-                      center: Text(
-                        "Interview phase starts in ${daysUntil} days",
-                        style: const TextStyle(
-                          fontSize: 16.0,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      animation: true,
-                      animationDuration: 1500,
-                    ),
-                  ),
-                ],
-              )
-            ),
+                      )),
           Padding(
-            padding: const EdgeInsets.only(top: 4.0, right: 16.0, left: 16.0, bottom: 10.0),
+            padding: const EdgeInsets.only(
+                top: 4.0, right: 16.0, left: 16.0, bottom: 10.0),
             child: Center(
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -396,7 +386,7 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
                     ElevatedButton(
                       onPressed: _retire,
                       style:
-                      ElevatedButton.styleFrom(backgroundColor: Colors.red),
+                          ElevatedButton.styleFrom(backgroundColor: Colors.red),
                       child: const Text(
                         "Retire",
                         style: TextStyle(color: Colors.white),
@@ -423,11 +413,10 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) =>
-                                  FeedbackStudent(
-                                    internship: widget.internship,
-                                    studentId: widget.studentId,
-                                  ),
+                              builder: (context) => FeedbackStudent(
+                                internship: widget.internship,
+                                studentId: widget.studentId,
+                              ),
                             ),
                           ).then((_) {
                             _loadFeedbackData();
@@ -464,8 +453,8 @@ class _SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
   double get maxExtent => tabBar.preferredSize.height;
 
   @override
-  Widget build(BuildContext context, double shrinkOffset,
-      bool overlapsContent) {
+  Widget build(
+      BuildContext context, double shrinkOffset, bool overlapsContent) {
     return Container(
       color: Colors.white,
       child: tabBar,
@@ -477,5 +466,3 @@ class _SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
     return false;
   }
 }
-
-

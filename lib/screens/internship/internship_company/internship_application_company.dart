@@ -188,6 +188,7 @@ class _CompanyInternshipStatusState extends State<CompanyInternshipStatus> {
               SliverPersistentHeader(
                 pinned: true,
                 delegate: SliverHeaderDelegate(
+                  showBar: true,
                   child: const Padding(
                     padding: EdgeInsets.all(16.0),
                     child: Text(

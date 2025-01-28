@@ -137,6 +137,7 @@ class _universityInternshipMonitorState
                 SliverPersistentHeader(
                 pinned: true,
                 delegate: SliverHeaderDelegate(
+                  showBar: true,
                   child: const Padding(
                     padding: EdgeInsets.all(16.0),
                     child: Text(
