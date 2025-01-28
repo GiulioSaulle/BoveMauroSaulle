@@ -164,6 +164,11 @@ void main() {
           //verify that there are no "Application Submitted" notifications remaining
           expect(find.text('New Application Received'), findsNothing);
 
+          var drawerButton = find.byTooltip('Open navigation menu');
+          await tester.tap(drawerButton);
+          await tester.pumpAndSettle();
+          await Future.delayed(Duration(seconds: 2));
+
           //log out and log in as the company
           final logout = find.byIcon(Icons.logout);
           await tester.tap(logout);
@@ -182,6 +187,11 @@ void main() {
           //verify that the company home page is displayed
           await tester.pumpAndSettle();
           expect(find.byType(CompanyHomePage), findsOneWidget);
+
+          drawerButton = find.byTooltip('Open navigation menu');
+          await tester.tap(drawerButton);
+          await tester.pumpAndSettle();
+          await Future.delayed(Duration(seconds: 2));
 
           //verify that the "New Application Received" notification is present
           await tester.tap(notificationIcon);
