@@ -82,14 +82,24 @@ class _UniversityNotificationPageState extends State<UniversityNotificationPage>
                     ),
                     const SizedBox(height: 4),
                     Text(
+                      'from:\n' + message['sender'] ?? '',
+                      style: const TextStyle(fontSize: 12, color: Colors.grey),
+                    ),
+                    const SizedBox(height: 4),
+
+                    Text(
                       'Date: $formattedDate',
                       style: const TextStyle(fontSize: 12, color: Colors.grey),
                     ),
                   ],
                 ),
-                trailing: Text(
-                  'from:\n' + message['sender'] ?? '',
-                  style: const TextStyle(fontSize: 12, color: Colors.grey),
+                //delete single message
+                trailing: IconButton(
+                  icon: const Icon(Icons.delete, color: Colors.grey),
+                  tooltip: 'Delete Message',
+                  onPressed: () {
+                    _deleteMessage(messages[index].id);
+                  },
                 ),
                 onTap: () {
                   widget.university.markMessageAsRead(messages[index].id);
@@ -142,6 +152,9 @@ class _UniversityNotificationPageState extends State<UniversityNotificationPage>
     }
   }
 
+
+  //clear ALL messages of the user
+  //COMPREHENDING the job offers
   void _clearMessages() async {
     final messages = await FirebaseFirestore.instance
         .collection('messages')

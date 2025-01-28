@@ -417,7 +417,7 @@ class _StudentNotificationPageState extends State<StudentNotificationPage> {
 
 
   //clear ALL messages of the user
-  //COMPREHENDING the job offers and matches
+  //COMPREHENDING the job offers
   void _clearMessages() async {
     try {
       NotificationService notificationService = NotificationService();

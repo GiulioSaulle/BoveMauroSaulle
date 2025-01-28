@@ -8,12 +8,16 @@ import '../services/utility_functions.dart';
 //ATTENTION to double parsing is necessary
 //cause the db set numbers as "number" var
 //while on mobile it needs double var
-Widget buildStudentFeedbackCard({required StudentFeedbackModel feedback, required studentFeedback}) {
+Widget buildStudentFeedbackCard(
+    {required StudentFeedbackModel feedback, required studentFeedback}) {
   print("Feedback data: ${studentFeedback.length}");
   return Card(
     margin: const EdgeInsets.symmetric(vertical: 8),
     child: ListTile(
-      title: Text(formatDate(feedback.date), style: const TextStyle(),),
+      title: Text(
+        formatDate(feedback.date),
+        style: const TextStyle(),
+      ),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -43,7 +47,8 @@ Widget buildStudentFeedbackCard({required StudentFeedbackModel feedback, require
             itemCount: 5,
             itemSize: 20.0,
             direction: Axis.horizontal,
-          ),                         const SizedBox(height: 16),
+          ),
+          const SizedBox(height: 16),
           const Text('Management Support'),
           RatingBarIndicator(
             rating: feedback.managementSupport.toDouble(),
@@ -62,12 +67,16 @@ Widget buildStudentFeedbackCard({required StudentFeedbackModel feedback, require
 }
 
 //build card for company feedback
-Widget buildCompanyFeedbackCard({required CompanyFeedbackModel feedback, required companyFeedback}) {
+Widget buildCompanyFeedbackCard(
+    {required CompanyFeedbackModel feedback, required companyFeedback}) {
   print("Feedback data: ${companyFeedback.length}");
   return Card(
     margin: const EdgeInsets.symmetric(vertical: 8),
     child: ListTile(
-      title: Text(formatDate(feedback.date), style: const TextStyle(),),
+      title: Text(
+        formatDate(feedback.date),
+        style: const TextStyle(),
+      ),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -97,7 +106,8 @@ Widget buildCompanyFeedbackCard({required CompanyFeedbackModel feedback, require
             itemCount: 5,
             itemSize: 20.0,
             direction: Axis.horizontal,
-          ),                         const SizedBox(height: 16),
+          ),
+          const SizedBox(height: 16),
           const Text('Work Ethic'),
           RatingBarIndicator(
             rating: feedback.workEthic.toDouble(),
@@ -195,4 +205,3 @@ Widget buildEvaluationCards(List<InterviewEvaluation> evaluations) {
     },
   );
 }
-
