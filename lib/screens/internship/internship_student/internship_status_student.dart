@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:percent_indicator/linear_percent_indicator.dart';
+import 'package:swe2/models/university.dart';
 import '../../../decorators/header_internship.dart';
 import '../../../decorators/tiles.dart';
 import '../../../models/feedback.dart';
@@ -177,6 +178,50 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
     return 1 - (remainingDays / totalDays).clamp(0.0, 1.0);
   }
 
+  //terminate the internship
+  Future<void> _terminateInternship() async {
+    final NotificationService notificationService = NotificationService();
+
+    try {
+      //update status
+      await Internship.updateStatus(
+          widget.internship.id, "Completed");
+
+      Student student = await Student.getStudentByField("uid", widget.studentId);
+      University university = await University.getUniversityByName(student.university);
+
+      //notify company
+      await notificationService.sendNotificationToCompany(
+          companyId: widget.internship.companyId,
+          title: 'Internship Early Termination',
+          message:
+          'The internship "${widget.internship.title}" from ${widget.internship.companyName} has been terminated by ${student.name} ${student.surname}.',
+          sender: "${student.name} ${student.surname}",
+          collection: 'application',
+      );
+
+      //notify university
+      await notificationService.sendNotificationToUniversity(
+        universityId: student.university,
+        title: 'Internship Early Termination',
+        message:
+        'The internship "${widget.internship.title}" from ${widget.internship.companyName} has been terminated by ${student.name} ${student.surname}.',
+        sender: "${student.name} ${student.surname}",
+        collection: 'application',
+      );
+
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Internship terminated successfully.')),
+      );
+      Navigator.pop(context, true);
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error terminating internship: $e')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     DateTime cvDeadline = widget.internship.cvCollectionDeadline;
@@ -188,6 +233,35 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
         centerTitle: true,
         title: const Text("Internship Details"),
         leading: const BackButton(),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.delete),
+            onPressed: () async {
+              bool confirm = await showDialog(
+                context: context,
+                builder: (context) => AlertDialog(
+                  title: const Text("Terminate Internship"),
+                  content: const Text(
+                      "Are you sure you want to terminate this internship?\nWARNING: This can not be undone"
+                          ),
+                  actions: [
+                    TextButton(
+                      child: const Text("Cancel"),
+                      onPressed: () => Navigator.of(context).pop(false),
+                    ),
+                    TextButton(
+                      child: const Text("Terminate"),
+                      onPressed: () => Navigator.of(context).pop(true),
+                    ),
+                  ],
+                ),
+              );
+              if (confirm) {
+                _terminateInternship();
+              }
+            },
+          ),
+        ],
       ),
       body: DefaultTabController(
           length: 2,

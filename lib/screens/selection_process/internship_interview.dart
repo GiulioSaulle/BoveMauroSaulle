@@ -5,7 +5,6 @@ import '../../decorators/header_internship.dart';
 import '../../decorators/tiles.dart';
 import '../../models/student.dart';
 import '../../services/notification_services/notification.dart';
-import '../details/student_details.dart';
 import 'interview_company.dart';
 import '../../models/internship.dart';
 
@@ -17,8 +16,7 @@ class CompanyInternshipInterview extends StatefulWidget {
   const CompanyInternshipInterview({super.key, required this.internship});
 
   @override
-  _CompanyInternshipInterviewState createState() =>
-      _CompanyInternshipInterviewState();
+  _CompanyInternshipInterviewState createState() => _CompanyInternshipInterviewState();
 }
 
 class _CompanyInternshipInterviewState
@@ -72,7 +70,7 @@ class _CompanyInternshipInterviewState
 
   //delete the internship
   Future<void> _deleteInternship() async {
-    final NotificationService _notificationService = NotificationService();
+    final NotificationService notificationService = NotificationService();
 
     try {
       //call method to delete the internship
@@ -81,7 +79,7 @@ class _CompanyInternshipInterviewState
 
       //notify each applicant
       for (String studentId in widget.internship.applications) {
-        await _notificationService.sendNotificationToStudent(
+        await notificationService.sendNotificationToStudent(
           studentId: studentId,
           title: 'Internship Deleted',
           message:
@@ -106,7 +104,6 @@ class _CompanyInternshipInterviewState
   Widget build(BuildContext context) {
     //dates to calculate values for bottom bar
     DateTime startDate = widget.internship.startingDate;
-    DateTime endDate = widget.internship.endingDate;
     DateTime cvDeadline = widget.internship.cvCollectionDeadline;
     final progress = _getProgressValue(startDate, cvDeadline);
 
@@ -189,13 +186,13 @@ class _CompanyInternshipInterviewState
                 );
               }
 
-              final interviewed_all = snapshot.data!;
+              final interviewedAll = snapshot.data!;
               return Padding(
-                padding: EdgeInsets.only(top: 0.0),
+                padding: const EdgeInsets.only(top: 0.0),
                 child: ListView.builder(
-                  itemCount: interviewed_all.length,
+                  itemCount: interviewedAll.length,
                   itemBuilder: (context, index) {
-                    final interviewed = interviewed_all[index];
+                    final interviewed = interviewedAll[index];
                     return InterviewedTile(
                       student: interviewed,
                       onReview: () {

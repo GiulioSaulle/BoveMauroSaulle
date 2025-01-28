@@ -10,7 +10,7 @@ import '../../details/student_details.dart';
 
 //this permits the university to see the status of the internship
 //and also its applicants, his feedback (ALL feedback MUST be visible to university)
-//also the university can STOP the internship, adjusting his status to Terminated
+//also the university can STOP the internship, adjusting his status to Completed
 class universityInternshipMonitor extends StatefulWidget {
   final Internship internship;
 
@@ -26,13 +26,6 @@ class _universityInternshipMonitorState
   late String _currentStatus = widget.internship.status;
   List<StudentFeedbackModel> studentFeedback = [];
   List<CompanyFeedbackModel> companyFeedback = [];
-  final List<String> _statuses = [
-    'CVcollection',
-    'Interviewing',
-    'Ongoing',
-    'Terminated',
-    'Archived'
-  ];
 
   @override
   void initState() {
@@ -73,8 +66,8 @@ class _universityInternshipMonitorState
 
   //get values for progress bar based of the index of the status
   double _getProgressValue() {
-    int currentIndex = _statuses.indexOf(_currentStatus);
-    return currentIndex / (_statuses.length - 1);
+    int currentIndex = Internship.statuses.indexOf(_currentStatus);
+    return currentIndex / (Internship.statuses.length - 1);
   }
 
   //load the feedback of the ongoing internship

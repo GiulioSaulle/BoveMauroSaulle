@@ -25,12 +25,9 @@ class Internship {
 
   static const List<String> statuses = [
     'CVcollection',
-    'Applied',
     'Interviewing',
-    'Accepted',
     'Ongoing',
     'Completed',
-    'Terminated',
     'Archived',
   ];
 
@@ -163,6 +160,28 @@ class Internship {
       throw Exception("Error updating internship: $e");
     }
   }
+
+  //update internship status
+  static Future<void> updateStatus(String internshipId, String newStatus) async {
+    try {
+      //check if the provided status is valid
+      if (!statuses.contains(newStatus)) {
+        throw Exception("Invalid status: $newStatus");
+      }
+
+      //update the status
+      await FirebaseFirestore.instance
+          .collection('internships')
+          .doc(internshipId)
+          .update({'status': newStatus});
+
+      print("Internship status updated successfully to: $newStatus");
+    } catch (e) {
+      print("Error updating internship status: $e");
+      throw Exception("Failed to update internship status");
+    }
+  }
+
 
   //used by students who wants to apply to the internship
   Future<void> apply(String studentId) async {
