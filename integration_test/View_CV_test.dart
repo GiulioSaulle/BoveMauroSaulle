@@ -10,6 +10,13 @@ import 'package:swe2/screens/home/student_homepage.dart';
 import 'package:swe2/screens/internship/internship_company/internship_creation.dart';
 
 
+// Test that the CV can be seen from the app.
+// PRECONDITION: user Giulietta Saulla exists
+// FURTHER PRECOND: user Giulietta Saulla has also a CV in the respective section.
+// while this other precondition is not necessarily needed for the test to pass
+// it could be better to see a case where the CV is present rather than having a case where
+// we see the script "No CV available for this student"
+// EXPECTED OUTPUT: the CV (if present) appears on the screen of the phone.
 
 void main() {
   //initialize the integration test
