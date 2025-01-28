@@ -3,8 +3,6 @@ import '../../models/internship.dart';
 import '../../models/student.dart';
 import '../../models/university.dart';
 import '../models/company.dart';
-import '../screens/selection_process/interview_company.dart';
-import '../screens/selection_process/student_detail_evaluation.dart';
 import '../services/utility_functions.dart';
 
 class InternshipTile extends StatelessWidget {
@@ -88,13 +86,13 @@ class InternshipTile extends StatelessWidget {
       case 'CVcollection':
         return Colors.green;
       case 'Interviewing':
-        return Colors.orange;
+        return Colors.orangeAccent;
       case 'Ongoing':
         return Colors.teal;
       case 'Completed':
-        return Colors.red;
+        return Colors.blue;
       case 'Archived':
-        return Colors.black;
+        return Colors.grey;
       default:
         return Colors.black;
     }

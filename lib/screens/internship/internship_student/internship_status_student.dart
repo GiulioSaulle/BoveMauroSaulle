@@ -246,12 +246,12 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
                           ),
                   actions: [
                     TextButton(
-                      child: const Text("Cancel"),
-                      onPressed: () => Navigator.of(context).pop(false),
+                      child: const Text("Terminate", style: TextStyle(color: Colors.red),),
+                      onPressed: () => Navigator.of(context).pop(true),
                     ),
                     TextButton(
-                      child: const Text("Terminate"),
-                      onPressed: () => Navigator.of(context).pop(true),
+                      child: const Text("Cancel"),
+                      onPressed: () => Navigator.of(context).pop(false),
                     ),
                   ],
                 ),

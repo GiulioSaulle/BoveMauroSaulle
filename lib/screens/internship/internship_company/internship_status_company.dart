@@ -80,7 +80,7 @@ class _InternshipCompanyDetailPageState
 
       //notify university
       await notificationService.sendNotificationToUniversity(
-        universityId: student.university,
+        universityId: university.uid,
         title: 'Internship Early Termination',
         message:
         'The internship "${widget.internship.title}" from ${widget.internship.companyName} has been terminated by the company.',
@@ -121,12 +121,12 @@ class _InternshipCompanyDetailPageState
                   actionsAlignment: MainAxisAlignment.spaceEvenly,
                   actions: [
                     TextButton(
-                      child: const Text("Cancel"),
-                      onPressed: () => Navigator.of(context).pop(false),
+                      child: const Text("Terminate", style: TextStyle(color: Colors.red),),
+                      onPressed: () => Navigator.of(context).pop(true),
                     ),
                     TextButton(
-                      child: const Text("Terminate"),
-                      onPressed: () => Navigator.of(context).pop(true),
+                      child: const Text("Cancel"),
+                      onPressed: () => Navigator.of(context).pop(false),
                     ),
                   ],
                 ),
