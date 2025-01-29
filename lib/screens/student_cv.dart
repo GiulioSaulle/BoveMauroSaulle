@@ -258,7 +258,7 @@ class _StudentCVPageState extends State<StudentCVPage> {
                             Flexible(
                               child: ElevatedButton(
                                 onPressed: _uploadPDF,
-                                child: const Text("Upload PDF Curriculum"),
+                                child: const Text("Upload PDF\n Curriculum"),
                               ),
                             ),
                             // Save Button

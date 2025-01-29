@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_rating_bar/flutter_rating_bar.dart';
+import 'package:swe2/models/interview_evaluation.dart';
+import 'package:swe2/screens/selection_process/student_detail_evaluation.dart';
 import '../../models/internship.dart';
 import '../../models/student.dart';
 import '../../models/university.dart';
@@ -9,7 +12,8 @@ class InternshipTile extends StatelessWidget {
   final Internship internship;
   final VoidCallback onTap;
 
-  const InternshipTile({super.key, required this.internship, required this.onTap});
+  const InternshipTile(
+      {super.key, required this.internship, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -57,14 +61,14 @@ class InternshipTile extends StatelessWidget {
               child: Row(
                 children: [
                   Text(
-                  internship.status,
+                    internship.status,
                     key: Key("status_check"),
                     style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black,
+                    ),
                   ),
-                ),
                   const SizedBox(width: 5),
                   CircleAvatar(
                     radius: 5,
@@ -79,7 +83,6 @@ class InternshipTile extends StatelessWidget {
       ),
     );
   }
-
 
   Color _getStatusColor(String status) {
     switch (status) {
@@ -211,11 +214,14 @@ class ApplicantTile extends StatelessWidget {
   }
 }
 
-class InterviewedTile extends StatelessWidget {
+
+class InterviewedTile extends StatefulWidget {
   final Student student;
   final Internship internship;
   final VoidCallback onReview;
   final VoidCallback onInterview;
+  final double totalRating;
+
 
   const InterviewedTile({
     super.key,
@@ -223,7 +229,21 @@ class InterviewedTile extends StatelessWidget {
     required this.internship,
     required this.onReview,
     required this.onInterview,
+    required this.totalRating,
   });
+
+  @override
+  _InterviewedTileState createState() => _InterviewedTileState();
+}
+
+class _InterviewedTileState extends State<InterviewedTile> {
+
+
+  @override
+  void initState() {
+    super.initState();
+    print(widget.totalRating);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -248,13 +268,23 @@ class InterviewedTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              "${student.name} ${student.surname}",
+              "${widget.student.name} ${widget.student.surname}",
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 4),
             Text(
-              "Email: ${student.email}",
+              "Email: ${widget.student.email}",
               style: const TextStyle(color: Colors.grey),
+            ),
+            RatingBarIndicator(
+              rating: widget.totalRating,
+              itemBuilder: (context, _) => const Icon(
+                Icons.star,
+                color: Colors.tealAccent,
+              ),
+              itemCount: 5,
+              itemSize: 20.0,
+              direction: Axis.horizontal,
             ),
           ],
         ),
@@ -269,7 +299,7 @@ class InterviewedTile extends StatelessWidget {
                 backgroundColor: Colors.green,
               ),
               child: const Text("Review"),
-              onPressed: onReview,
+              onPressed: widget.onReview,
             ),
             const SizedBox(width: 8),
 
@@ -279,7 +309,7 @@ class InterviewedTile extends StatelessWidget {
                 backgroundColor: Colors.blue, // Text color
               ),
               child: const Text("Interview"),
-              onPressed: onInterview,
+              onPressed: widget.onInterview,
             ),
           ],
         ),
@@ -288,12 +318,12 @@ class InterviewedTile extends StatelessWidget {
   }
 }
 
-
 class UniversityTile extends StatelessWidget {
   final University university;
   final VoidCallback onTap;
 
-  const UniversityTile({super.key, required this.university, required this.onTap});
+  const UniversityTile(
+      {super.key, required this.university, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -379,4 +409,3 @@ class CompanyTile extends StatelessWidget {
     );
   }
 }
-

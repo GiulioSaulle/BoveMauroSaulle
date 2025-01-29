@@ -1,3 +1,5 @@
+import 'dart:ffi';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class CompanyFeedbackModel {
@@ -44,13 +46,14 @@ class CompanyFeedbackModel {
   }
 
   //create FeedbackModel from Firestore document
+  //must parse cause firestore save it as number
   factory CompanyFeedbackModel.fromDocument(DocumentSnapshot doc) {
     final data = doc.data() as Map<String, dynamic>;
     return CompanyFeedbackModel(
       internshipId: data['internshipId'],
-      punctuality: data['punctuality'],
-      skillLevel: data['skillLevel'],
-      workEthic: data['workEthic'],
+      punctuality: (data['punctuality'] is int) ? (data['punctuality'] as int).toDouble() : (data['punctuality'] ?? 0.0),
+      skillLevel: (data['skillLevel'] is int) ? (data['skillLevel'] as int).toDouble() : (data['skillLevel'] ?? 0.0),
+      workEthic: (data['workEthic'] is int) ? (data['workEthic'] as int).toDouble() : (data['workEthic'] ?? 0.0),
       comments: data['comments'],
       date: (data['date'] as Timestamp).toDate(),
     );
@@ -63,7 +66,7 @@ class CompanyFeedbackModel {
           .collection('feedback')
           .doc(internshipId)
           .collection('company_feedback')
-          .orderBy('date')
+          .orderBy('date', descending: true)
           .get();
 
       return querySnapshot.docs
@@ -122,14 +125,15 @@ class StudentFeedbackModel {
   }
 
   //create FeedbackStudentModel from Firestore document
+  //must parse cause firestore save it as number
   factory StudentFeedbackModel.fromDocument(DocumentSnapshot doc) {
     final data = doc.data() as Map<String, dynamic>;
     return StudentFeedbackModel(
       internshipId: data['internshipId'],
       studentId: data['studentId'],
-      flexibility: data['flexibility'],
-      learningExperience: data['learningExperience'],
-      managementSupport: data['managementSupport'],
+      flexibility: (data['flexibility'] is int) ? (data['flexibility'] as int).toDouble() : (data['flexibility'] ?? 0.0),
+      learningExperience: (data['learningExperience'] is int) ? (data['learningExperience'] as int).toDouble() : (data['learningExperience'] ?? 0.0),
+      managementSupport: (data['managementSupport'] is int) ? (data['managementSupport'] as int).toDouble() : (data['managementSupport'] ?? 0.0),
       comment: data['comment'],
       date: (data['date'] as Timestamp).toDate(),
     );
@@ -142,7 +146,7 @@ class StudentFeedbackModel {
           .collection('feedback')
           .doc(internshipId)
           .collection('student_feedback')
-          .orderBy('date')
+          .orderBy('date', descending: true)
           .get();
 
       return querySnapshot.docs

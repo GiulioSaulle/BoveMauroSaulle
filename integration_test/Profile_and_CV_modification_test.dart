@@ -140,7 +140,7 @@ void main() {
       await Future.delayed(Duration(seconds: 2));
 
       //add attitude
-      final attitude = find.byType(TextFormField).at(1);
+      final attitude = find.byType(TextFormField).at(0);
       await tester.enterText(attitude, 'I tend to do nothing');
       await Future.delayed(Duration(seconds: 2));
       final AddAttitude = find.text('Add Attitude');

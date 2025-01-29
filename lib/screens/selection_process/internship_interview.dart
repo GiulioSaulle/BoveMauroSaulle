@@ -3,6 +3,7 @@ import 'package:percent_indicator/linear_percent_indicator.dart';
 import 'package:swe2/screens/selection_process/student_detail_evaluation.dart';
 import '../../decorators/header_internship.dart';
 import '../../decorators/tiles.dart';
+import '../../models/interview_evaluation.dart';
 import '../../models/student.dart';
 import '../../services/notification_services/notification.dart';
 import 'interview_company.dart';
@@ -16,7 +17,8 @@ class CompanyInternshipInterview extends StatefulWidget {
   const CompanyInternshipInterview({super.key, required this.internship});
 
   @override
-  _CompanyInternshipInterviewState createState() => _CompanyInternshipInterviewState();
+  _CompanyInternshipInterviewState createState() =>
+      _CompanyInternshipInterviewState();
 }
 
 class _CompanyInternshipInterviewState
@@ -31,33 +33,41 @@ class _CompanyInternshipInterviewState
     _currentInternship = widget.internship;
   }
 
-  Future<List<Student>> _fetchStudentApplicants() async {
+  Future<List<Map<String, dynamic>>> _fetchStudentApplicants() async {
     final applicantsData =
         await Internship.fetchApplicants(widget.internship.id);
     widget.internship.applications =
         applicantsData.map((e) => e['id']!).toList();
 
-    List<Student> students = [];
+    List<Map<String, dynamic>> studentsWithRatings = [];
 
     for (final applicantId in widget.internship.applications) {
       try {
-        print('Fetching data for applicant ID: $applicantId');
         final student = await Student.getStudentByField('uid', applicantId);
 
         if (student != null) {
-          print(
-              'Fetched student: ${student.name} ${student.surname} (ID: ${student.uid})');
-          students.add(student);
-        } else {
-          print('No student found for applicant ID: $applicantId');
+          final totalRatingData = await InterviewEvaluation.getTotalRating(
+            student.uid,
+            widget.internship.id,
+          );
+
+          double totalRating = totalRatingData?['totalRating'] ?? 0.0;
+
+
+          studentsWithRatings.add({
+            'student': student,
+            'totalRating': totalRating,
+          });
         }
       } catch (e) {
         print('Error fetching applicant with ID $applicantId: $e');
       }
     }
 
-    print('Total students fetched: ${students.length}');
-    return students;
+    studentsWithRatings.sort((a, b) =>
+        (b['totalRating'] as double).compareTo(a['totalRating'] as double));
+
+    return studentsWithRatings;
   }
 
   //get progress value for bottom bar
@@ -166,7 +176,7 @@ class _CompanyInternshipInterviewState
               ),
             ];
           },
-          body: FutureBuilder<List<Student>>(
+          body: FutureBuilder<List<Map<String, dynamic>>>(
             future: _fetchStudentApplicants(),
             builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting) {
@@ -193,15 +203,20 @@ class _CompanyInternshipInterviewState
                   itemCount: interviewedAll.length,
                   itemBuilder: (context, index) {
                     final interviewed = interviewedAll[index];
+                    final student = interviewed['student'] as Student;
+                    final totalRating = interviewed['totalRating'] as double;
+
                     return InterviewedTile(
-                      student: interviewed,
+                      student: student,
+                      internship: widget.internship,
+                      totalRating: totalRating,
                       onReview: () {
                         //go to StudentDetailPage
                         Navigator.push(
                           context,
                           MaterialPageRoute(
                             builder: (context) => StudentDetailEvaluation(
-                                student: interviewed,
+                                student: student,
                                 companyId: widget.internship.companyId,
                                 internship: widget.internship),
                           ),
@@ -218,13 +233,12 @@ class _CompanyInternshipInterviewState
                           context,
                           MaterialPageRoute(
                             builder: (context) => InterviewCompanyPage(
-                              studentName: interviewed.name,
+                              studentName: student.name,
                               internship: widget.internship,
                             ),
                           ),
                         );
                       },
-                      internship: widget.internship,
                     );
                   },
                 ),

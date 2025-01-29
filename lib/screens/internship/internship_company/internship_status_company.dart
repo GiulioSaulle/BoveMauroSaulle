@@ -62,18 +62,19 @@ class _InternshipCompanyDetailPageState
 
     try {
       //update status
-      await Internship.updateStatus(
-          widget.internship.id, "Completed");
+      await Internship.updateStatus(widget.internship.id, "Completed");
 
-      Student student = await Student.getStudentByField("uid", widget.internship.employee);
-      University university = await University.getUniversityByName(student.university);
+      Student student =
+          await Student.getStudentByField("uid", widget.internship.employee);
+      University university =
+          await University.getUniversityByName(student.university);
 
       //notify company
       await notificationService.sendNotificationToStudent(
         studentId: widget.internship.employee,
         title: 'Internship Early Termination',
         message:
-        'The internship "${widget.internship.title}" from ${widget.internship.companyName} has been terminated by the company.',
+            'The internship "${widget.internship.title}" from ${widget.internship.companyName} has been terminated by the company.',
         sender: "${widget.internship.companyName}",
         internshipId: widget.internship.id,
       );
@@ -83,11 +84,10 @@ class _InternshipCompanyDetailPageState
         universityId: university.uid,
         title: 'Internship Early Termination',
         message:
-        'The internship "${widget.internship.title}" from ${widget.internship.companyName} has been terminated by the company.',
+            'The internship "${widget.internship.title}" from ${widget.internship.companyName} has been terminated by the company.',
         sender: "${widget.internship.companyName}",
         collection: 'application',
       );
-
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Internship terminated successfully.')),
@@ -116,12 +116,14 @@ class _InternshipCompanyDetailPageState
                 builder: (context) => AlertDialog(
                   title: const Text("Terminate Internship"),
                   content: const Text(
-                      "Are you sure you want to terminate this internship?\nWARNING: This can not be undone"
-                  ),
+                      "Are you sure you want to terminate this internship?\nWARNING: This can not be undone"),
                   actionsAlignment: MainAxisAlignment.spaceEvenly,
                   actions: [
                     TextButton(
-                      child: const Text("Terminate", style: TextStyle(color: Colors.red),),
+                      child: const Text(
+                        "Terminate",
+                        style: TextStyle(color: Colors.red),
+                      ),
                       onPressed: () => Navigator.of(context).pop(true),
                     ),
                     TextButton(
@@ -138,12 +140,12 @@ class _InternshipCompanyDetailPageState
           ),
         ],
       ),
-
       body: DefaultTabController(
           length: 2,
           child: Scaffold(
             body: NestedScrollView(
-              headerSliverBuilder: (BuildContext context, bool innerBoxIsScrolled) {
+              headerSliverBuilder:
+                  (BuildContext context, bool innerBoxIsScrolled) {
                 return [
                   //header scrollable
                   SliverToBoxAdapter(
@@ -213,8 +215,8 @@ class _InternshipCompanyDetailPageState
                           _loadFeedbackData();
                         });
                       },
-                      style:
-                          ElevatedButton.styleFrom(backgroundColor: Colors.green),
+                      style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.green),
                       child: const Text(
                         "Give Feedback",
                         style: TextStyle(color: Colors.white),

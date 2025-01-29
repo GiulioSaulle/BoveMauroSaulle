@@ -1,16 +1,14 @@
 TODO:
     - refactor general code & commenting
-    - inserisci db struct + tutte le funct di backend
+    - inserisci db struct
 
 
 TODO ADDITIONAL:
     - change password requirements
-    - visuale della mappa
     - push notification
     - foto dello studente :-)
     - add report bug drawer button
     - Pdf View fix on web
-    - make feedback tab in message & change collection
 
 
 

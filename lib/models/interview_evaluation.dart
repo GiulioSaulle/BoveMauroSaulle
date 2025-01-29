@@ -60,6 +60,7 @@ class InterviewEvaluation {
     required double technicalKnowledge,
     required double problemSolving,
     required double culturalFit,
+    required double newRating,
   }) async {
     try {
       // Convert the passed parameters into a map
@@ -74,8 +75,54 @@ class InterviewEvaluation {
         'date': DateTime.now(),
       };
 
-      //add the evaluation data to Firestore
-      await _firestore.collection('interview_evaluation').add(evaluationData);
+      //main collection with internship Id
+      final interviewEvaluationRef =
+      _firestore.collection('interview_evaluation').doc(internshipId);
+
+      //sub collection with student Id
+      final studentEvaluationRef =
+      interviewEvaluationRef.collection(studentId);
+
+      //add evaluation
+      await studentEvaluationRef.add(evaluationData);
+
+      //update "total_rating"
+      //rating is passed as average of stars value
+      final totalRatingDocRef = studentEvaluationRef.doc('total_rating');
+      final snapshot = await totalRatingDocRef.get();
+
+      if (snapshot.exists) {
+        //existing values
+        final data = snapshot.data()!;
+        double currentTotalRating = data['totalRating'] ?? 0.0;
+        int currentTotalCount = data['totalCount'] ?? 0;
+
+        //calculate new rating as
+        //previous one * times it has been updated
+        //plus new rating
+        //averaged by new total count
+        double updatedTotalRating = ((currentTotalRating * currentTotalCount) + newRating) / (currentTotalCount + 1);
+        int updatedTotalCount = currentTotalCount + 1;
+
+        //now update total_rating
+        await totalRatingDocRef.set({
+          'totalRating': updatedTotalRating,
+          'totalCount': updatedTotalCount,
+          'timestamp': FieldValue.serverTimestamp(),
+        });
+
+        print('Rating updated successfully!');
+      } else {
+        //if total_rating does not exist
+        //means it's the first rating
+        await totalRatingDocRef.set({
+          'totalRating': newRating,
+          'totalCount': 1,
+          'timestamp': FieldValue.serverTimestamp(),
+        });
+
+        print('New total rating created successfully!');
+      }
 
       print(
           'Feedback added successfully for student $studentId on internship $internshipId.');
@@ -89,35 +136,74 @@ class InterviewEvaluation {
   static Future<List<InterviewEvaluation>> getEvaluations(
       String studentId, String internshipId) async {
     try {
-      QuerySnapshot snapshot = await _firestore
+      CollectionReference studentEvaluationRef = _firestore
           .collection('interview_evaluation')
-          .where('studentId', isEqualTo: studentId)
-          .where('internshipId', isEqualTo: internshipId)
-          .get();
+          .doc(internshipId)
+          .collection(studentId);
 
-      return snapshot.docs.map((doc) {
+      QuerySnapshot snapshot = await studentEvaluationRef.get();
+
+      return snapshot.docs
+          .where((doc) => doc.id != 'total_rating')
+          .map((doc) {
         final data = doc.data() as Map<String, dynamic>;
         return InterviewEvaluation.fromMap(data);
       }).toList();
+    } catch (e) {
+      throw Exception('Error retrieving single evaluation: $e');
+    }
+  }
+
+
+
+  static Future<List<InterviewEvaluation>> getPreviousEvaluations(
+      String studentId) async {
+    try {
+      //list of evaluations
+      List<InterviewEvaluation> evaluations = [];
+
+      //access all internship IDs
+      QuerySnapshot mainSnapshot = await _firestore.collection('interview_evaluation').get();
+
+
+      for (var internshipDoc in mainSnapshot.docs) {
+        CollectionReference studentEvaluationRef =
+        _firestore.collection('interview_evaluation').doc(internshipDoc.id).collection(studentId);
+
+        QuerySnapshot snapshot = await studentEvaluationRef.get();
+
+        evaluations.addAll(snapshot.docs.where((doc) => doc.id != 'total_rating').map((doc) {
+          final data = doc.data() as Map<String, dynamic>;
+          return InterviewEvaluation.fromMap(data);
+        }));
+      }
+
+      return evaluations;
     } catch (e) {
       throw Exception('Error retrieving evaluations: $e');
     }
   }
 
-  static Future<List<InterviewEvaluation>> getPreviousEvaluations(
-      String studentId) async {
+  //get total rating for a specific tuple student, internship
+  static Future<Map<String, dynamic>?> getTotalRating(
+      String studentId, String internshipId) async {
     try {
-      QuerySnapshot snapshot = await _firestore
+      //get total_rating doc
+      DocumentReference totalRatingDoc = _firestore
           .collection('interview_evaluation')
-          .where('studentId', isEqualTo: studentId)
-          .get();
+          .doc(internshipId)
+          .collection(studentId)
+          .doc('total_rating');
 
-      return snapshot.docs.map((doc) {
-        final data = doc.data() as Map<String, dynamic>;
-        return InterviewEvaluation.fromMap(data);
-      }).toList();
+      DocumentSnapshot snapshot = await totalRatingDoc.get();
+
+      if (snapshot.exists) {
+        return snapshot.data() as Map<String, dynamic>;
+      } else {
+        return null;
+      }
     } catch (e) {
-      throw Exception('Error retrieving evaluations: $e');
+      throw Exception('Error retrieving total rating: $e');
     }
   }
 }
