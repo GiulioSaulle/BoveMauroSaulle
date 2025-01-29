@@ -27,12 +27,15 @@ class _SignInState extends State<SignIn> {
   bool _isLoading = false;
   //stores error message
   String _errorMessage = '';
+  //show reset button
+  bool _showResetButton = false;
 
   //manage the signin process with firebase
   Future<void> _signIn() async {
     setState(() {
       _isLoading = true;
       _errorMessage = '';
+      _showResetButton = false;
     });
 
     try {
@@ -61,6 +64,7 @@ class _SignInState extends State<SignIn> {
           break;
         case 'invalid-credential':
           _errorMessage = 'Incorrect email or password provided.';
+          _showResetButton = true;
           break;
         case 'network-request-failed':
           _errorMessage = 'Network error. Please try again.';
@@ -68,8 +72,8 @@ class _SignInState extends State<SignIn> {
         default:
           _errorMessage = 'An unexpected error occurred: Please try again.';
       }
-      //Clear the content of email and password fields and print the error
-      // code and message to the console
+      //clear the content of email and password fields and print the error
+      //code and message to the console
       _emailController.clear();
       _passwordController.clear();
       print('Error: ${e.code}, Message: ${e.message}');
@@ -77,6 +81,47 @@ class _SignInState extends State<SignIn> {
       setState(() {
         _isLoading = false;
       });
+    }
+  }
+
+  //reset password function
+  Future<void> _resetPassword() async {
+    String email = _emailController.text.trim();
+
+    //check email emptiness
+    if (email.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Please enter your email first.")),
+      );
+      return;
+    }
+
+    try {
+      //check if the user exists by attempting sign-in without a password
+      await FirebaseAuth.instance.signInWithEmailAndPassword(
+        email: email,
+        password: "trythis",
+      );
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'user-not-found') {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("No account found with this email.")),
+        );
+        //stop if no existence
+        return;
+      }
+    }
+
+    try {
+      //if email exists, send the password reset email
+      await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Password reset email sent! Check your inbox.")),
+      );
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Error: ${e.toString()}")),
+      );
     }
   }
 
@@ -170,9 +215,21 @@ class _SignInState extends State<SignIn> {
               if (_errorMessage.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 20),
-                  child: Text(
-                    _errorMessage,
-                    style: const TextStyle(color: Colors.red),
+                  child: Column(
+                    children: [
+                      Text(
+                        _errorMessage,
+                        style: const TextStyle(color: Colors.red),
+                      ),
+                      if (_showResetButton)
+                        TextButton(
+                          onPressed: _resetPassword,
+                          child: const Text(
+                            "Forgot password? Reset here",
+                            style: TextStyle(color: Colors.redAccent),
+                          ),
+                        ),
+                    ],
                   ),
                 ),
             ],

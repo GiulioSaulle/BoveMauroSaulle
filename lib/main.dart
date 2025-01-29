@@ -168,9 +168,6 @@ class MyApp extends StatelessWidget {
         ),
       ),
       home: user != null ? LoadingPage(user: user!) : SignIn(),
-      routes: {
-        '/signIn': (context) => SignIn(),
-      },
     );
   }
 
