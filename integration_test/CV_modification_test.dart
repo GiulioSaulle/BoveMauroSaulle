@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -52,57 +53,7 @@ void main() {
       await tester.pumpAndSettle();
       await Future.delayed(Duration(seconds: 2));
 
-      //navigate to "Student Info" page
-      final ModifyInfo = find.text('Student Info');
-      expect(ModifyInfo, findsOneWidget);
-      await tester.tap(ModifyInfo);
-      await tester.pump();
-      await Future.delayed(Duration(seconds: 2));
-
-      //change student details
-      final Name = find.byType(TextFormField).at(0);
-      await tester.enterText(Name, 'Giulietta');
-      await Future.delayed(Duration(seconds: 2));
-
-      final Surame = find.byType(TextFormField).at(1);
-      await tester.enterText(Surame, 'Saulla');
-
-      final EnrolmentYear = find.byType(TextFormField).at(2);
-      await tester.enterText(EnrolmentYear, '1492');
-
-      final LinkToWebPage = find.byType(TextFormField).at(3);
-      await tester.enterText(LinkToWebPage, 'https://github.com/GiulioSaulle');
-
-      //scroll down and update other fields
-      await tester.drag(find.byType(MaterialApp), const Offset(0.0, -200),);
-      await Future.delayed(Duration(seconds: 2));
-
-      final PhoneNumber = find.byType(TextFormField).at(2);
-      await tester.enterText(PhoneNumber, '+39 3278619056');
-
-      await tester.drag(find.byType(MaterialApp), const Offset(0.0, -200),);
-      await Future.delayed(Duration(seconds: 4));
-
-      final Bio = find.byType(TextFormField).at(2);
-      await tester.enterText(Bio, "Since I was young I studied computer science and I love to sing");
-
-      await tester.drag(find.byType(MaterialApp), const Offset(0.0, -200),);
-      await Future.delayed(Duration(seconds: 2));
-
-      //update information
-      final UpdateInformation = find.text('Update Information');
-      expect(UpdateInformation, findsWidgets);
-      await tester.tap(UpdateInformation.first);
-      await tester.pumpAndSettle();
-
-      await Future.delayed(Duration(seconds: 2));
-
-      //open navigation menu and navigate to "Modify CV"
-      menuIcon = find.byIcon(Icons.menu);
-      await tester.tap(menuIcon);
-      await tester.pumpAndSettle();
-
-      final ModifyCV = find.text('Modify CV').at(1);
+      final ModifyCV = find.text('Modify CV');
       expect(ModifyCV, findsOneWidget);
       await tester.tap(ModifyCV);
       await tester.pump();
@@ -112,8 +63,8 @@ void main() {
       expect(find.byType(StudentCVPage), findsOneWidget);
 
       //add experience
-      final experience = find.byType(TextFormField).at(0);
-      await tester.enterText(experience, 'Experienced in managing network');
+      final experience = find.byKey(const Key('experienceField'));;
+      await tester.enterText(experience, 'Experience in C');
       await Future.delayed(Duration(seconds: 2));
       final AddExperience = find.text('Add Experience');
       expect(AddExperience, findsWidgets);
@@ -126,8 +77,8 @@ void main() {
       await Future.delayed(Duration(seconds: 2));
 
       //add skill
-      final skill = find.byType(TextFormField).at(1);
-      await tester.enterText(skill, 'Router skills (packet tracer)');
+      final skill = find.byKey(const Key('skillField'));;
+      await tester.enterText(skill, 'Packet tracer');
       await Future.delayed(Duration(seconds: 2));
       final AddSkill = find.text('Add Skill');
       expect(AddSkill, findsWidgets);
@@ -140,8 +91,8 @@ void main() {
       await Future.delayed(Duration(seconds: 2));
 
       //add attitude
-      final attitude = find.byType(TextFormField).at(0);
-      await tester.enterText(attitude, 'I tend to do nothing');
+      final attitude = find.byKey(const Key('attitudeField'));;
+      await tester.enterText(attitude, 'lazy');
       await Future.delayed(Duration(seconds: 2));
       final AddAttitude = find.text('Add Attitude');
       expect(AddAttitude, findsWidgets);
@@ -160,6 +111,82 @@ void main() {
       await tester.tap(SaveCV.first);
       await tester.pumpAndSettle();
       await Future.delayed(Duration(seconds: 1));
+
+      //  Exit Modify CV using hamburger menu
+      // Reopen navigation drawer
+      final menuIcon2 = find.byIcon(Icons.menu);
+      await tester.tap(menuIcon2);
+      await tester.pumpAndSettle();
+      await Future.delayed(Duration(seconds: 2));
+
+
+      // Tap Modify CV again to exit
+      final homeButton = find.text('Home');
+      await tester.tap(homeButton);
+      await tester.pumpAndSettle();
+      await Future.delayed(Duration(seconds: 2));
+
+      final menuIcon3 = find.byIcon(Icons.menu);
+      await tester.tap(menuIcon3);
+      await tester.pumpAndSettle();
+      await Future.delayed(Duration(seconds: 2));
+
+
+      // Tap Modify CV again to exit
+      final modifyCVButton = find.text('Modify CV');
+      await tester.tap(modifyCVButton);
+      await tester.pumpAndSettle();
+      await Future.delayed(Duration(seconds: 2));
+
+      // 2. Scroll and verify added text with retry mechanism
+      final textsToFind = [
+        '- Experience in C',
+        '- Packet tracer',
+        '- lazy',
+      ];
+
+      for (final text in textsToFind) {
+        bool textFound = false;
+        const maxScrollAttempts = 20;
+        const scrollOffset = -100.0;
+
+        for (int attempt = 0; attempt < maxScrollAttempts; attempt++) {
+          await tester.pumpAndSettle();
+
+          // Check if text is visible
+          if (find.text(text).evaluate().isNotEmpty) {
+            textFound = true;
+            break;
+          }
+
+          // Scroll down if not found
+          await tester.drag(find.byType(MaterialApp), const Offset(0.0, scrollOffset));
+          await tester.pumpAndSettle();
+          await Future.delayed(Duration(milliseconds: 500));
+        }
+
+        expect(textFound, true, reason: 'Text "$text" not found after scrolling');
+      }
+
+      // Cleanup  data
+      // Add this at the END of your test
+      try {
+        final studentDocRef = FirebaseFirestore.instance
+            .collection('student')
+            .doc("h09YBTWyBTZd6gt95LNv6gMTGbA2");
+
+
+        await studentDocRef.update({
+           'cv.skills': [],
+           'cv.attitudes': [],
+           'cv.experience': [],
+        });
+
+        print('Successfully cleaned up CV data in Firebase');
+      } catch (e) {
+        print('Error during CV cleanup: $e');
+        rethrow;
+      }
     });
   });
 }
