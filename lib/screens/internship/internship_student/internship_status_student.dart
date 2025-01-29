@@ -184,32 +184,32 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
 
     try {
       //update status
-      await Internship.updateStatus(
-          widget.internship.id, "Completed");
+      await Internship.updateStatus(widget.internship.id, "Completed");
 
-      Student student = await Student.getStudentByField("uid", widget.studentId);
-      University university = await University.getUniversityByName(student.university);
+      Student student =
+          await Student.getStudentByField("uid", widget.studentId);
+      University university =
+          await University.getUniversityByName(student.university);
 
       //notify company
       await notificationService.sendNotificationToCompany(
-          companyId: widget.internship.companyId,
-          title: 'Internship Early Termination',
-          message:
-          'The internship "${widget.internship.title}" from ${widget.internship.companyName} has been terminated by ${student.name} ${student.surname}.',
-          sender: "${student.name} ${student.surname}",
-          collection: 'application',
-      );
-
-      //notify university
-      await notificationService.sendNotificationToUniversity(
-        universityId: student.university,
+        companyId: widget.internship.companyId,
         title: 'Internship Early Termination',
         message:
-        'The internship "${widget.internship.title}" from ${widget.internship.companyName} has been terminated by ${student.name} ${student.surname}.',
+            'The internship "${widget.internship.title}" from ${widget.internship.companyName} has been terminated by ${student.name} ${student.surname}.',
         sender: "${student.name} ${student.surname}",
         collection: 'application',
       );
 
+      //notify university
+      await notificationService.sendNotificationToUniversity(
+        universityId: university.uid,
+        title: 'Internship Early Termination',
+        message:
+            'The internship "${widget.internship.title}" from ${widget.internship.companyName} has been terminated by ${student.name} ${student.surname}.',
+        sender: "${student.name} ${student.surname}",
+        collection: 'application',
+      );
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Internship terminated successfully.')),
@@ -234,33 +234,37 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
         title: const Text("Internship Details"),
         leading: const BackButton(),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.delete),
-            onPressed: () async {
-              bool confirm = await showDialog(
-                context: context,
-                builder: (context) => AlertDialog(
-                  title: const Text("Terminate Internship"),
-                  content: const Text(
-                      "Are you sure you want to terminate this internship?\nWARNING: This can not be undone"
-                          ),
-                  actions: [
-                    TextButton(
-                      child: const Text("Terminate", style: TextStyle(color: Colors.red),),
-                      onPressed: () => Navigator.of(context).pop(true),
-                    ),
-                    TextButton(
-                      child: const Text("Cancel"),
-                      onPressed: () => Navigator.of(context).pop(false),
-                    ),
-                  ],
-                ),
-              );
-              if (confirm) {
-                _terminateInternship();
-              }
-            },
-          ),
+          if (widget.internship.status == "Ongoing" &&
+              widget.studentId == widget.internship.employee)
+            IconButton(
+              icon: const Icon(Icons.delete),
+              onPressed: () async {
+                bool confirm = await showDialog(
+                  context: context,
+                  builder: (context) => AlertDialog(
+                    title: const Text("Terminate Internship"),
+                    content: const Text(
+                        "Are you sure you want to terminate this internship?\nWARNING: This can not be undone"),
+                    actions: [
+                      TextButton(
+                        child: const Text(
+                          "Terminate",
+                          style: TextStyle(color: Colors.red),
+                        ),
+                        onPressed: () => Navigator.of(context).pop(true),
+                      ),
+                      TextButton(
+                        child: const Text("Cancel"),
+                        onPressed: () => Navigator.of(context).pop(false),
+                      ),
+                    ],
+                  ),
+                );
+                if (confirm) {
+                  _terminateInternship();
+                }
+              },
+            ),
         ],
       ),
       body: DefaultTabController(
