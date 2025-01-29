@@ -1,6 +1,14 @@
 TODO:
     - refactor general code & commenting
+    - finire testing robusti
+    - Dare avviso quando studente mette CV troppo pesante
+    - In internship completed lo studente dovrebbe essere in grado di lasciare feedbacks
+    (quando si fixa in linea teorica dovrebbe andare a posto pure il test: "Student feedback")
+    - Quando aggiunge un internship la company dovrebbe subito vedere la propria internship aggiunta
+    (quando si fixa in linea teorica dovrebbe andare a posto pure il test: "Internship creation")
     - inserisci db struct
+
+TEST DA RIGUARDARE:
 
 
 TODO ADDITIONAL:
