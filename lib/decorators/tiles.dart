@@ -237,6 +237,8 @@ class InterviewedTile extends StatefulWidget {
   final Internship internship;
   final VoidCallback onReview;
   final VoidCallback onInterview;
+  final double totalRating;
+
 
   const InterviewedTile({
     super.key,
@@ -244,6 +246,7 @@ class InterviewedTile extends StatefulWidget {
     required this.internship,
     required this.onReview,
     required this.onInterview,
+    required this.totalRating,
   });
 
   @override
@@ -251,35 +254,12 @@ class InterviewedTile extends StatefulWidget {
 }
 
 class _InterviewedTileState extends State<InterviewedTile> {
-  double totalRating = 0.0;
-  bool isLoading = true;
+
 
   @override
   void initState() {
     super.initState();
-    _fetchTotalRating();
-  }
-
-  //fetches rating
-  Future<void> _fetchTotalRating() async {
-    try {
-      final totalRatingData = await InterviewEvaluation.getTotalRating(
-        widget.student.uid,
-        widget.internship.id,
-      );
-
-      if (totalRatingData != null) {
-        setState(() {
-          totalRating = totalRatingData['totalRating'];
-        });
-      }
-    } catch (e) {
-      print('Error fetching total rating: $e');
-    } finally {
-      setState(() {
-        isLoading = false;
-      });
-    }
+    print(widget.totalRating);
   }
 
   @override
@@ -326,10 +306,8 @@ class _InterviewedTileState extends State<InterviewedTile> {
                     style: const TextStyle(color: Colors.grey),
                   ),
                   const SizedBox(height: 8),
-                  isLoading
-                      ? const CircularProgressIndicator()
-                      : RatingBarIndicator(
-                          rating: totalRating,
+                 RatingBarIndicator(
+                          rating: widget.totalRating,
                           itemBuilder: (context, _) => const Icon(
                             Icons.star,
                             color: Colors.tealAccent,
