@@ -119,7 +119,7 @@ void main() {
 
           //verify successful application
           await Future.delayed(Duration(seconds: 4));
-          expect(find.text('You applied for this internship!'), findsOneWidget);
+          expect(find.textContaining('Interview phase starts in'), findsOneWidget);
 
           //navigate back to the home page
           final editIcon = find.byIcon(Icons.arrow_back);
