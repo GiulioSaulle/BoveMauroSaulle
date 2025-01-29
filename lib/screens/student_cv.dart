@@ -165,6 +165,7 @@ class _StudentCVPageState extends State<StudentCVPage> {
                           ),
                         )),
                     TextFormField(
+                      key: const Key('experienceField'),
                       controller: _experienceController,
                       decoration:
                           const InputDecoration(hintText: 'Add experience'),
@@ -199,6 +200,7 @@ class _StudentCVPageState extends State<StudentCVPage> {
                           ),
                         )),
                     TextFormField(
+                      key: const Key('skillField'),
                       controller: _skillsController,
                       decoration: const InputDecoration(hintText: 'Add skill'),
                     ),
@@ -232,6 +234,7 @@ class _StudentCVPageState extends State<StudentCVPage> {
                           ),
                         )),
                     TextFormField(
+                      key: const Key('attitudeField'),
                       controller: _attitudesController,
                       decoration:
                           const InputDecoration(hintText: 'Add attitude'),
