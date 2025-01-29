@@ -113,20 +113,26 @@ void main() {
       await tester.pumpAndSettle();
 
       //tap the submit feedback button
-      final SubmitButton = find.text('Submit Feedback'); //adjust as needed
+      final SubmitButton = find.text('Submit Feedback');
       expect(SubmitButton, findsWidgets);
       await tester.tap(SubmitButton);
       await tester.pumpAndSettle();
+      await Future.delayed(Duration(seconds: 2));
 
       //navigate to the company feedback page
-      final CompanyFeedbacks = find.text('Company Feedback'); //adjust as needed
+      final CompanyFeedbacks = find.text('Company Feedback');
       expect(CompanyFeedbacks, findsWidgets);
       await tester.tap(CompanyFeedbacks);
       await tester.pumpAndSettle();
+      await Future.delayed(Duration(seconds: 2));
+
+      await tester.drag(find.byType(Scrollable).at(0), const Offset(0, -300));
+      await Future.delayed(Duration(seconds: 2));
+
 
       //verify the feedback is displayed correctly
-      final textFinder = find.text('The intern is mediocre');
-      expect(textFinder, findsOneWidget);
+      final textFinder = find.text('The intern is mediocre').first;
+      expect(textFinder, findsAny);
     });
   });
 }

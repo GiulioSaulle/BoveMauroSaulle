@@ -169,68 +169,51 @@ class ApplicantTile extends StatelessWidget {
           ),
         ],
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(32.0),
-        child: Row(
+      child: ListTile(
+        contentPadding: const EdgeInsets.all(16.0),
+        leading: const Icon(Icons.person, size: 40.0),
+        title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            //icon
-            const Icon(Icons.person, size: 40.0),
-
-            const SizedBox(width: 16),
-
-            //name and email
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    "${student.name} ${student.surname}",
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    "Email: ${student.email}",
-                    style: const TextStyle(color: Colors.grey),
-                  ),
-                ],
-              ),
+            Text(
+              "${student.name} ${student.surname}",
+              style: const TextStyle(fontWeight: FontWeight.bold),
             ),
+            const SizedBox(height: 4),
+            Text(
+              "Email: ${student.email}",
+              style: const TextStyle(color: Colors.grey),
+            ),
+          ],
+        ),
 
-            //buttons
-            Padding(
-              padding: const EdgeInsets.only(top: 16.0),
-                child: Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      foregroundColor: Colors.white,
-                      backgroundColor: Colors.blue,
-                    ),
-                    child: const Text("Review"),
-                    onPressed: onReview,
-                  ),
-                  const SizedBox(width: 8),
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      foregroundColor: Colors.white,
-                      backgroundColor: Colors.red,
-                    ),
-                    child: const Text("Reject"),
-                    onPressed: onReject,
-                  ),
-                ],
+        subtitle: Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                foregroundColor: Colors.white,
+                backgroundColor: Colors.blue,
               ),
+              child: const Text("Review"),
+              onPressed: onReview,
+            ),
+            const SizedBox(width: 8),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                foregroundColor: Colors.white,
+                backgroundColor: Colors.red,
+              ),
+              child: const Text("Reject"),
+              onPressed: onReject,
             ),
           ],
         ),
       ),
     );
   }
-
 }
+
 
 class InterviewedTile extends StatefulWidget {
   final Student student;
@@ -265,7 +248,7 @@ class _InterviewedTileState extends State<InterviewedTile> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.all(8.0),
+      margin: const EdgeInsets.only(bottom: 16.0),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(10.0),
@@ -278,75 +261,55 @@ class _InterviewedTileState extends State<InterviewedTile> {
           ),
         ],
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Row(
+      child: ListTile(
+        contentPadding: const EdgeInsets.all(16.0),
+        leading: const Icon(Icons.person, size: 40.0),
+        title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            //icon
-            const Padding(
-              padding: EdgeInsets.all(8.0),
-              child: Icon(Icons.person, size: 40.0),
+            Text(
+              "${widget.student.name} ${widget.student.surname}",
+              style: const TextStyle(fontWeight: FontWeight.bold),
             ),
-
-            const SizedBox(width: 16),
-
-            //student info and rating
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    "${widget.student.name} ${widget.student.surname}",
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    "Email: ${widget.student.email}",
-                    style: const TextStyle(color: Colors.grey),
-                  ),
-                  const SizedBox(height: 8),
-                 RatingBarIndicator(
-                          rating: widget.totalRating,
-                          itemBuilder: (context, _) => const Icon(
-                            Icons.star,
-                            color: Colors.tealAccent,
-                          ),
-                          itemCount: 5,
-                          itemSize: 20.0,
-                          direction: Axis.horizontal,
-                        ),
-                ],
-              ),
+            const SizedBox(height: 4),
+            Text(
+              "Email: ${widget.student.email}",
+              style: const TextStyle(color: Colors.grey),
             ),
-
-            //buttons
-            Padding(
-              padding: const EdgeInsets.only(top: 16.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  ElevatedButton(
-                    key: const Key('reviewButton'),
-                    style: ElevatedButton.styleFrom(
-                      foregroundColor: Colors.white,
-                      backgroundColor: Colors.green,
-                    ),
-                    child: const Text("Review"),
-                    onPressed: widget.onReview,
-                  ),
-                  const SizedBox(width: 8),
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      foregroundColor: Colors.white,
-                      backgroundColor: Colors.blue,
-                    ),
-                    child: const Text("Interview"),
-                    onPressed: widget.onInterview,
-                  ),
-                ],
+            RatingBarIndicator(
+              rating: widget.totalRating,
+              itemBuilder: (context, _) => const Icon(
+                Icons.star,
+                color: Colors.tealAccent,
               ),
+              itemCount: 5,
+              itemSize: 20.0,
+              direction: Axis.horizontal,
+            ),
+          ],
+        ),
+
+        subtitle: Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            ElevatedButton(
+              key: const Key('reviewButton'),
+              style: ElevatedButton.styleFrom(
+                foregroundColor: Colors.white,
+                backgroundColor: Colors.green,
+              ),
+              child: const Text("Review"),
+              onPressed: widget.onReview,
+            ),
+            const SizedBox(width: 8),
+
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                foregroundColor: Colors.white,
+                backgroundColor: Colors.blue, // Text color
+              ),
+              child: const Text("Interview"),
+              onPressed: widget.onInterview,
             ),
           ],
         ),

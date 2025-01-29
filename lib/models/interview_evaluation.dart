@@ -143,12 +143,14 @@ class InterviewEvaluation {
 
       QuerySnapshot snapshot = await studentEvaluationRef.get();
 
-      return snapshot.docs.map((doc) {
+      return snapshot.docs
+          .where((doc) => doc.id != 'total_rating')
+          .map((doc) {
         final data = doc.data() as Map<String, dynamic>;
         return InterviewEvaluation.fromMap(data);
       }).toList();
     } catch (e) {
-      throw Exception('Error retrieving evaluations: $e');
+      throw Exception('Error retrieving single evaluation: $e');
     }
   }
 
@@ -170,7 +172,7 @@ class InterviewEvaluation {
 
         QuerySnapshot snapshot = await studentEvaluationRef.get();
 
-        evaluations.addAll(snapshot.docs.map((doc) {
+        evaluations.addAll(snapshot.docs.where((doc) => doc.id != 'total_rating').map((doc) {
           final data = doc.data() as Map<String, dynamic>;
           return InterviewEvaluation.fromMap(data);
         }));
