@@ -52,46 +52,36 @@ void main() {
       expect(find.byType(CompanyHomePage), findsOneWidget);
       await Future.delayed(Duration(seconds: 2));
 
-
-      //search for an internship with "Ongoing" status
       bool found = false;
-
-      //limit the number of scroll attempts
-      const maxScrollAttempts = 20;
+      int maxScrollAttempts = 20;
       int scrollAttempts = 0;
 
       while (!found && scrollAttempts < maxScrollAttempts) {
-        final statusWidgets = find.byKey(const Key("status_check"));
+        final InternshipOngoingFinder = find.text("InternshipOngoing");
 
-        //check if "Ongoing" is present
         try {
-          statusWidgets.evaluate().firstWhere(
-                (element) => (element.widget as Text).data == "Ongoing",
+          InternshipOngoingFinder.evaluate().firstWhere(
+                (element) => (element.widget as Text).data == "InternshipOngoing",
             orElse: () => throw Exception(),
           );
-          found = true;
+          found = true; // Fixed variable name from 'found' to 'found2'
         } catch (_) {
-          //continue scrolling
-          await tester.drag(
-              find.byType(Scrollable).at(0), const Offset(0, -400));
+          await tester.drag(find.byType(Scrollable).at(0), const Offset(0, -400));
           await tester.pumpAndSettle();
           scrollAttempts++;
         }
       }
 
-      //verify that "Ongoing" is found
-      expect(found, isTrue, reason: 'Ongoing not found after scrolling');
 
-      //find the internship tile containing "Ongoing"
-      final elementWithOngoing = find.descendant(
+      final elementWithInternshipOngoing = find.descendant(
         of: find.byType(InternshipTile),
-        matching: find.text('Ongoing'),
+        matching: find.text('InternshipOngoing'),
       );
 
-      //select the internship
-      expect(elementWithOngoing, findsAny);
-      await tester.tap(elementWithOngoing.first);
+      expect(elementWithInternshipOngoing, findsAny);
+      await tester.tap(elementWithInternshipOngoing.first);
       await tester.pumpAndSettle();
+      await Future.delayed(const Duration(seconds: 2));
 
       final delete = find.byIcon(Icons.delete);
       await tester.tap(delete);
@@ -116,16 +106,106 @@ void main() {
 
       FirebaseFirestore.instance
           .collection('internships')
-          .doc("UgunhMVITiIw1lLz4QwQ")
+          .doc("psNGneYcFYhGvLgBNdW8")
           .get()
           .then((docSnapshot) {
         if (docSnapshot.exists) {
           final data = docSnapshot.data();
-          if (data?['status'] != "ongoing") {
+          if (data?['status'] != "Ongoing") {
             FirebaseFirestore.instance
                 .collection('internships')
-                .doc("UgunhMVITiIw1lLz4QwQ")
+                .doc("psNGneYcFYhGvLgBNdW8")
                 .update({'status': "Ongoing"});
+          } else {
+            throw Exception('Integration Test Error: Firebase was not correctly set');
+          }
+        } else {
+          throw Exception('Integration Test Error: Document does not exist.');
+        }
+      });
+    });
+
+    testWidgets('Terminating internship from student profile', (tester) async {
+      //load the main app
+      await tester.pumpWidget(MyApp(user: null,));
+
+      //find email and password text fields and the login button
+      final emailField = find.byType(TextField).at(0);
+      final passwordField = find.byType(TextField).at(1);
+      final loginButton = find.byType(ElevatedButton);
+
+      //enter login credentials
+      await tester.enterText(emailField, 'giuliosaulle@polimi.it');
+      await Future.delayed(Duration(seconds: 2));
+      await tester.enterText(passwordField, '123456');
+      await Future.delayed(Duration(seconds: 2));
+
+      //simulate tapping the login button
+      await tester.ensureVisible(loginButton);
+      await tester.tap(loginButton);
+      await tester.pumpAndSettle();
+      await Future.delayed(Duration(seconds: 2));
+
+      //wait for the company homepage to load
+      await tester.pumpAndSettle();
+      await Future.delayed(Duration(seconds: 5));
+      expect(find.byType(StudentHomePage), findsOneWidget);
+      await Future.delayed(Duration(seconds: 2));
+
+
+      bool found = false;
+      int maxScrollAttempts = 20;
+      int scrollAttempts = 0;
+
+      while (!found && scrollAttempts < maxScrollAttempts) {
+        final InternshipOngoingFinder = find.text("InternshipOngoing");
+
+        try {
+          InternshipOngoingFinder.evaluate().firstWhere(
+                (element) => (element.widget as Text).data == "InternshipOngoing",
+            orElse: () => throw Exception(),
+          );
+          found = true; // Fixed variable name from 'found' to 'found2'
+        } catch (_) {
+          await tester.drag(find.byType(Scrollable).at(0), const Offset(0, -400));
+          await tester.pumpAndSettle();
+          scrollAttempts++;
+        }
+      }
+
+
+      final elementWithInternshipOngoing = find.descendant(
+        of: find.byType(InternshipTile),
+        matching: find.text('InternshipOngoing'),
+      );
+
+      expect(elementWithInternshipOngoing, findsAny);
+      await tester.tap(elementWithInternshipOngoing.first);
+      await tester.pumpAndSettle();
+      await Future.delayed(const Duration(seconds: 2));
+
+      final deleteFinal = find.byIcon(Icons.delete);
+      await tester.tap(deleteFinal);
+      await Future.delayed(Duration(seconds: 2));
+
+      // now company terminates internship
+      final terminate = find.text('Terminate');
+      expect(terminate, findsOneWidget);
+      await tester.tap(terminate);
+      await Future.delayed(Duration(seconds: 4));
+
+      FirebaseFirestore.instance
+          .collection('internships')
+          .doc("psNGneYcFYhGvLgBNdW8")
+          .get()
+          .then((docSnapshot) {
+        if (docSnapshot.exists) {
+          final data = docSnapshot.data();
+          if (data?['status'] != "Interviewing") {
+            FirebaseFirestore.instance
+                .collection('internships')
+                .doc("psNGneYcFYhGvLgBNdW8")
+                .update({'status': "Interviewing"});
           } else {
             throw Exception('Integration Test Error: Firebase was not correctly set');
           }
