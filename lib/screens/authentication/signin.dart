@@ -60,7 +60,7 @@ class _SignInState extends State<SignIn> {
           _errorMessage = 'No user found for this email.';
           break;
         case 'invalid-credential':
-          _errorMessage = 'Incorrect password provided.';
+          _errorMessage = 'Incorrect email or password provided.';
           break;
         case 'network-request-failed':
           _errorMessage = 'Network error. Please try again.';
