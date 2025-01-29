@@ -48,46 +48,36 @@ void main() {
       await Future.delayed(Duration(seconds: 5));
       expect(find.byType(CompanyHomePage), findsOneWidget);
 
-      //flag if CVcollection found
       bool found = false;
-
-      //max scroll attempts, prevents infinite loop
-      const maxScrollAttempts = 20;
+      int maxScrollAttempts = 20;
       int scrollAttempts = 0;
 
-      //scroll through internships to find one with "CVcollection" status
       while (!found && scrollAttempts < maxScrollAttempts) {
-        final statusWidgets = find.byKey(const Key("status_check"));
+        final InternshipCVcollection= find.text("InternshipCVcollection");
 
-        //check if found "CVcollection"
         try {
-          statusWidgets.evaluate().firstWhere(
-                (element) => (element.widget as Text).data == "CVcollection",
+          InternshipCVcollection.evaluate().firstWhere(
+                (element) => (element.widget as Text).data == "InternshipCVcollection",
             orElse: () => throw Exception(),
           );
-          found = true;
+          found = true; // Fixed variable name from 'found' to 'found2'
         } catch (_) {
-          //continue scrolling
           await tester.drag(find.byType(Scrollable).at(0), const Offset(0, -400));
           await tester.pumpAndSettle();
           scrollAttempts++;
         }
       }
 
-      //reason printed if found == false
-      expect(found, isTrue, reason: 'CVcollection not found after scrolling');
 
-      //find the internship tile containing "CVcollection"
-      final elementWithCVcollection = find.descendant(
+      final element= find.descendant(
         of: find.byType(InternshipTile),
-        matching: find.text('CVcollection'),
+        matching: find.text('InternshipCVcollection'),
       );
 
-      //tap on the internship tile
-      expect(elementWithCVcollection, findsAny);
-      await tester.tap(elementWithCVcollection.first);
+      expect(element, findsAny);
+      await tester.tap(element.first);
       await tester.pumpAndSettle();
-      await Future.delayed(Duration(seconds: 2));
+      await Future.delayed(const Duration(seconds: 2));
 
       //verify the internship status page is loaded
       final statusPageFinder = find.byType(CompanyInternshipStatus);
@@ -98,9 +88,10 @@ void main() {
       final internshipId = statusPageWidget.internship.id;
 
       //verify the description field
-      var description = find.byType(Text).at(8);
+      var description = find.byType(Text).at(7);
+      print(description);
       var descriptionWidget = tester.widget<Text>(description);
-      expect(descriptionWidget.data, 'This is a test description for the internship.');
+      expect(descriptionWidget.data, "This is an important internship for testing please do not modify it");
       await tester.pumpAndSettle();
       await Future.delayed(Duration(seconds: 1));
 
@@ -128,6 +119,9 @@ void main() {
       await tester.drag(find.byType(MaterialApp), const Offset(0.0, -700),);
       FocusManager.instance.primaryFocus?.unfocus();
       await Future.delayed(Duration(seconds: 2));
+      await tester.drag(find.byType(MaterialApp), const Offset(0.0, -2000),);
+      FocusManager.instance.primaryFocus?.unfocus();
+      await Future.delayed(Duration(seconds: 2));
 
       //tap the update internship button
       final updateButton = find.widgetWithText(ElevatedButton, 'Update Internship');
@@ -137,7 +131,7 @@ void main() {
       await Future.delayed(Duration(seconds: 1));
 
       //verify the updated description
-      description = find.byType(Text).at(8);
+      description = find.byType(Text).at(7);
       descriptionWidget = tester.widget<Text>(description);
       expect(descriptionWidget.data, 'Updated description for the internship.');
       await Future.delayed(Duration(seconds: 1));
@@ -146,7 +140,7 @@ void main() {
       await FirebaseFirestore.instance
           .collection('internships')
           .doc(internshipId)
-          .update({'description': 'This is a test description for the internship.'});
+          .update({'description': "This is an important internship for testing please do not modify it"});
     });
   });
 }

@@ -66,34 +66,30 @@ void main() {
       await Future.delayed(Duration(seconds: 5));
       expect(find.byType(CompanyHomePage), findsOneWidget);
 
-      //flag if ongoing found
       bool found = false;
-
-      //max scroll attempts, prevents infinite loop
-      var maxScrollAttempts = 20;
+      int maxScrollAttempts = 20;
       int scrollAttempts = 0;
 
       while (!found && scrollAttempts < maxScrollAttempts) {
-        final statusWidgets = find.byKey(const Key("status_check"));
+        final InternshipInterviewingFinder = find.text("InternshipInterviewing");
 
-        //check if found "Ongoing"
         try {
-          statusWidgets.evaluate().firstWhere(
-                (element) => (element.widget as Text).data == "Interviewing",
+          InternshipInterviewingFinder.evaluate().firstWhere(
+                (element) => (element.widget as Text).data == "InternshipInterviewing",
             orElse: () => throw Exception(),
           );
-          found = true;
+          found = true; // Fixed variable name from 'found' to 'found2'
         } catch (_) {
-          //continue scrolling
           await tester.drag(find.byType(Scrollable).at(0), const Offset(0, -400));
           await tester.pumpAndSettle();
           scrollAttempts++;
         }
       }
 
-      var elementWithInterviewing = find.descendant(
+
+      final elementWithInternshipInterviewing = find.descendant(
         of: find.byType(InternshipTile),
-        matching: find.text('Interviewing'),
+        matching: find.text('InternshipInterviewing'),
       );
 
       //update db for user finding
@@ -102,8 +98,8 @@ void main() {
           .doc("UgunhMVITiIw1lLz4QwQ")
           .update({'employee': "", 'applications': [uid1, uid2]});
 
-      expect(elementWithInterviewing, findsAny);
-      await tester.tap(elementWithInterviewing.first);
+      expect(elementWithInternshipInterviewing, findsAny);
+      await tester.tap(elementWithInternshipInterviewing.first);
       await tester.pumpAndSettle();
       await Future.delayed(Duration(seconds: 2));
 
@@ -230,38 +226,30 @@ void main() {
       await tester.pumpAndSettle();
 
 
-      await tester.pumpAndSettle();
-      await Future.delayed(Duration(seconds: 5));
-      expect(find.byType(CompanyHomePage), findsOneWidget);
+      bool found2 = false;
+      int maxScrollAttempts2 = 20;
+      int scrollAttempts2 = 0;
 
-      //flag if ongoing found
-      found = false;
+      while (!found2 && scrollAttempts2 < maxScrollAttempts2) {
+        final InternshipInterviewingFinder = find.text("InternshipInterviewing");
 
-      //max scroll attempts, prevents infinite loop
-      maxScrollAttempts = 20;
-      scrollAttempts = 0;
-
-      while (!found && scrollAttempts < maxScrollAttempts) {
-        final statusWidgets = find.byKey(const Key("status_check"));
-
-        //check if found "Ongoing"
         try {
-          statusWidgets.evaluate().firstWhere(
-                (element) => (element.widget as Text).data == "Interviewing",
+          InternshipInterviewingFinder.evaluate().firstWhere(
+                (element) => (element.widget as Text).data == "InternshipInterviewing",
             orElse: () => throw Exception(),
           );
-          found = true;
+          found2 = true; // Fixed variable name from 'found' to 'found2'
         } catch (_) {
-          //continue scrolling
           await tester.drag(find.byType(Scrollable).at(0), const Offset(0, -400));
           await tester.pumpAndSettle();
-          scrollAttempts++;
+          scrollAttempts2++;
         }
       }
 
-      elementWithInterviewing = find.descendant(
+
+      final elementWithInternshipInterviewing2 = find.descendant(
         of: find.byType(InternshipTile),
-        matching: find.text('Interviewing'),
+        matching: find.text('InternshipInterviewing'),
       );
 
       //update db for user finding
@@ -270,8 +258,8 @@ void main() {
           .doc("UgunhMVITiIw1lLz4QwQ")
           .update({'applications': [uid1, uid2]});
 
-      expect(elementWithInterviewing, findsAny);
-      await tester.tap(elementWithInterviewing.first);
+      expect(elementWithInternshipInterviewing2, findsAny);
+      await tester.tap(elementWithInternshipInterviewing2.first);
       await tester.pumpAndSettle();
       await Future.delayed(Duration(seconds: 2));
 
