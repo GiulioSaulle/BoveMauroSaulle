@@ -1,3 +1,7 @@
+import 'dart:io';
+import 'dart:html' as html;
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'dart:convert';
@@ -5,6 +9,10 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:swe2/decorators/drawers/student_drawer.dart';
 import 'package:swe2/models/student.dart';
+
+import 'package:firebase_storage/firebase_storage.dart';
+import 'dart:typed_data';
+
 
 //this is used to modify cv by student
 class StudentCVPage extends StatefulWidget {
@@ -85,6 +93,7 @@ class _StudentCVPageState extends State<StudentCVPage> {
 
   //upload the cv from button
   //THE MAXIMUM SIZE IS 1 MB
+  /*
   Future<void> _uploadPDF() async {
     setState(() {
       _isLoading = true;
@@ -130,6 +139,97 @@ class _StudentCVPageState extends State<StudentCVPage> {
       setState(() {
         _isLoading = false;
       });
+    }
+  }
+
+   */
+
+  Future<void> _uploadPDF() async {
+    //open file picker
+    FilePickerResult? result = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['pdf'],
+      withData: true,
+    );
+
+    //check file
+    if (result == null) {
+      print("no file selected.");
+      return;
+    }
+
+    //defined correct bucket & upload to storage
+    //if your bucket is different change it
+    //BUT REMEMBER to update CORS permits
+    FirebaseStorage storage = FirebaseStorage.instanceFor(bucket: 'gs://sandc-a6d1a');
+    String fileName = "${DateTime.now().millisecondsSinceEpoch}.pdf";
+    Reference ref = storage.ref("pdfs/${widget.student.uid}/$fileName");
+
+    UploadTask uploadTask;
+
+    try {
+      if (kIsWeb) {
+        //This is for web
+        Uint8List? fileBytes = result.files.first.bytes;
+
+        if (fileBytes == null || fileBytes.isEmpty) {
+          print("error: file bytes are null or empty.");
+          return;
+        }
+
+        print("file size: ${fileBytes.length} bytes");
+
+        //Use Blob to upload data
+        html.File blob = html.File([fileBytes], fileName, {"type": "application/pdf"});
+        uploadTask = ref.putBlob(blob);
+      } else {
+        //This is for mobile
+        String? filePath = result.files.single.path;
+
+        if (filePath == null) {
+          print("error: file path is null.");
+          return;
+        }
+
+        File file = File(filePath);
+        print("file path: $filePath");
+        uploadTask = ref.putFile(file);
+      }
+
+      //monitor progress
+      uploadTask.snapshotEvents.listen((TaskSnapshot snapshot) {
+        double progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+        print("⏳ upload progress: ${progress.toStringAsFixed(2)}% ⏳");
+      }, onError: (error) {
+        print("upload error: $error");
+      });
+
+      //check completed task
+      TaskSnapshot snapshot = await uploadTask;
+      if (snapshot.state == TaskState.success) {
+        print("upload completed successfully!");
+
+        //This is the url of the file updated
+        String downloadURL = await snapshot.ref.getDownloadURL();
+        print("file URL: $downloadURL");
+
+        // Display success message
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("CV uploaded successfully!")),
+        );
+
+        //store url in db
+        await FirebaseFirestore.instance.collection('student')
+            .doc(widget.student.uid)
+            .update({
+          'cv.curriculum': downloadURL,
+        });
+
+      } else {
+        print("upload failed. Final state: ${snapshot.state}");
+      }
+    } catch (e) {
+      print("error during upload: $e");
     }
   }
 

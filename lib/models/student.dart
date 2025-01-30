@@ -236,16 +236,6 @@ class Student {
     }
   }
 
-  //update the curriculum in Base64 format
-  Future<void> updateCurriculum(String base64Curriculum) async {
-    try {
-      cv['curriculum'] = base64Curriculum;
-      await updateFirestore({'cv': cv});
-    } catch (e) {
-      throw Exception("Error updating curriculum: $e");
-    }
-  }
-
   //fetches a student by a specific field and its value
   static Future<Student> getStudentByField(String fieldName, dynamic value) async {
     try {
