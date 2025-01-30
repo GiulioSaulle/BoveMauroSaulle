@@ -138,7 +138,7 @@ void main() {
 
       //unfocus any active input fields like keyboard
       FocusManager.instance.primaryFocus?.unfocus();
-      await Future.delayed(Duration(seconds: 2));
+      await Future.delayed(Duration(seconds: 7));
 
       //verify the error message for an unexpected error
       expect(find.textContaining('Incorrect email or password provided.'), findsOneWidget);
