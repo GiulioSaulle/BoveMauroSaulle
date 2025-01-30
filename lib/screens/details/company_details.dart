@@ -24,6 +24,7 @@ class CompanyDetailPage extends StatelessWidget {
     if (source == "student_homepage") {
       List<Internship> filteredInternships = companyInternships.where(
               (internship) => internship.status == 'CVcollection').toList();
+      print(filteredInternships);
       //add ongoing internship of the current student
       filteredInternships.add(companyInternships.where(
               (internship) => internship.status == 'Ongoing' && internship.employee == getCurrentUserId()).toList().first);
@@ -94,9 +95,6 @@ class CompanyDetailPage extends StatelessWidget {
                         internship: internship,
                           onTap: () {
                             //logic to redirect correctly
-                            if (source == "student_homepage" && (
-                            internship.status == 'Interviewing ' || (
-                            internship.status == 'Ongoing' && internship.employee == getCurrentUserId()))) {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
@@ -106,7 +104,6 @@ class CompanyDetailPage extends StatelessWidget {
                                 ),
                               );
                             }
-                          },
                         );
                     },
                   );
