@@ -58,6 +58,7 @@ void main() {
                   //select location
                   await tester.enterText(locationField, 'Piazzale Milano');
                   await tester.pumpAndSettle();
+                  FocusManager.instance.primaryFocus?.unfocus();
                   final firstOptionLocation = find.textContaining('Piazzale Milano').at(1);
                   await Future.delayed(Duration(seconds: 1));
                   await tester.tap(firstOptionLocation);

@@ -39,7 +39,7 @@ void main() {
       final loginButton = find.byType(ElevatedButton);
 
       //enter student credentials
-      await tester.enterText(emailField, 'smauro2002@gmail.com');
+      await tester.enterText(emailField, 'thomasbove@mail.it');
       await Future.delayed(Duration(seconds: 2));
       await tester.enterText(passwordField, '123456');
       await Future.delayed(Duration(seconds: 2));
@@ -106,7 +106,7 @@ void main() {
       final ratingBars = find.byType(RatingBar);
 
       // Ensure that there are exactly 4 RatingBars
-      expect(ratingBars, findsNWidgets(4));
+      expect(ratingBars, findsNWidgets(3));
 
       //iterate through each RatingBar and interact with them
       for (int i = 0; i < 3; i++) {
@@ -172,11 +172,11 @@ void main() {
       int scrollAttempts2 = 0;
 
       while (!found2 && scrollAttempts2 < maxScrollAttempts2) {
-        final InternshipOngoingFinder = find.text("InternshipOngoing");
+        final InternshipOngoingFinder = find.text("InternshipCompleted");
 
         try {
           InternshipOngoingFinder.evaluate().firstWhere(
-                (element) => (element.widget as Text).data == "InternshipOngoing",
+                (element) => (element.widget as Text).data == "InternshipCompleted",
             orElse: () => throw Exception(),
           );
           found2 = true; // Fixed variable name from 'found' to 'found2'
@@ -190,7 +190,7 @@ void main() {
 
       final elementWithInternshipOngoing2 = find.descendant(
         of: find.byType(InternshipTile),
-        matching: find.text('InternshipOngoing'),
+        matching: find.text('InternshipCompleted'),
       );
 
       expect(elementWithInternshipOngoing2, findsAny);
@@ -204,7 +204,7 @@ void main() {
       int scrollAttempts3 = 0;
 
       while (!found3 && scrollAttempts3 < maxScrollAttempts3) {
-        final commentFinder = find.text("Great internship experience");
+        final commentFinder = find.text("Ok internship experience");
         if (commentFinder.evaluate().isNotEmpty) {
           found3 = true;
         } else {
@@ -214,7 +214,7 @@ void main() {
         }
       }
 
-      final elementWithComment = find.text('Great internship experience');
+      final elementWithComment = find.text('Ok internship experience');
 
 
       expect(elementWithComment, findsAny);

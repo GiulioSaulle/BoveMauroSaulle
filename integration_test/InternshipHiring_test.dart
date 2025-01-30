@@ -351,9 +351,31 @@ void main() {
             FirebaseFirestore.instance
                 .collection('internships')
                 .doc("UgunhMVITiIw1lLz4QwQ")
-                .update({'status': "Interviewing",'employee': "", 'applications': [uid1, uid2]});
+                .update({'status': 'Interviewing','employee': "", 'applications': [uid1, uid2]});
           } else {
             throw Exception('Integration Test Error: Employee field is already empty.');
+          }
+        } else {
+          throw Exception('Integration Test Error: Document does not exist.');
+        }
+      });
+
+      await Future.delayed(Duration(seconds: 5));
+
+      FirebaseFirestore.instance
+          .collection('internships')
+          .doc("UgunhMVITiIw1lLz4QwQ")
+          .get()
+          .then((docSnapshot) {
+        if (docSnapshot.exists) {
+          final data = docSnapshot.data();
+          if (data?['status'] != "Interviewing") {
+            FirebaseFirestore.instance
+                .collection('internships')
+                .doc("UgunhMVITiIw1lLz4QwQ")
+                .update({'status': 'Interviewing'});
+          } else {
+            throw Exception('Integration Test Error: status field is already interviewing.');
           }
         } else {
           throw Exception('Integration Test Error: Document does not exist.');

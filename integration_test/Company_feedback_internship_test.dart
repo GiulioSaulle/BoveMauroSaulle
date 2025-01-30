@@ -92,9 +92,9 @@ void main() {
 
       //look for a button or element with the text
       //'Give Feedback' and simulate a tap on the button
-      final applyButton = find.text('Give Feedback');
-      expect(applyButton, findsWidgets);
-      await tester.tap(applyButton.first);
+      final GiveFeedbackButton = find.text('Give Feedback');
+      expect(GiveFeedbackButton, findsWidgets);
+      await tester.tap(GiveFeedbackButton.first);
       await tester.pumpAndSettle();
 
       //enter feedback in the comment field

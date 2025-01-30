@@ -58,6 +58,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Students & Companies',
+      //THE FOLLOWING CODE IS TO DEFINE THE STANDARD STYLE OF BUTTON, WIDGET ETC...
       theme: ThemeData(
         primarySwatch: Colors.teal, // Updated primary color
         scaffoldBackgroundColor: Colors.grey[50], // Lighter background color for better contrast

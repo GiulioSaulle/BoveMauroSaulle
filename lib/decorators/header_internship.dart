@@ -4,29 +4,40 @@ import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:swe2/models/student.dart';
 import '../../../models/internship.dart';
 
+//This defines the caratteristics of the internship page once you hop on it.
+//It defines for example its status, pre benefits that are included and some extra info.
 class InternshipHeader extends StatefulWidget {
   final Internship internship;
 
+  // Constructor initializes the InternshipHeader widget with a required internship parameter.
   const InternshipHeader({Key? key, required this.internship})
       : super(key: key);
 
+  // This method initializes the state for the `InternshipHeader` widget,
+  // linking it to `_InternshipHeaderState`, which manages its mutable state.
   @override
   State<InternshipHeader> createState() => _InternshipHeaderState();
 }
 
+// This defines the mutable state for the InternshipHeader widget, allowing
+// it to update dynamically when data changes.
 class _InternshipHeaderState extends State<InternshipHeader> {
-  Student? student;
+  Student? student; // This nullable variable holds student data
+  // fetched asynchronously and is updated within _fetchStudent().
 
   @override
   void initState() {
     super.initState();
-    _fetchStudent();
+    _fetchStudent(); // Fetch student data regarding that internship
+    // when the widget initializes.
   }
 
+  // Formats the date in 'dd/MM/yyyy' format.
   String _formatDate(DateTime date) {
     return DateFormat('dd/MM/yyyy').format(date);
   }
 
+  //fetch all the students that are applicants to that internship using model.
   Future<void> _fetchStudent() async {
     try {
       if (widget.internship.status != "CVcollection" &&
@@ -51,6 +62,8 @@ class _InternshipHeaderState extends State<InternshipHeader> {
     final List<String> tasks = widget.internship.tasks;
     final terms = widget.internship.terms ?? {};
     final benefits = widget.internship.benefits ?? {};
+    // if null (internship with no extra benefit takes an empty map so that
+    // in that case will show something on screen.
 
     return Container(
       color: Colors.white,

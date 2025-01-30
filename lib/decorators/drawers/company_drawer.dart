@@ -34,9 +34,9 @@ Widget customDrawer(BuildContext context, Company company) {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        // Logo Row (Top Section)
+                        // logo Row (Top Section)
                         Expanded(
-                          flex: 3, // Takes 75% of available space
+                          flex: 3, // takes 75% of available space
                           child: Image.asset(
                             "images/company_logo.jpg",
                             fit: BoxFit.contain,

@@ -3,8 +3,32 @@ TODO:
     - finire testing robusti
     - Dare avviso quando studente mette CV troppo pesante
     - inserisci db struct
+    - internship hiring funziona ma per qualche motivo (anche se non mi da nessun errore)
+    non mi setta status a Interviewing.
 
 TEST DA RIGUARDARE:
+Test Results
+
+X Company_feedback_internship_test.dart
+X internship CV collection company interaction
+X InternshipHiring_test.dart
+X X internship creation
+X Navigates through internship creation
+X Internship_creation_test.dart
+X internship creation
+X Navigates through internship creation
+X Signup_test.dart
+
+sign up
+signup as a new student
+x
+
+X signup as a new company
+X signup as a new university
+Student_apply_test.dart
+X Student Apply Integration Test
+
+X Feedback Process Test
 
 
 TODO ADDITIONAL:

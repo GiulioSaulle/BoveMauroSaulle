@@ -4,10 +4,12 @@ import '../models/feedback.dart';
 import '../models/interview_evaluation.dart';
 import '../services/utility_functions.dart';
 
-//build card for student feedback
 //ATTENTION to double parsing is necessary
 //cause the db set numbers as "number" var
-//while on mobile it needs double var
+//while on mobile it needs double var.
+// if not handled this error can cause the card to not render
+
+//build card for student feedback with ratings and notes.
 Widget buildStudentFeedbackCard(
     {required StudentFeedbackModel feedback, required studentFeedback}) {
   print("Feedback data: ${studentFeedback.length}");
@@ -125,7 +127,9 @@ Widget buildCompanyFeedbackCard(
   );
 }
 
-//build card for evaluation
+//build card for evaluation of the interview. With this kind of card companies
+//can evaluate how the interview of a student went for then retrieving the student
+//sorted (best evaluation first) to select the right candidate to hire.
 Widget buildEvaluationCards(List<InterviewEvaluation> evaluations) {
   return ListView.builder(
     itemCount: evaluations.length,

@@ -190,10 +190,6 @@ void main() {
       await tester.tap(createButton);
       await tester.pumpAndSettle();
 
-      final home = find.text('Home');
-      await tester.tap(home);
-      await tester.pumpAndSettle();
-
 
       bool found = false;
       int maxScrollAttempts = 20;
