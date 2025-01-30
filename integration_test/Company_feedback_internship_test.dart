@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,6 +9,13 @@ import 'package:swe2/main.dart';
 import 'package:swe2/screens/home/company_homepage.dart';
 import 'package:swe2/screens/home/student_homepage.dart';
 import 'package:swe2/screens/internship/internship_company/internship_creation.dart';
+
+Future<void> deleteSubcollection(DocumentReference parentDoc, String subcollectionName) async {
+  final subcollection = await parentDoc.collection(subcollectionName).get();
+  for (var doc in subcollection.docs) {
+    await doc.reference.delete();
+  }
+}
 
 void main() {
   //initialize the integration test
@@ -52,41 +60,35 @@ void main() {
 
 
       bool found = false;
-
-      //max scroll attempts, prevents infinite loop
-      const maxScrollAttempts = 20;
+      int maxScrollAttempts = 20;
       int scrollAttempts = 0;
 
-      //scroll through the internships to find one with "Ongoing" status
       while (!found && scrollAttempts < maxScrollAttempts) {
-        final statusWidgets = find.byKey(const Key("status_check"));
+        final InternshipOngoingFinder = find.text("InternshipOngoing");
 
-        //check if found "Ongoing"
         try {
-          statusWidgets.evaluate().firstWhere(
-                (element) => (element.widget as Text).data == "Ongoing",
+          InternshipOngoingFinder.evaluate().firstWhere(
+                (element) => (element.widget as Text).data == "InternshipOngoing",
             orElse: () => throw Exception(),
           );
-          found = true;
+          found = true; // Fixed variable name from 'found' to 'found2'
         } catch (_) {
-          //continue scrolling
           await tester.drag(find.byType(Scrollable).at(0), const Offset(0, -400));
           await tester.pumpAndSettle();
           scrollAttempts++;
         }
       }
 
-      //find the internship tile containing "Ongoing"
-      final elementWithOngoing = find.descendant(
+
+      final elementWithInternshipOngoing = find.descendant(
         of: find.byType(InternshipTile),
-        matching: find.text('Ongoing'),
+        matching: find.text('InternshipOngoing'),
       );
 
-      //ensure the internship tile with "Ongoing" is found
-      expect(elementWithOngoing, findsAny);
-      await tester.tap(elementWithOngoing.first);
+      expect(elementWithInternshipOngoing, findsAny);
+      await tester.tap(elementWithInternshipOngoing.first);
       await tester.pumpAndSettle();
-      await Future.delayed(Duration(seconds: 2));
+      await Future.delayed(const Duration(seconds: 2));
 
       //look for a button or element with the text
       //'Give Feedback' and simulate a tap on the button
@@ -133,6 +135,13 @@ void main() {
       //verify the feedback is displayed correctly
       final textFinder = find.text('The intern is mediocre').first;
       expect(textFinder, findsAny);
+
+      // Delete the subcollection first
+      final docRef = FirebaseFirestore.instance
+          .collection('feedback')
+          .doc('psNGneYcFYhGvLgBNdW8');
+
+      await deleteSubcollection(docRef, 'company_feedback');
     });
   });
 }

@@ -73,12 +73,12 @@ void main() {
 
       //scroll through the internships to find one with "Ongoing" status
       while (!found && scrollAttempts < maxScrollAttempts) {
-        final statusWidgets = find.text("Giulietta Saulla");
+        final statusWidgets = find.text("Giulio Saulle");
 
         //check if found "Ongoing"
         try {
           statusWidgets.evaluate().firstWhere(
-                (element) => (element.widget as Text).data == "Giulietta Saulla",
+                (element) => (element.widget as Text).data == "Giulio Saulle",
             orElse: () => throw Exception(),
           );
           found = true;
@@ -90,7 +90,7 @@ void main() {
         }
       }
 
-      final giulioStudent = find.text('Giulietta Saulla');
+      final giulioStudent = find.text('Giulio Saulle');
 
       //ensure the internship tile with "Ongoing" is found
       expect(giulioStudent, findsAny);
