@@ -1,6 +1,6 @@
-import 'dart:convert';
 import 'dart:io';
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_storage/firebase_storage.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:swe2/decorators/webpage.dart';
 import 'package:swe2/models/company.dart';
@@ -10,6 +10,7 @@ import '../../models/internship.dart';
 import '../../services/notification_services/notification.dart';
 import 'package:flutter_pdfview/flutter_pdfview.dart';
 import 'package:path_provider/path_provider.dart';
+import 'dart:html' as html;
 
 //this is the detail page to visualize info about students
 class StudentDetailPage extends StatefulWidget {
@@ -83,7 +84,8 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
                     await notificationService.sendNotificationToStudent(
                       studentId: widget.studentId,
                       title: 'Invitation Received',
-                      message: 'You have been invited to the internship: ${internship.title}',
+                      message:
+                          'You have been invited to the internship: ${internship.title}',
                       sender: company.name,
                       internshipId: internship.id,
                     );
@@ -112,16 +114,38 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
     );
   }
 
-  void _viewPdf() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => PdfViewerScreen(studentId: widget.studentId),
-      ),
-    );
+  void _viewPdf() async {
+    try {
+      //fetch student
+      Student? student =
+          await Student.getStudentByField('uid', widget.studentId);
+
+      if (student != null) {
+        //get CV
+        final String? cvUrl = student.cv['curriculum'];
+        if (cvUrl != null && cvUrl.isNotEmpty) {
+          // go to pdf view screen
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => PdfViewerScreen(
+                pdfUrl: cvUrl,
+              ),
+            ),
+          );
+        } else {
+          throw Exception("No CV available for this student.");
+        }
+      } else {
+        throw Exception("Student not found.");
+      }
+    } catch (e) {
+      print("Error fetching CV URL: $e");
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Error loading CV: $e")),
+      );
+    }
   }
-
-
 
   Widget _buildCvField(String title, dynamic content) {
     if (content == null || content.isEmpty) {
@@ -222,7 +246,8 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
                                 } else {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     const SnackBar(
-                                        content: Text('No CV available for this student.')),
+                                        content: Text(
+                                            'No CV available for this student.')),
                                   );
                                 }
                               },
@@ -348,62 +373,58 @@ class _SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
   }
 }
 
-//this is the page for viewing files
+//page for view the pdf
 class PdfViewerScreen extends StatefulWidget {
-  final String studentId;
+  final String pdfUrl;
 
-  const PdfViewerScreen({super.key, required this.studentId});
+  const PdfViewerScreen(
+      {super.key, required this.pdfUrl});
 
   @override
   _PdfViewerScreenState createState() => _PdfViewerScreenState();
 }
 
 class _PdfViewerScreenState extends State<PdfViewerScreen> {
-  String? localPath; // Path for the locally saved PDF.
+  String? localPath;
   bool isLoading = true;
 
   @override
   void initState() {
     super.initState();
-    _fetchAndPreparePdf();
+    _downloadPdf();
   }
 
-  //fetch the base64 PDF from Firestore, decode, and save it locally.
-  Future<void> _fetchAndPreparePdf() async {
+  //download the PDF file
+  Future<void> _downloadPdf() async {
     try {
-      //fetch the base64 string from Firestore
-      final document = await FirebaseFirestore.instance
-          .collection('student')
-          .doc(widget.studentId)
-          .get();
-
-      if (document.exists) {
-        final base64Pdf = document.data()?['cv']['curriculum'];
-
-        if (base64Pdf == null || base64Pdf.isEmpty) {
-          throw Exception("No CV available for this student.");
-        }
-
-        //decode the base64 string to bytes
-        final pdfBytes = base64Decode(base64Pdf);
-
-        //save the bytes to a temporary file
-        final tempDir = await getTemporaryDirectory();
-        final tempFile = File("${tempDir.path}/temp_pdf.pdf");
-        await tempFile.writeAsBytes(pdfBytes);
-
-        //update state with the local file path
-        setState(() {
-          localPath = tempFile.path;
-          isLoading = false;
-        });
-      } else {
-        throw Exception("Student document not found.");
+      if (kIsWeb) {
+        //Web
+        html.window.open(widget.pdfUrl, "_blank");
+        //close THIS page after download
+        //NOT the pdf one
+        Navigator.pop(context);
+        return;
       }
+
+      //Mobile
+      final tempDir = await getTemporaryDirectory();
+      final tempFile = File("${tempDir.path}/student_cv.pdf");
+      print("downloading PDF...");
+      final ref = FirebaseStorage.instance.refFromURL(widget.pdfUrl);
+      final downloadTask = ref.writeToFile(tempFile);
+      await downloadTask;
+
+      print("PDF downloaded successfully: ${tempFile.path}");
+
+      //update new PDF path
+      setState(() {
+        localPath = tempFile.path;
+        isLoading = false;
+      });
     } catch (e) {
-      print("Error fetching or preparing PDF: $e");
+      print("error downloading PDF: $e");
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Error loading PDF: $e")),
+        SnackBar(content: Text("error downloading PDF: $e")),
       );
       setState(() {
         isLoading = false;
@@ -415,32 +436,34 @@ class _PdfViewerScreenState extends State<PdfViewerScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('PDF Viewer'),
+        title: const Text('CV Viewer'),
         centerTitle: true,
       ),
       body: isLoading
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(
+              child:
+                  CircularProgressIndicator())
           : localPath != null
               ? PDFView(
                   filePath: localPath!,
                   enableSwipe: true,
-                  swipeHorizontal: true,
-                  autoSpacing: false,
+                  swipeHorizontal: false,
+                  autoSpacing: true,
                   pageFling: true,
                   onError: (error) {
-                    print("PDF View Error: $error");
+                    print("PDF view error: $error");
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text("Error loading PDF: $error")),
+                      SnackBar(content: Text("PDF view error: $error")),
                     );
                   },
                   onRender: (_pages) {
-                    print("Rendered PDF with $_pages pages.");
+                    print("rendered PDF with $_pages pages.");
                   },
                   onPageChanged: (page, total) {
-                    print("Page changed: $page of $total");
+                    print("page changed: $page of $total");
                   },
                 )
-              : const Center(child: Text("No PDF to display.")),
+              : const Center(child: Text("No PDF available.")),
     );
   }
 }

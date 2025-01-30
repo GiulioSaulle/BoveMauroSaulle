@@ -2,15 +2,19 @@ TODO:
     - refactor general code & commenting
     - finire testing robusti
     - Dare avviso quando studente mette CV troppo pesante
-    - inserisci db struct
 
+X signup as a new company
+X signup as a new university
+Student_apply_test.dart
+X Student Apply Integration Test
+
+X Feedback Process Test
 
 
 TODO ADDITIONAL:
     - push notification
     - foto dello studente :-)
     - add report bug drawer button
-    - Pdf View fix on web
 
 
 
