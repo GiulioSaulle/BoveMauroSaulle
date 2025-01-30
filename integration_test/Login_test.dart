@@ -112,8 +112,8 @@ void main() {
           expect(find.byType(UniversityHomePage), findsOneWidget);
         });
 
-    //test: verifies error messages for unexpected login errors
-    testWidgets('error messages', (tester) async {
+    //test: verifies error messages for wrong credentials
+    testWidgets('wrong credential', (tester) async {
       //load the main app
       await tester.pumpWidget(MyApp(user: null,));
 
@@ -122,13 +122,50 @@ void main() {
       final passwordField = find.byType(TextField).at(1);
       final loginButton = find.byType(ElevatedButton);
 
-      //simulate tapping the login button without entering credentials
+      await tester.enterText(emailField, 'polimi@mail.it');
+      FocusManager.instance.primaryFocus?.unfocus();
+      await Future.delayed(Duration(seconds: 2));
+
+
+      await tester.enterText(passwordField, '123');
+      FocusManager.instance.primaryFocus?.unfocus();
+      await Future.delayed(Duration(seconds: 2));
+
+      FocusManager.instance.primaryFocus?.unfocus();
+      //simulate tapping the login button with wrong password
       await tester.tap(loginButton);
       await Future.delayed(Duration(seconds: 2));
 
+      //unfocus any active input fields like keyboard
+      FocusManager.instance.primaryFocus?.unfocus();
+      await Future.delayed(Duration(seconds: 2));
+
       //verify the error message for an unexpected error
-      expect(find.textContaining('An unexpected error occurred: Please try again.'), findsOneWidget);
+      expect(find.textContaining('Incorrect email or password provided.'), findsOneWidget);
     });
+
+    testWidgets('email badly formatted', (tester) async {
+      await tester.pumpWidget(MyApp(user: null));
+
+      //find email and password text fields and the login button
+      final emailField = find.byType(TextField).at(0);
+      final passwordField = find.byType(TextField).at(1);
+      final loginButton = find.byType(ElevatedButton);
+
+      await tester.enterText(emailField, 'polimimail.it');
+      await tester.enterText(passwordField, '123456'); // Add valid password
+      await tester.pump();
+
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.tap(loginButton);
+      await tester.pumpAndSettle(); // Wait for async actions
+
+      await Future.delayed(Duration(seconds: 5));
+      // Verify exact error message
+      expect(find.text('The email address is badly formatted.'), findsOneWidget);
+    });
+
+
 
   });
 }

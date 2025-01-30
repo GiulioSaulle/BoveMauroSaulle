@@ -1,22 +1,21 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:swe2/firebase_options.dart';
 import 'package:swe2/main.dart';
 import 'package:swe2/screens/home/student_homepage.dart';
-import 'package:swe2/screens/home/company_homepage.dart';
-import 'package:swe2/screens/home/university_homepage.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:integration_test/integration_test.dart';
 import 'package:swe2/decorators/tiles.dart';
-import 'package:swe2/firebase_options.dart';
-import 'package:swe2/main.dart';
-import 'package:swe2/screens/home/company_homepage.dart';
-import 'package:swe2/screens/home/student_homepage.dart';
-import 'package:swe2/screens/internship/internship_company/internship_creation.dart';
+
+Future<void> deleteSubcollection(DocumentReference parentDoc, String subcollectionName) async {
+  final subcollection = await parentDoc.collection(subcollectionName).get();
+  for (var doc in subcollection.docs) {
+    await doc.reference.delete();
+  }
+}
+
 
 void main() {
   //initialize the integration test binding
@@ -40,7 +39,7 @@ void main() {
       final loginButton = find.byType(ElevatedButton);
 
       //enter student credentials
-      await tester.enterText(emailField, 'giuliosaulle@polimi.it');
+      await tester.enterText(emailField, 'smauro2002@gmail.com');
       await Future.delayed(Duration(seconds: 2));
       await tester.enterText(passwordField, '123456');
       await Future.delayed(Duration(seconds: 2));
@@ -57,20 +56,20 @@ void main() {
       await Future.delayed(Duration(seconds: 5));
       expect(find.byType(StudentHomePage), findsOneWidget);
 
-      //scroll to find an internship with "Ongoing" status
+
       bool found = false;
-      const maxScrollAttempts = 20;
+      int maxScrollAttempts = 20;
       int scrollAttempts = 0;
 
       while (!found && scrollAttempts < maxScrollAttempts) {
-        final statusWidgets = find.byKey(const Key("status_check"));
+        final InternshipCompletedFinder = find.text("InternshipCompleted");
 
         try {
-          statusWidgets.evaluate().firstWhere(
-                (element) => (element.widget as Text).data == "Ongoing",
+          InternshipCompletedFinder.evaluate().firstWhere(
+                (element) => (element.widget as Text).data == "InternshipCompleted",
             orElse: () => throw Exception(),
           );
-          found = true;
+          found = true; // Fixed variable name from 'found' to 'found2'
         } catch (_) {
           await tester.drag(find.byType(Scrollable).at(0), const Offset(0, -400));
           await tester.pumpAndSettle();
@@ -78,17 +77,16 @@ void main() {
         }
       }
 
-      //find the internship tile containing "Ongoing"
-      final elementWithOngoing = find.descendant(
+
+      final elementWithInternshipCompleted = find.descendant(
         of: find.byType(InternshipTile),
-        matching: find.text('Ongoing'),
+        matching: find.text('InternshipCompleted'),
       );
 
-      //ensure the internship tile with "Ongoing" is found
-      expect(elementWithOngoing, findsAny);
-      await tester.tap(elementWithOngoing.first);
+      expect(elementWithInternshipCompleted, findsAny);
+      await tester.tap(elementWithInternshipCompleted.first);
       await tester.pumpAndSettle();
-      await Future.delayed(Duration(seconds: 2));
+      await Future.delayed(const Duration(seconds: 2));
 
       //look for a button or element with the text
       //'Give Feedback' and simulate a tap on the button
@@ -99,20 +97,35 @@ void main() {
 
       //enter feedback in the comment field
       final comments = find.byKey(Key('commentStudent'));
-      await tester.enterText(comments, 'Great internship experience');
+      await tester.enterText(comments, 'Ok internship experience');
       await Future.delayed(Duration(seconds: 2));
 
 
 
-      //tap on ratings close to 5 stars for all categories
-      final flexibilityRating = find.byKey(Key('Flexibility'));
-      await tester.tap(flexibilityRating);
-      await Future.delayed(Duration(seconds: 2));
-      final learningexperienceRating = find.byKey(Key('Learning Experience'));
-      await tester.tap(learningexperienceRating);
-      await Future.delayed(Duration(seconds: 2));
-      final managementsupportRating = find.byKey(Key('Management Support'));
-      await tester.tap(managementsupportRating);
+      // Locate all RatingBars
+      final ratingBars = find.byType(RatingBar);
+
+      // Ensure that there are exactly 4 RatingBars
+      expect(ratingBars, findsNWidgets(4));
+
+      //iterate through each RatingBar and interact with them
+      for (int i = 0; i < 3; i++) {
+        //get RatingBar
+        var ratingBarFinder = ratingBars.at(i);
+        expect(ratingBarFinder, findsOneWidget);
+
+        // Get the position and size of the RatingBar
+        final ratingBarRect = tester.getRect(ratingBarFinder);
+
+        //calculate the tap position for the desired rating
+        final desiredRating = i + 3;
+        const totalStars = 10;
+
+        //calculate rating the tap
+        final offsetX = (ratingBarRect.right / totalStars) * desiredRating;
+        await tester.tapAt(Offset(offsetX, ratingBarRect.center.dy));
+        await tester.pumpAndSettle();
+      }
 
       final SubmitFeedbackButton = find.text('Submit Feedback');
       expect(SubmitFeedbackButton, findsWidgets);
@@ -153,30 +166,17 @@ void main() {
       await tester.pumpAndSettle();
       await Future.delayed(Duration(seconds: 2));
 
-      /*
-      final menu2 = find.byIcon(Icons.menu);
-      await tester.tap(menu2);
-      await tester.pumpAndSettle();
-
-      //open notifications
-      var notificationIcon = find.byIcon(Icons.notifications);
-      await tester.tap(notificationIcon);
-      await tester.pumpAndSettle(); */
-
-      // scroll to find an internship with "Ongoing" status
-      // scroll to find an internship with "Prova" status
-      // ... previous code ...
 
       bool found2 = false;
       int maxScrollAttempts2 = 20;
       int scrollAttempts2 = 0;
 
       while (!found2 && scrollAttempts2 < maxScrollAttempts2) {
-        final provaFinder = find.text("prova");
+        final InternshipOngoingFinder = find.text("InternshipOngoing");
 
         try {
-          provaFinder.evaluate().firstWhere(
-                (element) => (element.widget as Text).data == "prova",
+          InternshipOngoingFinder.evaluate().firstWhere(
+                (element) => (element.widget as Text).data == "InternshipOngoing",
             orElse: () => throw Exception(),
           );
           found2 = true; // Fixed variable name from 'found' to 'found2'
@@ -188,13 +188,13 @@ void main() {
       }
 
 
-      final elementWithProva = find.descendant(
+      final elementWithInternshipOngoing2 = find.descendant(
         of: find.byType(InternshipTile),
-        matching: find.text('prova'),
+        matching: find.text('InternshipOngoing'),
       );
 
-      expect(elementWithProva, findsAny);
-      await tester.tap(elementWithProva.first);
+      expect(elementWithInternshipOngoing2, findsAny);
+      await tester.tap(elementWithInternshipOngoing2.first);
       await tester.pumpAndSettle();
       await Future.delayed(const Duration(seconds: 2));
 
@@ -219,6 +219,14 @@ void main() {
 
       expect(elementWithComment, findsAny);
 
+      //Clean up
+
+      // Delete the subcollection first
+      final docRef = FirebaseFirestore.instance
+          .collection('feedback')
+          .doc('iT65WuzkLldTJtNFFZax');
+
+      await deleteSubcollection(docRef, 'student_feedback');
     });
   });
 }

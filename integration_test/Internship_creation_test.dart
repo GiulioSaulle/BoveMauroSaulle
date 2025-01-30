@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:intl/intl.dart';
+import 'package:swe2/decorators/tiles.dart';
 import 'package:swe2/firebase_options.dart';
 import 'package:swe2/main.dart';
 import 'package:swe2/screens/home/company_homepage.dart';
@@ -189,6 +190,50 @@ void main() {
       await tester.tap(createButton);
       await tester.pumpAndSettle();
 
+      final home = find.text('Home');
+      await tester.tap(home);
+      await tester.pumpAndSettle();
+
+
+      bool found = false;
+      int maxScrollAttempts = 20;
+      int scrollAttempts = 0;
+
+      while (!found && scrollAttempts < maxScrollAttempts) {
+        final InternshipOngoingFinder = find.text("Internship Title");
+
+        try {
+          InternshipOngoingFinder.evaluate().firstWhere(
+                (element) => (element.widget as Text).data == "Internship Title",
+            orElse: () => throw Exception(),
+          );
+          found = true; // Fixed variable name from 'found' to 'found2'
+        } catch (_) {
+          await tester.drag(find.byType(Scrollable).at(0), const Offset(0, -400));
+          await tester.pumpAndSettle();
+          scrollAttempts++;
+        }
+      }
+
+
+      final element= find.descendant(
+        of: find.byType(InternshipTile),
+        matching: find.text('Internship Title'),
+      );
+
+      expect(element, findsAny);
+      await tester.tap(element.first);
+      await tester.pumpAndSettle();
+      await Future.delayed(const Duration(seconds: 2));
+
+      final delete = find.byIcon(Icons.delete);
+      await tester.tap(delete);
+      await tester.pumpAndSettle();
+      await Future.delayed(Duration(seconds: 2));
+
+      final delete2 = find.text('Delete');
+      await tester.tap(delete2);
+      await tester.pumpAndSettle();
 
     });
   });

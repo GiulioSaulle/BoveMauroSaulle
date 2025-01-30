@@ -106,7 +106,7 @@ void main() {
       // 3. From that parent, find the “Internship Title”
       final internshipTitleFinder = find.descendant(
         of: parentListTile,
-        matching: find.text('Internship Title'),
+        matching: find.text('InternshipCVcollection'),
       );
       expect(internshipTitleFinder, findsOneWidget);
 
