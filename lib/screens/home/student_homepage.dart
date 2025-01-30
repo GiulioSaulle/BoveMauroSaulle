@@ -9,9 +9,6 @@ import '../../models/student.dart';
 import '../../services//sorting_list.dart';
 import '../../services//fetch_logic.dart';
 
-//TODO IMPLEMENT THE INTERNSHIP SELECTION
-//YOU'LL NEED TO ADD A COLLECTION IN STUDENT WITH ALL ITS APPLICATIONS
-
 //homepage of the student
 //this is the central part of the application, from here we fetch, check and interact with users
 //and other agents of the application

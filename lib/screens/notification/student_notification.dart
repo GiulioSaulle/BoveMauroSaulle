@@ -16,7 +16,8 @@ class StudentNotificationPage extends StatefulWidget {
   const StudentNotificationPage({super.key, required this.student});
 
   @override
-  _StudentNotificationPageState createState() => _StudentNotificationPageState();
+  _StudentNotificationPageState createState() =>
+      _StudentNotificationPageState();
 }
 
 class _StudentNotificationPageState extends State<StudentNotificationPage> {
@@ -139,7 +140,7 @@ class _StudentNotificationPageState extends State<StudentNotificationPage> {
               onTap: () {
                 //when tapped, the message is rendered opaque
                 widget.student.markMessageAsRead(messages[index].id);
-                _showMessageDetails(context, message);
+                _showMessageDetails(context, message, messages[index].id);
               },
             );
           },
@@ -175,7 +176,8 @@ class _StudentNotificationPageState extends State<StudentNotificationPage> {
           itemBuilder: (context, index) {
             final internship = internships[index];
             final internshipTitle = internship['title'] ?? 'No Title';
-            final internshipDescription = internship['description'] ?? 'No Description';
+            final internshipDescription =
+                internship['description'] ?? 'No Description';
 
             return ListTile(
               leading: const Icon(Icons.work),
@@ -190,7 +192,8 @@ class _StudentNotificationPageState extends State<StudentNotificationPage> {
   }
 
   //show details about internship
-  Future<void> _showInternshipDetails(BuildContext context, Map<String, dynamic> internship) async {
+  Future<void> _showInternshipDetails(
+      BuildContext context, Map<String, dynamic> internship) async {
     print("id of internship");
     print(internship["id"]);
     Internship internshipObj = await Internship.getById(internship['id']);
@@ -201,7 +204,7 @@ class _StudentNotificationPageState extends State<StudentNotificationPage> {
         content: Text(internship['description'] ?? 'No Description'),
         actions: [
           TextButton(
-            onPressed: () =>   Navigator.push(
+            onPressed: () => Navigator.push(
               context,
               MaterialPageRoute(
                 builder: (context) => InternshipDetailPage(
@@ -222,7 +225,7 @@ class _StudentNotificationPageState extends State<StudentNotificationPage> {
   }
 
   //accept the position and start the internship
-  Future<void> _acceptPosition(Map<String, dynamic> message) async {
+  Future<void> _acceptPosition(Map<String, dynamic> message, String messageId) async {
     //existing logic remains unchanged
     try {
       NotificationService notificationService = NotificationService();
@@ -231,28 +234,37 @@ class _StudentNotificationPageState extends State<StudentNotificationPage> {
 
       //update the internship status to 'Ongoing'
       Internship internship = await Internship.getById(internshipId);
-      await internship.update({'status': 'Ongoing'});
+      await internship.update({
+        'status': 'Ongoing',
+        'employee': widget.student.uid,
+      });
 
       //notify the company of acceptance
       await notificationService.sendNotificationToCompany(
-        message: '${widget.student.name} ${widget.student.surname} has accepted the position for internship ${message['title']}.',
+        message:
+            '${widget.student.name} ${widget.student.surname} has accepted the position for internship ${message['title']}.',
         collection: 'application',
         companyId: companyId,
         title: 'Position Accepted',
-        sender: widget.student.name + " " + widget.student.surname,
+        sender: "${widget.student.name} ${widget.student.surname}",
       );
 
       //get university id
-      University university = await University.getUniversityByName(widget.student.university);
+      University university =
+          await University.getUniversityByName(widget.student.university);
 
       //notify university of acceptance
       await notificationService.sendNotificationToUniversity(
-        message: '${widget.student.name} ${widget.student.surname} has accepted the position for internship ${message['title']}.',
+        message:
+            '${widget.student.name} ${widget.student.surname} has accepted the position for internship ${message['title']}.',
         collection: 'application',
         universityId: university.uid,
         title: 'One of your student has been hired',
-        sender: widget.student.name + " " + widget.student.surname,
+        sender: "${widget.student.name} ${widget.student.surname}",
       );
+
+      //delete the message after accepting
+      await _deleteMessage(messageId);
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('You have accepted the position.')),
@@ -265,21 +277,32 @@ class _StudentNotificationPageState extends State<StudentNotificationPage> {
   }
 
   //reject the position and notify the company
-  Future<void> _rejectPosition(Map<String, dynamic> message) async {
+  Future<void> _rejectPosition(Map<String, dynamic> message, String messageId) async {
     try {
       NotificationService notificationService = NotificationService();
-      String internshipId = message['internshipId'];
       String companyId = message['companyId'];
+
+      //remove from applications of internship
+      await FirebaseFirestore.instance
+          .collection('internships')
+          .doc(message['internshipId'])
+          .update({
+        'applications': FieldValue.arrayRemove([widget.student.uid]),
+      });
 
       //in this case i don't need to modify the status
       //notify the company of rejection
       await notificationService.sendNotificationToCompany(
-        message: '${widget.student.name} ${widget.student.surname} has rejected the position for internship ${message['title']}.',
+        message:
+            '${widget.student.name} ${widget.student.surname} has rejected the position for internship ${message['title']}.',
         collection: 'application',
         companyId: companyId,
         title: 'Position Rejected',
         sender: widget.student.uid,
       );
+
+      // Delete the message after accepting
+      await _deleteMessage(messageId);
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('You have rejected the position.')),
@@ -292,10 +315,9 @@ class _StudentNotificationPageState extends State<StudentNotificationPage> {
   }
 
   //show details about message
-  void _showMessageDetails(BuildContext context, Map<String, dynamic> message) {
+  void _showMessageDetails(BuildContext context, Map<String, dynamic> message, String messageId) {
     bool isAcceptance = message['title']?.contains('Acceptation') ?? false;
     bool isInvitation = message['title']?.contains('Invitation') ?? false;
-
 
     showDialog(
       context: context,
@@ -309,15 +331,16 @@ class _StudentNotificationPageState extends State<StudentNotificationPage> {
             //accept
             TextButton(
               onPressed: () {
-                _acceptPosition(message);
+                _acceptPosition(message, messageId);
                 Navigator.pop(context);
               },
-              child: const Text('Accept', style: TextStyle(color: Colors.green)),
+              child:
+                  const Text('Accept', style: TextStyle(color: Colors.green)),
             ),
             //reject
             TextButton(
               onPressed: () {
-                _rejectPosition(message);
+                _rejectPosition(message, messageId);
                 Navigator.pop(context);
               },
               child: const Text('Reject', style: TextStyle(color: Colors.red)),
@@ -329,7 +352,8 @@ class _StudentNotificationPageState extends State<StudentNotificationPage> {
                 try {
                   //fetch the internship using the ID
                   String internshipId = message['internshipId'];
-                  Internship? internship = await Internship.getById(internshipId);
+                  Internship? internship =
+                      await Internship.getById(internshipId);
 
                   //check if internship exists
                   if (internship == null) {
@@ -373,10 +397,15 @@ class _StudentNotificationPageState extends State<StudentNotificationPage> {
                     internshipTitle: internship.title,
                   );
 
+                  //delete the message after accepting
+                  await _deleteMessage(messageId);
+
                   //scaffold message
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(content: Text('Applied successfully')),
                   );
+
+
                 } catch (e) {
                   print("Error applying: $e");
                 }
@@ -414,7 +443,6 @@ class _StudentNotificationPageState extends State<StudentNotificationPage> {
       );
     }
   }
-
 
   //clear ALL messages of the user
   //COMPREHENDING the job offers
