@@ -15,7 +15,7 @@ void main() {
   //initialize the integration test
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  //group of tests for company interaction with internship CV collection
+  //group of tests
   group('Terminating internship', () {
     //setup executed once to initialize firebase
     setUpAll(() async {
@@ -201,11 +201,11 @@ void main() {
           .then((docSnapshot) {
         if (docSnapshot.exists) {
           final data = docSnapshot.data();
-          if (data?['status'] != "Interviewing") {
+          if (data?['status'] != "Ongoing") {
             FirebaseFirestore.instance
-                .collection('internships')
+                .collection('Ongoing')
                 .doc("psNGneYcFYhGvLgBNdW8")
-                .update({'status': "Interviewing"});
+                .update({'status': "Ongoing"});
           } else {
             throw Exception('Integration Test Error: Firebase was not correctly set');
           }

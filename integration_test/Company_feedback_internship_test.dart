@@ -10,6 +10,7 @@ import 'package:swe2/screens/home/company_homepage.dart';
 import 'package:swe2/screens/home/student_homepage.dart';
 import 'package:swe2/screens/internship/internship_company/internship_creation.dart';
 
+// Helper function to clean up db after the test.
 Future<void> deleteSubcollection(DocumentReference parentDoc, String subcollectionName) async {
   final subcollection = await parentDoc.collection(subcollectionName).get();
   for (var doc in subcollection.docs) {
@@ -22,7 +23,7 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   //group of tests for company interaction with internship CV collection
-  group('internship CV collection company interaction', () {
+  group('The company leaves a feedback in an internship', () {
     //setup executed once to initialize firebase
     setUpAll(() async {
       await Firebase.initializeApp(
@@ -31,7 +32,7 @@ void main() {
     });
 
 
-    testWidgets('Navigates through internship creation', (tester) async {
+    testWidgets('The company leaves a feedback in an internship that \'s ongoing', (tester) async {
       //load the main app
       await tester.pumpWidget(MyApp(user: null,));
 
@@ -58,7 +59,8 @@ void main() {
       expect(find.byType(CompanyHomePage), findsOneWidget);
       await Future.delayed(Duration(seconds: 2));
 
-
+      //FIND AN INTERNSHIP WHOSE NAME IS INTERNSHIP ONGOING.
+      //(it is the classical one we are going to use for test if we need an internship ongoing)
       bool found = false;
       int maxScrollAttempts = 20;
       int scrollAttempts = 0;
@@ -71,7 +73,7 @@ void main() {
                 (element) => (element.widget as Text).data == "InternshipOngoing",
             orElse: () => throw Exception(),
           );
-          found = true; // Fixed variable name from 'found' to 'found2'
+          found = true;
         } catch (_) {
           await tester.drag(find.byType(Scrollable).at(0), const Offset(0, -400));
           await tester.pumpAndSettle();
@@ -85,6 +87,7 @@ void main() {
         matching: find.text('InternshipOngoing'),
       );
 
+      //tap on that found internship
       expect(elementWithInternshipOngoing, findsAny);
       await tester.tap(elementWithInternshipOngoing.first);
       await tester.pumpAndSettle();
@@ -102,7 +105,7 @@ void main() {
       await tester.enterText(comments, 'The intern is mediocre');
       await Future.delayed(Duration(seconds: 2));
 
-      //tap on ratings close to 5 stars for all categories
+      //tap on ratings close to 2.5 stars for all categories
       final punctualityRating = find.byKey(Key('punctualityRating'));
       await tester.tap(punctualityRating);
       await Future.delayed(Duration(seconds: 2));
@@ -121,13 +124,14 @@ void main() {
       await tester.pumpAndSettle();
       await Future.delayed(Duration(seconds: 2));
 
-      //navigate to the company feedback page
+      //navigate to the company feedback page to see if the comments is present.
       final CompanyFeedbacks = find.text('Company Feedback');
       expect(CompanyFeedbacks, findsWidgets);
       await tester.tap(CompanyFeedbacks);
       await tester.pumpAndSettle();
       await Future.delayed(Duration(seconds: 2));
 
+      // scroll down
       await tester.drag(find.byType(Scrollable).at(0), const Offset(0, -300));
       await Future.delayed(Duration(seconds: 2));
 
@@ -136,7 +140,8 @@ void main() {
       final textFinder = find.text('The intern is mediocre').first;
       expect(textFinder, findsAny);
 
-      // Delete the subcollection first
+      // Delete the subcollection to delete comments to not full the db of
+      // feedbacks when doing testing.
       final docRef = FirebaseFirestore.instance
           .collection('feedback')
           .doc('psNGneYcFYhGvLgBNdW8');

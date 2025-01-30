@@ -22,7 +22,7 @@ void main() {
   //initialize the integration test
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  //group of tests for company interaction with internship CV collection
+  //group of tests
   group('See CV', () {
     //setup executed once to initialize firebase
     setUpAll(() async {

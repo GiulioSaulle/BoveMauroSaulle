@@ -72,7 +72,7 @@ class UniversityDetailPage extends StatelessWidget {
                   if (snapshot.connectionState == ConnectionState.waiting) {
                     return const Center(child: CircularProgressIndicator());
                   } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                    return const Center(child: Text('No student enrolled.'));
+                    return const Center(child: Text('No student.'));
                   }
 
                   final students = snapshot.data!;

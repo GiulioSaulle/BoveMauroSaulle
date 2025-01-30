@@ -12,7 +12,7 @@ void main() {
   //initialize the integration test binding
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  //group of tests for modifying student information and CV
+  //group of tests
   group('Student Modify his/her info and his/her CV', () {
     //setup executed once to initialize firebase
     setUpAll(() async {
@@ -22,7 +22,7 @@ void main() {
     });
 
     //test: verifies the process of modifying student information and CV
-    testWidgets('Student applies to an internship successfully', (tester) async {
+    testWidgets('Student Modify his/her info and his/her CV', (tester) async {
       //load the main app
       await tester.pumpWidget(MyApp(user: null,));
 
@@ -53,6 +53,7 @@ void main() {
       await tester.pumpAndSettle();
       await Future.delayed(Duration(seconds: 2));
 
+      // Click on the voice "Modify CV"
       final ModifyCV = find.text('Modify CV');
       expect(ModifyCV, findsOneWidget);
       await tester.tap(ModifyCV);
