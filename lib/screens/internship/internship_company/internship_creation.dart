@@ -54,7 +54,7 @@ class _CreateInternshipPageState extends State<CreateInternshipPage> {
       return;
     }
 
-    //
+    //handle the dates
     if (_formKey.currentState!.validate()) {
       try {
         final endingDate = _monthsToAdd != null
@@ -104,7 +104,13 @@ class _CreateInternshipPageState extends State<CreateInternshipPage> {
           const SnackBar(content: Text('Internship created successfully!')),
         );
 
-        Navigator.pop(context);
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(
+            builder: (context) => CompanyHomePage(company: widget.company),
+          ),
+          (route) => false,
+        );
       } catch (e) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Error creating internship: $e')),
@@ -129,15 +135,16 @@ class _CreateInternshipPageState extends State<CreateInternshipPage> {
               TextFormField(
                 controller: _titleController,
                 decoration: const InputDecoration(labelText: 'Title'),
-                validator: (value) =>
-                    value == null || value.isEmpty ? 'Title is required' : null,
+                validator: (value) => value == null || value.trim().isEmpty
+                    ? 'Title is required'
+                    : null,
               ),
               const SizedBox(height: 16),
 
               TextFormField(
                 controller: _descriptionController,
                 decoration: const InputDecoration(labelText: 'Description'),
-                validator: (value) => value == null || value.isEmpty
+                validator: (value) => value == null || value.trim().isEmpty
                     ? 'Description is required'
                     : null,
                 maxLines: 3,
@@ -207,11 +214,12 @@ class _CreateInternshipPageState extends State<CreateInternshipPage> {
                     builder: (BuildContext context, Widget? child) {
                       return Theme(
                         data: Theme.of(context).copyWith(
-                          dialogBackgroundColor: Colors.blueGrey[50], // Custom background color
+                          dialogBackgroundColor: Colors.blueGrey[50],
+                          // Custom background color
                           colorScheme: ColorScheme.light(
-                            primary: Colors.teal, // Header background color
-                            onPrimary: Colors.white, // Header text color
-                            onSurface: Colors.black, // Body text color
+                            primary: Colors.teal,
+                            onPrimary: Colors.white,
+                            onSurface: Colors.black,
                           ),
                         ),
                         child: child!,
@@ -227,7 +235,6 @@ class _CreateInternshipPageState extends State<CreateInternshipPage> {
               ),
               const SizedBox(height: 16),
 
-
               ListTile(
                 title: Text(_monthsToAdd != null
                     ? 'Ending Date: ${DateFormat.yMMMd().format(DateTime(_startingDate.year, _startingDate.month + _monthsToAdd!, _startingDate.day))} (by adding months)'
@@ -242,7 +249,8 @@ class _CreateInternshipPageState extends State<CreateInternshipPage> {
                     builder: (BuildContext context, Widget? child) {
                       return Theme(
                         data: Theme.of(context).copyWith(
-                          dialogBackgroundColor: Colors.blueGrey[50], // Custom background color
+                          dialogBackgroundColor: Colors.blueGrey[50],
+                          // Custom background color
                           colorScheme: ColorScheme.light(
                             primary: Colors.teal, // Header background color
                             onPrimary: Colors.white, // Header text color
@@ -259,7 +267,6 @@ class _CreateInternshipPageState extends State<CreateInternshipPage> {
                       _monthsToAdd = null;
                     });
                   }
-
                 },
               ),
               TextFormField(
@@ -272,7 +279,6 @@ class _CreateInternshipPageState extends State<CreateInternshipPage> {
                     _endingDate = null;
                   });
                 },
-
               ),
               const SizedBox(height: 16),
 
@@ -289,7 +295,8 @@ class _CreateInternshipPageState extends State<CreateInternshipPage> {
                     builder: (BuildContext context, Widget? child) {
                       return Theme(
                         data: Theme.of(context).copyWith(
-                          dialogBackgroundColor: Colors.blueGrey[50], // Custom background color
+                          dialogBackgroundColor: Colors.blueGrey[50],
+                          // Custom background color
                           colorScheme: ColorScheme.light(
                             primary: Colors.teal, // Header background color
                             onPrimary: Colors.white, // Header text color
@@ -373,26 +380,6 @@ class _CreateInternshipPageState extends State<CreateInternshipPage> {
                   ..addAll(value.split(',').map((e) => e.trim())),
               ),
               const SizedBox(height: 16),
-
-              //TODO comment this
-              //DEBUG PURPOSE
-              DropdownButtonFormField<String>(
-                value: _selectedStatus,
-                items: Internship.statuses.map((status) {
-                  return DropdownMenuItem(
-                    value: status,
-                    child: Text(status),
-                  );
-                }).toList(),
-                onChanged: (value) {
-                  setState(() {
-                    _selectedStatus = value!;
-                  });
-                },
-                decoration: const InputDecoration(labelText: 'Status'),
-              ),
-              const SizedBox(height: 16),
-
               //location
               Container(
                 child: LocationPicker(

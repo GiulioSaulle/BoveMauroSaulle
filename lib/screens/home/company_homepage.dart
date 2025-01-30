@@ -22,13 +22,18 @@ class CompanyHomePage extends StatefulWidget {
   State<CompanyHomePage> createState() => _CompanyHomePageState();
 }
 
-class _CompanyHomePageState extends State<CompanyHomePage> with SingleTickerProviderStateMixin {
+class _CompanyHomePageState extends State<CompanyHomePage>
+    with SingleTickerProviderStateMixin {
   late TabController _tabController;
-  late ScrollController _scrollController;String _searchQuery = '';
+  late ScrollController _scrollController;
+  String _searchQuery = '';
+
   //default sorting option
   String _sortOption = 'Name';
+
   //show only current company's internships by default
   bool _showMineOnly = true;
+  bool _isLoading = true;
   List<Internship> _internships = [];
   List<Company> _companies = [];
   List<Student> _students = [];
@@ -70,16 +75,25 @@ class _CompanyHomePageState extends State<CompanyHomePage> with SingleTickerProv
   //fetch the data from the db
   void _fetchData() async {
     setState(() {
+      _isLoading = true;
       _internships = [];
       _companies = [];
       _students = [];
       _universities = [];
     });
 
+    //this ensures that the internships are
+    //always updated, also when passed from other pages
+    Company fetchedCompany = await Company.fetchCompany(widget.company.uid);
+
     //lists fetching requests
-    final internships = await _fetchLogic.fetchInternships(showMineOnly: _showMineOnly, filterValues: widget.company.internshipIds);
-    final companies = await _fetchLogic.fetchCompanies(showMineOnly: false, filterByField: '', filterValues: []);
-    final students = await _fetchLogic.fetchStudents(showMineOnly: false, universityName: '');
+    final internships = await _fetchLogic.fetchInternships(
+        showMineOnly: _showMineOnly,
+        filterValues: fetchedCompany.internshipIds);
+    final companies = await _fetchLogic.fetchCompanies(
+        showMineOnly: false, filterByField: '', filterValues: []);
+    final students = await _fetchLogic.fetchStudents(
+        showMineOnly: false, universityName: '');
     final universities = await _fetchLogic.fetchUniversities();
 
     //set local Lists correctly
@@ -87,14 +101,17 @@ class _CompanyHomePageState extends State<CompanyHomePage> with SingleTickerProv
       //DO NOT take internships with states Completed, Archived or Interviewing that are NOT of this company
       //also don't take Interviewing that this student is not applied to
       _internships = internships
-          .where((internship) => (!(internship.status == 'Completed' && internship.companyId != widget.company.uid) &&
-          !(internship.status == 'Archived' && internship.companyId != widget.company.uid) &&
-          !(internship.status == 'Interviewing' && internship.companyId != widget.company.uid)
-      ))
+          .where((internship) => (!(internship.status == 'Completed' &&
+                  internship.companyId != widget.company.uid) &&
+              !(internship.status == 'Archived' &&
+                  internship.companyId != widget.company.uid) &&
+              !(internship.status == 'Interviewing' &&
+                  internship.companyId != widget.company.uid)))
           .toList();
       _companies = companies;
       _students = students;
       _universities = universities;
+      _isLoading = false;
     });
   }
 
@@ -111,7 +128,8 @@ class _CompanyHomePageState extends State<CompanyHomePage> with SingleTickerProv
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 child: TextField(
                   onChanged: (value) {
                     setState(() {
@@ -131,7 +149,8 @@ class _CompanyHomePageState extends State<CompanyHomePage> with SingleTickerProv
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -142,65 +161,76 @@ class _CompanyHomePageState extends State<CompanyHomePage> with SingleTickerProv
                             'Sort by:',
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
-                              color: Colors.white, // Change this to your desired color
+                              color: Colors
+                                  .white, // Change this to your desired color
                             ),
                           ),
                           const SizedBox(width: 10),
                           Expanded(
                             child: DropdownButton<String>(
                               value: _sortOption,
-                              isExpanded: true, // Allow dropdown to expand horizontally
+                              isExpanded: true,
+                              // Allow dropdown to expand horizontally
                               items: const [
-                                DropdownMenuItem(value: 'Name', child: Text('Name')),
-                                DropdownMenuItem(value: 'Ending First', child: Text('Ending First')),
-                                DropdownMenuItem(value: 'First to Begin', child: Text('First to Begin')),
+                                DropdownMenuItem(
+                                    value: 'Name', child: Text('Name')),
+                                DropdownMenuItem(
+                                    value: 'Ending First',
+                                    child: Text('Ending First')),
+                                DropdownMenuItem(
+                                    value: 'First to Begin',
+                                    child: Text('First to Begin')),
                               ],
-                              onChanged: (newValue) => onSortChanged(newValue, () => sortData(
-                                tabIndex: _tabController.index,
-                                internships: _internships,
-                                companies: _companies,
-                                students: _students,
-                                universities: _universities,
-                                sortOption: _sortOption,
-                              ), _updateSortOption),
+                              onChanged: (newValue) => onSortChanged(
+                                  newValue,
+                                  () => sortData(
+                                        tabIndex: _tabController.index,
+                                        internships: _internships,
+                                        companies: _companies,
+                                        students: _students,
+                                        universities: _universities,
+                                        sortOption: _sortOption,
+                                      ),
+                                  _updateSortOption),
                               isDense: true,
                               style: const TextStyle(
                                 fontSize: 16, // Set text size
                                 color: Colors.white, // Dropdown text color
                               ),
-                              dropdownColor: Colors.teal[800], // Dropdown menu background color
-                              iconEnabledColor: Colors.white, // Dropdown icon color
+                              dropdownColor: Colors.teal[800],
+                              // Dropdown menu background color
+                              iconEnabledColor:
+                                  Colors.white, // Dropdown icon color
                             ),
                           ),
                         ],
                       ),
                     ),
-                    _tabController.index == 0 ?
-                    Row(
-                      children: [
-                        const Text('Show Mine Only',
-                          style: TextStyle(
-
-                            color: Colors.white, // Change this to your desired color
-                          )),
-
-                        const SizedBox(width: 3),
-                        Switch(
-                          value: _showMineOnly,
-                          onChanged: (value) {
-                            setState(() {
-                              _showMineOnly = value;
-                              _fetchData();
-                            });
-                          },
-                        ),
-                      ],
-                    ) :
-                    const Row(
-                      children: [
-                        SizedBox(width: 3),
-                      ],
-                    ),
+                    _tabController.index == 0
+                        ? Row(
+                            children: [
+                              const Text('Show Mine Only',
+                                  style: TextStyle(
+                                    color: Colors
+                                        .white, // Change this to your desired color
+                                  )),
+                              const SizedBox(width: 3),
+                              Switch(
+                                value: _showMineOnly,
+                                onChanged: (value) {
+                                  setState(() {
+                                    _showMineOnly = value;
+                                    _fetchData();
+                                  });
+                                },
+                              ),
+                            ],
+                          )
+                        : const Row(
+                            children: [
+                              SizedBox(width: 3),
+                            ],
+                          ),
                   ],
                 ),
               ),
@@ -209,49 +239,54 @@ class _CompanyHomePageState extends State<CompanyHomePage> with SingleTickerProv
         ),
       ),
       drawer: customDrawer(context, widget.company),
-      body: Column(
-        children: [
-          TabBar(
-            controller: _tabController,
-            tabs: const [
-              Tab(text: "Internships"),
-              Tab(text: "Companies"),
-              Tab(text: "Students"),
-              Tab(text: "Universities"),
-            ],
-          ),
-          Expanded(
-            child: TabBarView(
-              controller: _tabController,
+      body: _isLoading
+          ? const Center(
+              child:
+                  CircularProgressIndicator(),
+            )
+          : Column(
               children: [
-                buildInternshipList(
-                  internships: _internships,
-                  searchQuery: _searchQuery,
-                  scrollController: _scrollController,
-                  context: context,
-                  source: "company_homepage",
-                  studentId: "none",
-                  onRefresh: _fetchData,
+                TabBar(
+                  controller: _tabController,
+                  tabs: const [
+                    Tab(text: "Internships"),
+                    Tab(text: "Companies"),
+                    Tab(text: "Students"),
+                    Tab(text: "Universities"),
+                  ],
                 ),
-                buildCompanyList(
-                    companies: _companies,
-                    searchQuery: _searchQuery,
-                    source: "company_homepage"),
-                buildStudentList(
-                  students: _students,
-                  searchQuery: _searchQuery,
-                  source: "company_homepage",
-                  companyId: widget.company.uid,
-                ),
-                buildUniversityList(
-                  universities: _universities,
-                  searchQuery: _searchQuery,
+                Expanded(
+                  child: TabBarView(
+                    controller: _tabController,
+                    children: [
+                      buildInternshipList(
+                        internships: _internships,
+                        searchQuery: _searchQuery,
+                        scrollController: _scrollController,
+                        context: context,
+                        source: "company_homepage",
+                        studentId: "none",
+                        onRefresh: _fetchData,
+                      ),
+                      buildCompanyList(
+                          companies: _companies,
+                          searchQuery: _searchQuery,
+                          source: "company_homepage"),
+                      buildStudentList(
+                        students: _students,
+                        searchQuery: _searchQuery,
+                        source: "company_homepage",
+                        companyId: widget.company.uid,
+                      ),
+                      buildUniversityList(
+                        universities: _universities,
+                        searchQuery: _searchQuery,
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
-          ),
-        ],
-      ),
     );
   }
 }

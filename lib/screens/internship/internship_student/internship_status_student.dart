@@ -482,8 +482,9 @@ class _InternshipDetailPageState extends State<InternshipDetailPage> {
                         style: TextStyle(color: Colors.white),
                       ),
                     ),
-                  if (widget.internship.status == "Ongoing" &&
-                      widget.internship.employee.contains(widget.studentId))
+                  if ((widget.internship.status == "Ongoing" ||
+                      widget.internship.status == "Completed") &&
+                      widget.internship.employee == widget.studentId)
                     Padding(
                       padding: const EdgeInsets.only(top: 16.0),
                       child: ElevatedButton(

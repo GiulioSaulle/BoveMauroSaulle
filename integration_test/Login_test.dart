@@ -130,10 +130,13 @@ void main() {
       await tester.enterText(passwordField, '123');
       FocusManager.instance.primaryFocus?.unfocus();
       await Future.delayed(Duration(seconds: 2));
+      await tester.pumpAndSettle();
+
 
       FocusManager.instance.primaryFocus?.unfocus();
       //simulate tapping the login button with wrong password
       await tester.tap(loginButton);
+      await tester.pumpAndSettle();
       await Future.delayed(Duration(seconds: 2));
 
       //unfocus any active input fields like keyboard
