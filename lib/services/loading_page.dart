@@ -1,3 +1,4 @@
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -9,8 +10,6 @@ import 'package:swe2/screens/home/university_homepage.dart';
 import 'package:swe2/screens/home/student_homepage.dart';
 import 'package:swe2/screens/authentication/signin.dart';
 import 'package:swe2/models/student.dart';
-import 'package:swe2/services/auth_service.dart';
-import 'package:swe2/services/firestore_service.dart';
 import 'package:swe2/services/notification_services/messaging_service.dart';
 
 //this loading page is needed to differentiate between student/company/university type of user.
@@ -18,12 +17,10 @@ import 'package:swe2/services/notification_services/messaging_service.dart';
 //by both sign in and sign up pages.
 class LoadingPage extends StatefulWidget {
   User? user;
-  final AuthService authService;
-  final FirestoreService firestoreService;
 
 
-  LoadingPage({super.key, this.user, AuthService? authService, FirestoreService? firestoreService})
-      : authService=authService??AuthService(), firestoreService=firestoreService??FirestoreService();
+
+  LoadingPage({super.key, this.user});
 
   @override
   _LoadingPageState createState() => _LoadingPageState();
@@ -33,6 +30,8 @@ class LoadingPage extends StatefulWidget {
 //also create a corresponding insance in the DB as a Doc with the same id as the user id
 class _LoadingPageState extends State<LoadingPage> {
   late final MessagingService _messagingService = FirebaseMessagingService();
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   @override
   void initState() {
@@ -44,18 +43,14 @@ class _LoadingPageState extends State<LoadingPage> {
   //takes note of creation date and platform
   Future<void> handleFCMToken(String uid) async {
     try {
-      String? token = await _messagingService.getToken();
+      String? token = await FirebaseMessaging.instance.getToken();
       if (token != null) {
-        final tokenData = {
-          'token': token,
-          'createdAt': FieldValue.serverTimestamp(),
-          'platform': defaultTargetPlatform.toString(),
-        };
-
-        await widget.firestoreService.setDocument('tokens', uid, tokenData);
-        print('Token saved for user $uid');
-
+        await _saveToken(uid, token);
       }
+
+      FirebaseMessaging.instance.onTokenRefresh.listen((newToken) async {
+        await _saveToken(uid, newToken);
+      });
     } catch (e) {
       if (kDebugMode) {
         print('Error saving FCM token: $e');
@@ -63,10 +58,21 @@ class _LoadingPageState extends State<LoadingPage> {
     }
   }
 
+  Future<void> _saveToken(String uid, String token) async {
+    await FirebaseFirestore.instance.collection('tokens').doc(uid).set({
+      'token': token,
+      'createdAt': FieldValue.serverTimestamp(),
+      'platform': defaultTargetPlatform.toString(),
+      //setoptions merge permits to save it when a user
+      //changes a device
+    },SetOptions(merge: true));
+    print('Token FCM saved for $uid');
+  }
+
   //check the existence of a document in a given collection
   Future<bool> checkExistence(String collection, String uid) async {
     try {
-      DocumentSnapshot doc = await widget.firestoreService.getDocument(collection, uid);
+      DocumentSnapshot doc = await _firestore.collection(collection).doc(uid).get();
       return doc.exists;
     } catch (e) {
       print("Error checking existence in $collection: $e");
@@ -76,11 +82,11 @@ class _LoadingPageState extends State<LoadingPage> {
 
   //check user role if it is already authenticated
   Future<void> _checkUserRole() async {
-    dynamic user = await widget.authService.getCurrentUser();
+    User? user = _auth.currentUser;
 
     //check on user if an error occurred
     if (user == null) {
-        _redirectTo(SignIn(authService: widget.authService,));
+        _redirectTo(SignIn());
       return;
     }
 
@@ -113,29 +119,26 @@ class _LoadingPageState extends State<LoadingPage> {
 
 
       //sign out if the previous if are all false, and redirect to correct page
-      await widget.authService.signOut();
+      await _auth.signOut();
       print("Error saving user document");
       //_redirectTo(const SignIn());
     } catch (e) {
       print("Error checking user role: $e");
-      await widget.authService.signOut();
+      await _auth.signOut();
      // _redirectTo(const SignIn());
     }
   }
 
   //helper function to redirect on desired page
   void _redirectTo(Widget page) {
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      dynamic user = await widget.authService.getCurrentUser();
-      if (mounted) {
-        if (user != null) {
-          await handleFCMToken(user.uid);
-        }
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => page),
-        );
-      }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      //called to handle the token
+      //notice: the token retrieval could take a minute
+      handleFCMToken(_auth.currentUser!.uid);
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => page),
+      );
     });
   }
 

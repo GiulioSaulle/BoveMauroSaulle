@@ -1,10 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-
 import '../models/company.dart';
 import '../models/university.dart';
-import 'firestore_service.dart';
 
 class CustomTabBar extends StatelessWidget {
   final TabController tabController;
@@ -24,8 +22,6 @@ class CustomTabBar extends StatelessWidget {
         color: Colors.orange.withOpacity(0.2), // Highlight background color
         borderRadius: BorderRadius.circular(10),
       ),
-      labelColor: Colors.orange,
-      unselectedLabelColor: Colors.black,
       tabs: tabTitles
           .map((title) =>
           Tab(
@@ -73,7 +69,6 @@ Future<bool> currentUserIsUniversity() async {
 Future<void> cleanUp({
   required String email,
   required String password,
-  required FirestoreService firestoreService,
 }) async {
   try {
     //delete the user from Firebase Authentication
@@ -87,9 +82,9 @@ Future<void> cleanUp({
     }
 
     //delete the user document from Firestore
-    final snapshot = await firestoreService.getDocument('student', user!.uid);
+    final snapshot = await FirebaseFirestore.instance.collection('student').doc(user!.uid).get();
     if (snapshot.exists) {
-      await firestoreService.deleteDocument('student', user.uid);
+      await FirebaseFirestore.instance.collection('student').doc(user.uid).delete();
     }
 
     print('Cleanup completed: User and Firestore document deleted.');

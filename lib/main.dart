@@ -3,10 +3,21 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:swe2/models/student.dart';
+import 'package:swe2/models/university.dart';
+import 'package:swe2/screens/notification/company_notification.dart';
+import 'package:swe2/screens/notification/student_notification.dart';
+import 'package:swe2/screens/notification/university_notification.dart';
 import 'package:swe2/services/loading_page.dart';
 import 'package:swe2/screens/authentication/signin.dart';
 import 'package:swe2/firebase_options.dart';
-import 'package:swe2/services/auth_service.dart';
+import 'package:swe2/services/utility_functions.dart';
+
+import 'models/company.dart';
+
+Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  print("Received background message: ${message.notification?.title}");
+}
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -14,12 +25,9 @@ void main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
-  //define authService to get fireAuth methods
-  final authService = AuthService();
-
-  //call dedicated function to get the user
-  User? user = await authService.getCurrentUser();
-
+  //define user
+  FirebaseAuth auth = FirebaseAuth.instance;
+  User? user = auth.currentUser;
 
   //obtain push notification permissions
   final messaging = FirebaseMessaging.instance;
@@ -33,6 +41,7 @@ void main() async {
     sound: true,
   );
 
+  FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
   //to debug purpose on authorization
   if (kDebugMode) {
@@ -60,21 +69,26 @@ class MyApp extends StatelessWidget {
       title: 'Students & Companies',
       //THE FOLLOWING CODE IS TO DEFINE THE STANDARD STYLE OF BUTTON, WIDGET ETC...
       theme: ThemeData(
-        primarySwatch: Colors.teal, // Updated primary color
-        scaffoldBackgroundColor: Colors.grey[50], // Lighter background color for better contrast
+        primarySwatch: Colors.teal,
+        // Updated primary color
+        scaffoldBackgroundColor: Colors.grey[50],
+        // Lighter background color for better contrast
         appBarTheme: AppBarTheme(
           color: Colors.teal[700], // AppBar background color
           iconTheme: IconThemeData(color: Colors.white), // Icon color
-          titleTextStyle: TextStyle(color: Colors.white, fontSize: 20), // Title style
+          titleTextStyle:
+              TextStyle(color: Colors.white, fontSize: 20), // Title style
         ),
-        drawerTheme: DrawerThemeData(
-          backgroundColor: Colors.white
-        ),
+        drawerTheme: DrawerThemeData(backgroundColor: Colors.white),
         cardTheme: CardTheme(
-          color: Colors.white, // Default card background color
-          shadowColor: Colors.grey.withOpacity(0.2), // Shadow color with transparency
-          elevation: 4, // Default elevation
-          margin: EdgeInsets.all(8), // Default margin
+          color: Colors.white,
+          // Default card background color
+          shadowColor: Colors.grey.withOpacity(0.2),
+          // Shadow color with transparency
+          elevation: 4,
+          // Default elevation
+          margin: EdgeInsets.all(8),
+          // Default margin
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12), // Rounded corners
             side: BorderSide(color: Colors.grey[300]!), // Border color
@@ -96,14 +110,16 @@ class MyApp extends StatelessWidget {
           ),
         ),
         bottomNavigationBarTheme: BottomNavigationBarThemeData(
-          backgroundColor: Colors.teal[50], // Background for BottomNavigationBar
-          selectedItemColor: Colors.teal[900], // Selected item color
+          backgroundColor: Colors.teal[50],
+          // Background for BottomNavigationBar
+          selectedItemColor: Colors.teal[900],
+          // Selected item color
           unselectedItemColor: Colors.grey[600], // Unselected item color
         ),
         elevatedButtonTheme: ElevatedButtonThemeData(
           style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.teal[700],  // Default background color
-            foregroundColor: Colors.white,     // Default text (and icon) color
+            backgroundColor: Colors.teal[700], // Default background color
+            foregroundColor: Colors.white, // Default text (and icon) color
           ),
         ),
         textButtonTheme: TextButtonThemeData(
@@ -113,20 +129,25 @@ class MyApp extends StatelessWidget {
         ),
         outlinedButtonTheme: OutlinedButtonThemeData(
           style: OutlinedButton.styleFrom(
-            foregroundColor: Colors.teal[700], // Teal shade for outlined buttons
+            foregroundColor:
+                Colors.teal[700], // Teal shade for outlined buttons
           ),
         ),
         tabBarTheme: TabBarTheme(
           indicator: BoxDecoration(
             color: Colors.teal[300], // Background color for the selected tab
           ),
-          indicatorSize: TabBarIndicatorSize.tab, // Ensures the indicator spans the entire tab
-          labelColor: Colors.white, // Text color for the selected tab
-          unselectedLabelColor: Colors.teal[900], // Text color for unselected tabs
+          indicatorSize: TabBarIndicatorSize.tab,
+          // Ensures the indicator spans the entire tab
+          labelColor: Colors.white,
+          // Text color for the selected tab
+          unselectedLabelColor: Colors.teal[900],
+          // Text color for unselected tabs
           labelStyle: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.bold,
-          ), // Style for selected tab
+          ),
+          // Style for selected tab
           unselectedLabelStyle: TextStyle(
             fontSize: 12,
           ), // Style for unselected tabs
@@ -152,8 +173,10 @@ class MyApp extends StatelessWidget {
           }),
         ),
         dialogTheme: DialogTheme(
-          backgroundColor: Colors.white, // Dialog background color
-          elevation: 5, // Shadow elevation
+          backgroundColor: Colors.white,
+          // Dialog background color
+          elevation: 5,
+          // Shadow elevation
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16), // Rounded corners
           ),
@@ -168,10 +191,90 @@ class MyApp extends StatelessWidget {
           ),
         ),
       ),
-      home: user != null ? LoadingPage(user: user!) : SignIn(),
+      home: NotificationHandler(user: user),
     );
   }
+}
 
+class NotificationHandler extends StatefulWidget {
+  final User? user;
 
+  const NotificationHandler({super.key, required this.user});
 
+  @override
+  _NotificationHandlerState createState() => _NotificationHandlerState();
+}
+
+class _NotificationHandlerState extends State<NotificationHandler> {
+  @override
+  void initState() {
+    super.initState();
+
+    // Listener per le notifiche ricevute in foreground
+    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+      print("new notification: ${message.notification?.title}");
+
+      if (message.notification != null) {
+        showDialog(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: Text(message.notification?.title ?? "notify"),
+            content: Text(message.notification?.body ?? "no content"),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text("OK"),
+              ),
+            ],
+          ),
+        );
+      }
+    });
+
+    //listener for on tap
+    FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) async {
+      print("user tapped on notification: ${message.notification?.title}");
+
+      bool isCompany = await currentUserIsCompany();
+      bool isUniversity = await currentUserIsUniversity();
+
+      //open message page
+      if(widget.user == null ){
+        return;
+      }
+      else if (isCompany) {
+        Company company = await Company.fetchCompany(widget.user!.uid);
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) =>
+                CompanyNotificationPage(company: company),
+          ),
+        );
+      } else if (isUniversity) {
+        University university = await University.fetchUniversity(widget.user!.uid);
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) =>
+                UniversityNotificationPage(university: university),
+          ),
+        );
+      } else {
+        Student student = await Student.fetchStudent(widget.user!.uid);
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) =>
+                StudentNotificationPage(student: student),
+          ),
+        );
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return widget.user != null ? LoadingPage(user: widget.user!) : SignIn();
+  }
 }

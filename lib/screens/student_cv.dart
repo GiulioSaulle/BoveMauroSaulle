@@ -1,5 +1,6 @@
 import 'dart:io';
-import 'dart:html' as html;
+import '../../services/web_helper/web_helper_stub.dart'
+if (dart.library.html) '../../services/web_helper/web_helper.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -180,8 +181,7 @@ class _StudentCVPageState extends State<StudentCVPage> {
         print("file size: ${fileBytes.length} bytes");
 
         //Use Blob to upload data
-        html.File blob = html.File([fileBytes], fileName, {"type": "application/pdf"});
-        uploadTask = ref.putBlob(blob);
+        uploadTask = WebHelper.uploadPdf(ref, fileBytes, fileName);
       } else {
         //This is for mobile
         String? filePath = result.files.single.path;

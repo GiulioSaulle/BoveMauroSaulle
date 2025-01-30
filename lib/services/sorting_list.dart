@@ -22,8 +22,6 @@ void sortData({
           return a.endingDate.compareTo(b.endingDate);
         case 'First to Begin':
           return a.startingDate.compareTo(b.startingDate);
-        case 'Status: CVcollection':
-          return a.startingDate.compareTo(b.startingDate);
         default:
           return a.title.toLowerCase().compareTo(b.title.toLowerCase());
       }
