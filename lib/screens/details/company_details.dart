@@ -76,7 +76,7 @@ class CompanyDetailPage extends StatelessWidget {
                 future: _fetchInternships(),
                 builder: (context, snapshot) {
                   //handle errors in the snapshot
-                  print(snapshot.data);
+                  print("snapshot ${snapshot.data}");
                   if (snapshot.connectionState == ConnectionState.waiting) {
                     return const Center(child: CircularProgressIndicator());
                   } else if (!snapshot.hasData || snapshot.data!.isEmpty) {

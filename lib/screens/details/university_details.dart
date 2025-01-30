@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:swe2/screens/details/student_details.dart';
 import '../../decorators/webpage.dart';
@@ -14,7 +15,6 @@ class UniversityDetailPage extends StatelessWidget {
 
   //fetch students from db
   Future<List<Student>> _fetchStudents() async {
-    final FirestoreService firestoreService = FirestoreService();
 
     //if no students are associated, return an empty list
     if (university.students.isEmpty) {
@@ -35,6 +35,8 @@ class UniversityDetailPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final User? currentUser = FirebaseAuth.instance.currentUser;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('University Details'),
@@ -86,7 +88,7 @@ class UniversityDetailPage extends StatelessWidget {
                             MaterialPageRoute(
                               builder: (context) => StudentDetailPage(
                                 studentId: student.uid,
-                                companyId: '',
+                                companyId: currentUser?.uid ?? "",
                               ),
                             ),
                           );

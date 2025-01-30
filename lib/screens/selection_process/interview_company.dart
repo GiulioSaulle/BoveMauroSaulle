@@ -4,6 +4,8 @@ import '../../services/videocall.dart';
 import '../../models/interview_evaluation.dart';
 import '../../models/student.dart';
 import '../../models/internship.dart';
+import 'package:url_launcher/url_launcher.dart';
+
 
 //this page is the actual page where the company can
 //give an evaluation on the internship and make a videocall
@@ -60,21 +62,26 @@ class _InterviewCompanyPageState extends State<InterviewCompanyPage> {
     }
 
     try {
-      //extract student details for the call
+      //generate a Google Meet link
+      //based on internship and student IDs
+      //THIS WON'T WORK IN THIS BUILD
       final roomName = "${widget.internship.id}-${student!.uid}";
-      final email = student!.email ?? "unknown mail";
-      final userName = "${student!.name} ${student!.surname}";
+      final Uri meetUrl = Uri.parse("https://meet.google.com/lookup/$roomName");
 
-      //call the joinMeeting method from videocall.dart
-      //await joinMeeting(roomName, email, userName);
+      //check validiy of link
+      if (await canLaunchUrl(meetUrl)) {
+        await launchUrl(meetUrl, mode: LaunchMode.externalApplication);
+      } else {
+        throw 'Could not launch $meetUrl';
+      }
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Video call started with ${student!.name}.')),
+        SnackBar(content: Text('Opening Google Meet for ${student!.name}...')),
       );
     } catch (e) {
-      print('Error starting video call: $e');
+      print('Error opening Google Meet: $e');
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Error starting video call.')),
+        const SnackBar(content: Text('Error opening video call.')),
       );
     }
   }
