@@ -12,6 +12,8 @@ import 'package:swe2/services/loading_page.dart';
 import 'package:swe2/screens/authentication/signin.dart';
 import 'package:swe2/firebase_options.dart';
 import 'package:swe2/services/utility_functions.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+
 
 import 'models/company.dart';
 
@@ -206,32 +208,47 @@ class NotificationHandler extends StatefulWidget {
 }
 
 class _NotificationHandlerState extends State<NotificationHandler> {
+  final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
+  FlutterLocalNotificationsPlugin();
+
   @override
   void initState() {
     super.initState();
 
-    // Listener per le notifiche ricevute in foreground
-    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-      print("new notification: ${message.notification?.title}");
+    //initialize local notifications for foreground messages
+    const AndroidInitializationSettings androidSettings =
+    AndroidInitializationSettings('@mipmap/ic_launcher');
+
+    const InitializationSettings initializationSettings =
+    InitializationSettings(android: androidSettings);
+
+    flutterLocalNotificationsPlugin.initialize(initializationSettings);
+
+    //listener for notification foreground
+    FirebaseMessaging.onMessage.listen((RemoteMessage message) async {
+      print("📨 Notification received in foreground: ${message.notification?.title}");
 
       if (message.notification != null) {
-        showDialog(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: Text(message.notification?.title ?? "notify"),
-            content: Text(message.notification?.body ?? "no content"),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text("OK"),
-              ),
-            ],
-          ),
+        const AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
+          'channel_id',
+          'Channel Name',
+          importance: Importance.high,
+          priority: Priority.high,
+        );
+
+        const NotificationDetails notificationDetails =
+        NotificationDetails(android: androidDetails);
+
+        await flutterLocalNotificationsPlugin.show(
+          0,
+          message.notification?.title ?? "New Notification",
+          message.notification?.body ?? "No content",
+          notificationDetails,
         );
       }
     });
 
-    //listener for on tap
+    //listener for background + on tap
     FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) async {
       print("user tapped on notification: ${message.notification?.title}");
 

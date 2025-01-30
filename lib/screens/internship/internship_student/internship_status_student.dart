@@ -30,7 +30,6 @@ class InternshipDetailPage extends StatefulWidget {
 class _InternshipDetailPageState extends State<InternshipDetailPage> {
   bool _isApplied = false;
   final NotificationService _notificationService = NotificationService();
-  final PageController _pageController = PageController(viewportFraction: 0.8);
   List<StudentFeedbackModel> studentFeedback = [];
   List<CompanyFeedbackModel> companyFeedback = [];
   late int daysUntil;

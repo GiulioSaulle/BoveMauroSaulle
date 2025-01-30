@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:swe2/models/student.dart';
 import '../models/company.dart';
 import '../models/university.dart';
 
@@ -62,6 +63,17 @@ Future<bool> currentUserIsUniversity() async {
     return university != null;
   } catch (e) {
     print("Error checking if current user is a university: $e");
+    return false;
+  }
+}
+
+Future<bool> currentUserIsStudent() async {
+  try {
+    final student = await Student.fetchStudent(
+        FirebaseAuth.instance.currentUser!.uid);
+    return student != null;
+  } catch (e) {
+    print("Error checking if current user is a student: $e");
     return false;
   }
 }
