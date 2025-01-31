@@ -15,8 +15,6 @@ import 'package:swe2/screens/internship/internship_company/internship_applicatio
 import 'package:swe2/screens/internship/internship_company/internship_creation.dart';
 
 
-// TODO: add also some other check in case a company send an invitation for hiring and a student rejects it.
-
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -158,6 +156,7 @@ void main() {
         await tester.pumpAndSettle();
       }
 
+      //scroll down
       await tester.drag(find.byType(Scrollable).at(0), const Offset(0, -300));
       await Future.delayed(Duration(seconds: 2));
 

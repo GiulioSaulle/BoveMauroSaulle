@@ -51,6 +51,7 @@ class Internship {
     required this.location,
   });
 
+  //Needed to save the internship to Firestore.
   Map<String, dynamic> toMap() {
     return {
       'title': title,
@@ -215,7 +216,8 @@ class Internship {
 
         //print check
         print('Student $studentId applied successfully.');
-      } else {
+      } else { //this else branch reppresents an error because once student applies
+        // the button apply should disappear for that internship from his GUI.
         print('Student $studentId has already applied.');
       }
     } catch (e) {
@@ -264,7 +266,7 @@ class Internship {
   }
 
 
-  //update terms on block
+  //update terms on block.This can be done by company iff the internship is in CV collection state
   Future<void> updateTerms(Map<String, dynamic> newTerms) async {
     try {
       await _firestore.collection('internships').doc(id).update({'terms': newTerms});
@@ -274,7 +276,7 @@ class Internship {
     }
   }
 
-  //update benefits on block
+  //update benefits on block.
   Future<void> updateBenefits(Map<String, dynamic> newBenefits) async {
     try {
       await _firestore.collection('internships').doc(id).update({'benefits': newBenefits});
@@ -380,7 +382,8 @@ class Internship {
     }
   }
 
-  //add a new interaction to the 'interactions' collection.
+  //add a new interaction to the 'interactions' collection. This collections
+  //in Firebase is used for example to keep track of the hiring.
   static Future<void> addInteraction({
     required String studentId,
     required String internshipId,

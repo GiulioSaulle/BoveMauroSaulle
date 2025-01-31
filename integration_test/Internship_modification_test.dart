@@ -48,6 +48,39 @@ void main() {
       await Future.delayed(Duration(seconds: 5));
       expect(find.byType(CompanyHomePage), findsOneWidget);
 
+      // SECTION DEDICATED TO TEST FILTERING OPTION AND THAT THEY DON'T THROW RANDOM
+      // ERRORS IF USED.
+      // Find the switch by key or text (preferably use a key)
+      final switchFinder = find.byKey(Key('mySwitch'));
+
+      // Ensure the switch exists
+      expect(switchFinder, findsOneWidget);
+
+      // Tap the switch twice
+      await tester.tap(switchFinder);
+      await tester.pumpAndSettle(); // Wait for animations
+
+      await tester.tap(switchFinder);
+      await tester.pumpAndSettle(); // Wait for animations
+
+      final sortbyFinder = find.byKey(Key('sortBy'));
+      await tester.tap(sortbyFinder);
+      await tester.pumpAndSettle();
+
+      final EndingFirstOption = find.textContaining('Ending First');
+      await Future.delayed(Duration(seconds: 1));
+      await tester.tap(EndingFirstOption);
+      await tester.pumpAndSettle();
+
+      await tester.tap(sortbyFinder);
+      await tester.pumpAndSettle();
+
+      final FirstToBegin = find.textContaining('First to Begin');
+      await Future.delayed(Duration(seconds: 1));
+      await tester.tap(FirstToBegin);
+      await tester.pumpAndSettle();
+
+      //NOW WE CONTINUE WITH MAIN TEST
       // search for the internship test called "InternshipCVcollection".
       bool found = false;
       int maxScrollAttempts = 20;

@@ -84,6 +84,7 @@ class Company {
     try {
       await _firestore.collection('company').doc(uid).update(updatedData);
 
+      // if the following extra field are inserted we need to insert it into th db
       if (updatedData.containsKey('name')) {
         name = updatedData['name'];
       }
@@ -128,9 +129,12 @@ class Company {
     }
   }
 
-  //fetches a company by a specific field and its value
+  //fetches a company by a specific field and its value.
+  //if multiple company exists with the same attribute specified the first one gets picked
   static Future<Company> getCompanyByField(
       String fieldName, dynamic value) async {
+    // dyamic is used to handle the fact the type of the attribute can change
+    // depending on which attribute we are searching for.
     try {
       //query Firestore collection 'company' by field
       QuerySnapshot<Map<String, dynamic>> querySnapshot =
@@ -145,7 +149,7 @@ class Company {
         throw Exception("No company found with $fieldName equal to $value");
       }
 
-      //get the first document and map it to a Company object
+      //get the FIRST document and map it to a Company object
       DocumentSnapshot<Map<String, dynamic>> doc = querySnapshot.docs.first;
       Map<String, dynamic> data = doc.data()!;
       return Company(

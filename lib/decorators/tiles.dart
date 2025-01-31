@@ -8,6 +8,12 @@ import '../../models/university.dart';
 import '../models/company.dart';
 import '../services/utility_functions.dart';
 
+// This page contains all the graphics associated to the tiles which are in the homepage and can
+// be searched. Tiles are all the student, all internships, all companies and all universities
+// and can searched querying for name or for the description from searchbar.
+// tapping on tile of different kind will redirect to screens where further detail
+// about that tile/ entity can be seen.
+
 class InternshipTile extends StatelessWidget {
   final Internship internship;
   final VoidCallback onTap;

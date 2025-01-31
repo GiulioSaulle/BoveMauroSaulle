@@ -49,6 +49,7 @@ void main() {
           await tester.pumpAndSettle();
           expect(find.byType(StudentHomePage), findsOneWidget);
 
+          // try to find our testing internship called InternshipCVcollection
           bool found = false;
           int maxScrollAttempts = 20;
           int scrollAttempts = 0;
@@ -70,6 +71,7 @@ void main() {
           }
 
 
+          // if found we tap on it to enter
           final elementWithInternshipCVcollection = find.descendant(
             of: find.byType(InternshipTile),
             matching: find.text('InternshipCVcollection'),
@@ -83,6 +85,7 @@ void main() {
           await Future.delayed(const Duration(seconds: 2));
 
           //handle the "Retire" button if present
+          //in this way if the student was already applied we test also this functionality
           if (find.text('Retire').evaluate().isNotEmpty) {
             final retireButton = find.text('Retire');
             expect(retireButton, findsWidgets);

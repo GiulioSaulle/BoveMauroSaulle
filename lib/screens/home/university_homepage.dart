@@ -135,6 +135,7 @@ class _UniversityHomePageState extends State<UniversityHomePage>
                           const SizedBox(width: 10),
                           Expanded(
                             child: DropdownButton<String>(
+                              key: Key('sortBy'),
                               value: _sortOption,
                               isExpanded: true,
                               items: const [

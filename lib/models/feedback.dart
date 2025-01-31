@@ -58,7 +58,7 @@ class CompanyFeedbackModel {
     );
   }
 
-  // Fetch all feedback for a specific company
+  // Fetch all feedback for a specific company ordered by date
   static Future<List<CompanyFeedbackModel>> fetchFeedbackForCompany(String internshipId) async {
     try {
       final querySnapshot = await FirebaseFirestore.instance
@@ -76,6 +76,8 @@ class CompanyFeedbackModel {
     }
   }
 }
+
+// SAME CODE AS BEFORE (ALMOST) BUT ADAPTED TO WORK ALSO FOR STUDENT'S FEEDBACK
 
 class StudentFeedbackModel {
   final String internshipId;
@@ -96,7 +98,7 @@ class StudentFeedbackModel {
     required this.date,
   });
 
-  //convert FeedbackStudentModel to a map for Firestore
+  //convert FeedbackStudentModel to a map in Json for Firestore
   Map<String, dynamic> toMap() {
     return {
       'internshipId': internshipId,

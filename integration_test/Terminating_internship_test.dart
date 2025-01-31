@@ -52,6 +52,7 @@ void main() {
       expect(find.byType(CompanyHomePage), findsOneWidget);
       await Future.delayed(Duration(seconds: 2));
 
+      // find the right test internship.
       bool found = false;
       int maxScrollAttempts = 20;
       int scrollAttempts = 0;
@@ -104,6 +105,7 @@ void main() {
       await tester.tap(terminate);
       await Future.delayed(Duration(seconds: 4));
 
+      //CLEAN UP FIREBASE
       FirebaseFirestore.instance
           .collection('internships')
           .doc("psNGneYcFYhGvLgBNdW8")
@@ -125,6 +127,7 @@ void main() {
       });
     });
 
+    // basically the same test but from student's perspective
     testWidgets('Terminating internship from student profile', (tester) async {
       //load the main app
       await tester.pumpWidget(MyApp(user: null,));
@@ -194,6 +197,7 @@ void main() {
       await tester.tap(terminate);
       await Future.delayed(Duration(seconds: 4));
 
+      //CLEAN UP FIREBASE
       FirebaseFirestore.instance
           .collection('internships')
           .doc("psNGneYcFYhGvLgBNdW8")

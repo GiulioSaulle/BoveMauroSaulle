@@ -13,7 +13,7 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   //group of tests for inviting a student to an internship
-  group('internship CV collection company interaction', () {
+  group('Student invitation to take part into an internship', () {
     //setup executed once to initialize Firebase
     setUpAll(() async {
       await Firebase.initializeApp(
@@ -22,7 +22,7 @@ void main() {
     });
 
     //test: verify navigation through internship creation and invitation process
-    testWidgets('Navigates through internship creation', (tester) async {
+    testWidgets('Student invitation to take part into an internship', (tester) async {
       //load the main app
       await tester.pumpWidget(MyApp(user: null,));
 
@@ -68,7 +68,7 @@ void main() {
       await tester.tap(matchedInternshipTile);
       await tester.pumpAndSettle();
 
-      //select a student from the list
+      //select a random student from the list
       final studentIcon = find.byIcon(Icons.person).first;
       await tester.tap(studentIcon);
       await tester.pumpAndSettle();
@@ -92,32 +92,32 @@ void main() {
       await tester.pumpAndSettle();
       await Future.delayed(Duration(seconds: 2));
 
-      // 1. Find the first “CVcollection” text
+      //  Find the first “CVcollection” text
       final cvCollectionFinder = find.text('CVcollection').first;
       expect(cvCollectionFinder, findsOneWidget);
 
-      // 2. Get its parent (e.g. ListTile or Row) so we can look for the
+      // Get its parent (e.g. ListTile or Row) so we can look for the
       //    corresponding “Internship Title” text in the same row/tile.
       final parentListTile = find.ancestor(
         of: cvCollectionFinder,
         matching: find.byType(ListTile), // or Row, Column, etc.
       ).first;
 
-      // 3. From that parent, find the “Internship Title”
+      //  From that parent, find the “Internship Title”
       final internshipTitleFinder = find.descendant(
         of: parentListTile,
         matching: find.text('InternshipCVcollection'),
       );
       expect(internshipTitleFinder, findsOneWidget);
 
-      // 4. Extract its actual string
+      // Extract its actual string
       final internshipTitleWidget = tester.widget<Text>(internshipTitleFinder);
       final internshipTitleString = internshipTitleWidget.data;
 
       // Now you have the internship title stored:
       print('Internship title is: $internshipTitleString');
 
-      // 5. Tap on the CVcollection text
+      //  Tap on the CVcollection text
       await tester.tap(cvCollectionFinder);
       await tester.pumpAndSettle();
       await Future.delayed(Duration(seconds: 2));

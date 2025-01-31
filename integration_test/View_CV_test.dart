@@ -11,7 +11,7 @@ import 'package:swe2/screens/internship/internship_company/internship_creation.d
 
 
 // Test that the CV can be seen from the app.
-// PRECONDITION: user Giulietta Saulla exists
+// PRECONDITION: user Giulio Saulle exists
 // FURTHER PRECOND: user Giulietta Saulla has also a CV in the respective section.
 // while this other precondition is not necessarily needed for the test to pass
 // it could be better to see a case where the CV is present rather than having a case where
@@ -32,7 +32,7 @@ void main() {
     });
 
 
-    testWidgets('Navigates through internship creation', (tester) async {
+    testWidgets('See CV if present', (tester) async {
       //load the main app
       await tester.pumpWidget(MyApp(user: null,));
 
@@ -98,6 +98,7 @@ void main() {
       await tester.pumpAndSettle();
       await Future.delayed(Duration(seconds: 2));
 
+      // assure View Cv is there and no unexpected errors occurs when touching View CV button
       final viewCV = find.text('View CV');
       expect(viewCV, findsOneWidget);
       await tester.tap(viewCV);

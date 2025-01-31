@@ -16,7 +16,8 @@ import 'package:swe2/screens/details/student_details.dart';
 
 //lists builder for the homepage
 //lists selected through tiles
-Widget buildInternshipList({required List<Internship> internships, required String searchQuery, required ScrollController scrollController, required BuildContext context, required String source,  required String studentId, VoidCallback? onRefresh}) {
+//it is able to refresh when needed (eg: when a new internship gets posted)
+Widget buildInternshipList({required List<Internship> internships, required String searchQuery, required ScrollController scrollController, required BuildContext context, required String source,  required String studentId, VoidCallback? onRefresh }) {
   final filteredInternships = internships.where((internship) {
     final title = internship.title.toLowerCase();
     final description = internship.description.toLowerCase();
@@ -163,7 +164,6 @@ Widget buildStudentList({ required List<Student> students, required String searc
       return StudentTile(
         student: student,
         onTap: () {
-          //if(source == "company_homepage"){
             Navigator.push(
               context,
               MaterialPageRoute(
@@ -174,7 +174,6 @@ Widget buildStudentList({ required List<Student> students, required String searc
                 ),
               ),
             );
-          //}
         },
       );
     },

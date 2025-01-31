@@ -68,12 +68,13 @@ Widget customDrawer(BuildContext context, Company company) {
               ),
             ),
             //homepage
+            // now it begins the list of all the possible options of the company from the drawer
             ListTile(
               leading: const Icon(Icons.home),
               title: const Text('Home'),
-              onTap: () => Navigator.pushReplacement(
+              onTap: () => Navigator.pushReplacement(  // on tap push another page into the navigation stack
                 context,
-                MaterialPageRoute(
+                MaterialPageRoute( //Material page route redirect to the correct page
                   builder: (context) => CompanyHomePage(company: company),
                 ),
               ),
@@ -84,6 +85,7 @@ Widget customDrawer(BuildContext context, Company company) {
                 children: [
                   const Icon(Icons.notifications),
                   if (hasUnreadMessages)
+                    // if the user has new messages the app will tell you that from the drawer
                     const Positioned(
                       right: 0,
                       child: CircleAvatar(
@@ -94,7 +96,7 @@ Widget customDrawer(BuildContext context, Company company) {
                 ],
               ),
               title: const Text('Notifications'),
-              onTap: () => Navigator.pushReplacement(
+              onTap: () => Navigator.pushReplacement( // on tap push another page into the navigation stack
                 context,
                 MaterialPageRoute(
                   builder: (context) =>
@@ -119,7 +121,7 @@ Widget customDrawer(BuildContext context, Company company) {
               leading: const Icon(Icons.work),
               title: const Text('Create Internship'),
               onTap: () {
-                Navigator.push(
+                Navigator.push( 
                   context,
                   MaterialPageRoute(
                       builder: (context) =>

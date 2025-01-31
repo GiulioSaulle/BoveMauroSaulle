@@ -66,6 +66,9 @@ Widget customDrawer(BuildContext context, University university) {
               ),
             ),
             //homepage
+            // now it begins the posssible options from the drawer of the university.
+            // function and their scope are explained better in the company drawer
+            // and at the end this is very similar to company drawer
             ListTile(
               leading: const Icon(Icons.home),
               title: const Text('Home'),

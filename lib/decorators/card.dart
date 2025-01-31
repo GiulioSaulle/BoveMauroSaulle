@@ -10,11 +10,16 @@ import '../services/utility_functions.dart';
 // if not handled this error can cause the card to not render
 
 //build card for student feedback with ratings and notes.
+
+/// Builds a widget to display student feedback.
+///
+/// [feedback] contains the specific feedback model to update some attribute of it
+/// [studentFeedback] represents the full list of feedback items
 Widget buildStudentFeedbackCard(
     {required StudentFeedbackModel feedback, required studentFeedback}) {
-  print("Feedback data: ${studentFeedback.length}");
+  print("Feedback data: ${studentFeedback.length}"); // print length for debugging
   return Card(
-    margin: const EdgeInsets.symmetric(vertical: 8),
+    margin: const EdgeInsets.symmetric(vertical: 8), //graphical setting of margin
     child: ListTile(
       title: Text(
         formatDate(feedback.date),
@@ -67,6 +72,11 @@ Widget buildStudentFeedbackCard(
     ),
   );
 }
+
+/// Builds a widget to display company feedback on internship to complete.
+///
+/// [feedback] contains the specific feedback model to update some attribute of it
+/// [companyFeedback] represents the full list of feedback items
 
 //build card for company feedback
 Widget buildCompanyFeedbackCard(
@@ -128,8 +138,9 @@ Widget buildCompanyFeedbackCard(
 }
 
 //build card for evaluation of the interview. With this kind of card companies
-//can evaluate how the interview of a student went for then retrieving the student
-//sorted (best evaluation first) to select the right candidate to hire.
+//can evaluate how the interview of a student went. Then companies can
+// retrieve the student and their evaluation
+// sorted (best evaluation first) to select the right candidate to hire.
 Widget buildEvaluationCards(List<InterviewEvaluation> evaluations) {
   return ListView.builder(
     itemCount: evaluations.length,
@@ -140,7 +151,7 @@ Widget buildEvaluationCards(List<InterviewEvaluation> evaluations) {
         child: Padding(
           padding: const EdgeInsets.all(16.0),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.start, // Aligns children widget to the left.
             children: [
               Text(
                 'Note: ${evaluation.note}',

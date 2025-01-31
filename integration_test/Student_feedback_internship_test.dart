@@ -29,7 +29,7 @@ void main() {
       );
     });
 
-    testWidgets('Student gives feedback, verified by company and university', (tester) async {
+    testWidgets('Student gives feedback, verified by university', (tester) async {
       //load the main app
       await tester.pumpWidget(MyApp(user: null,));
 
@@ -57,6 +57,9 @@ void main() {
       expect(find.byType(StudentHomePage), findsOneWidget);
 
 
+      // find right internship to give comment. In this case we tested the fact that also in
+      // a internship that's completed we can submit feedback. (from RASD and DD we can submit
+      // feedbacks on an internship that's completed before it gets archieved)
       bool found = false;
       int maxScrollAttempts = 20;
       int scrollAttempts = 0;
@@ -153,6 +156,9 @@ void main() {
       await Future.delayed(Duration(seconds: 2));
 
 
+
+      // enter as the uni to see if the feedback appears on the notification section of
+      // the university
       final emailField2 = find.byType(TextField).at(0);
       final passwordField2 = find.byType(TextField).at(1);
       final loginButton2 = find.byType(ElevatedButton);
