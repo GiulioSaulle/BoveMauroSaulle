@@ -10,7 +10,8 @@ import '../../models/internship.dart';
 import '../../services/notification_services/notification.dart';
 import 'package:flutter_pdfview/flutter_pdfview.dart';
 import 'package:path_provider/path_provider.dart';
-import 'dart:html' as html;
+import '../../services/web_helper/web_helper_stub.dart'
+if (dart.library.html) '../../services/web_helper/web_helper.dart';
 
 //this is the detail page to visualize info about students
 class StudentDetailPage extends StatefulWidget {
@@ -399,7 +400,7 @@ class _PdfViewerScreenState extends State<PdfViewerScreen> {
     try {
       if (kIsWeb) {
         //Web
-        html.window.open(widget.pdfUrl, "_blank");
+        WebHelper.openPdf(widget.pdfUrl);
         //close THIS page after download
         //NOT the pdf one
         Navigator.pop(context);

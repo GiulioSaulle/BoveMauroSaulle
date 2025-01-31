@@ -5,6 +5,7 @@ import '../../models/company.dart';
 import '../../models/internship.dart';
 import '../../services/utility_functions.dart';
 import '../internship/internship_student/internship_status_student.dart';
+import '../internship/internship_university/internship_monitor_uni.dart';
 
 //this explicits the detail page of the company
 //where a student can find Ongoing and
@@ -12,24 +13,35 @@ class CompanyDetailPage extends StatelessWidget {
   final Company company;
   final String source;
 
-  const CompanyDetailPage({super.key, required this.company, required this.source});
+  const CompanyDetailPage(
+      {super.key, required this.company, required this.source});
 
   //fetch internships using model company existing method
   //then filter it by rules:
   //generic students can only see CVCollection internships
   //the student with matching id can se also Interviewing and Ongoing internships
   Future<List<Internship>> _fetchInternships() async {
-    List<Internship> companyInternships = await Internship.getByCompany(company.uid);
+    List<Internship> companyInternships =
+        await Internship.getByCompany(company.uid);
 
     if (source == "student_homepage") {
-      List<Internship> filteredInternships = companyInternships.where(
-              (internship) => internship.status == 'CVcollection').toList();
+      List<Internship> filteredInternships = companyInternships
+          .where((internship) => internship.status == 'CVcollection')
+          .toList();
       print(filteredInternships);
       //add ongoing internship of the current student
-      filteredInternships.add(companyInternships.where(
-              (internship) => internship.status == 'Ongoing' && internship.employee == getCurrentUserId()).toList().first);
+      filteredInternships.add(companyInternships
+          .where((internship) =>
+              internship.status == 'Ongoing' &&
+              internship.employee == getCurrentUserId())
+          .toList()
+          .first);
       //add Interviewing internships of the current user
-      filteredInternships.addAll(companyInternships.where((internship) => internship.status == 'Interviewing' && internship.employee == getCurrentUserId()).toList());
+      filteredInternships.addAll(companyInternships
+          .where((internship) =>
+              internship.status == 'Interviewing' &&
+              internship.employee == getCurrentUserId())
+          .toList());
       return filteredInternships;
     }
     return companyInternships;
@@ -80,9 +92,9 @@ class CompanyDetailPage extends StatelessWidget {
                   if (snapshot.connectionState == ConnectionState.waiting) {
                     return const Center(child: CircularProgressIndicator());
                   } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                    return const Center(child: Text('No internships available.'));
+                    return const Center(
+                        child: Text('No internships available.'));
                   }
-
 
                   final internships = snapshot.data!;
                   //build the internships list
@@ -92,9 +104,11 @@ class CompanyDetailPage extends StatelessWidget {
                       final internship = internships[index];
                       //uses existing tiles method to show the internships tiles
                       return InternshipTile(
-                        internship: internship,
-                          onTap: () {
+                          internship: internship,
+                          onTap: () async {
+                            bool isStudent = await currentUserIsStudent();
                             //logic to redirect correctly
+                            if (isStudent) {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
@@ -104,7 +118,17 @@ class CompanyDetailPage extends StatelessWidget {
                                 ),
                               );
                             }
-                        );
+                            else {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => universityInternshipMonitor(
+                                      internship: internship),
+                                ),
+                              );
+
+                            }
+                          });
                     },
                   );
                 },

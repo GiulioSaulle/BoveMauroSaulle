@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:swe2/services/loading_page.dart';
-import '../../services/auth_service.dart';
 import '../registration/signup.dart';
 
 bool _obscurePassword = true; // State to toggle password visibility
@@ -12,9 +11,8 @@ bool _obscurePassword = true; // State to toggle password visibility
 //regulates the sign in of the user, permitting to access via mail and password
 //permits also to access the sign up selection page for different type of user
 class SignIn extends StatefulWidget {
-  final AuthService authService;
 
-  SignIn({super.key, AuthService? authService}): authService=authService??AuthService();
+  const SignIn({super.key});
 
   @override
   _SignInState createState() => _SignInState();
@@ -50,7 +48,7 @@ class _SignInState extends State<SignIn> {
       // Navigate to the next screen
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (context) => LoadingPage(authService: widget.authService,)),
+        MaterialPageRoute(builder: (context) => LoadingPage()),
       );
     } on FirebaseAuthException catch (e) {
       //error handling from firebase auth function

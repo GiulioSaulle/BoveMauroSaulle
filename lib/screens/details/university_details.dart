@@ -5,7 +5,6 @@ import '../../decorators/webpage.dart';
 import '../../models/student.dart';
 import '../../models/university.dart';
 import '../../decorators/tiles.dart';
-import '../../services/firestore_service.dart';
 
 //details for university
 class UniversityDetailPage extends StatelessWidget {
