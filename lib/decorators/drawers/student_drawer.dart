@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../../screens/authentication/signin.dart';
+import '../../screens/bug_report.dart';
 import '../../screens/home/student_homepage.dart';
 import '../../screens/info/student_info.dart';
 import '../../models/student.dart';
@@ -134,6 +135,15 @@ Widget customDrawer(BuildContext context, Student student) {
                 );
               },
             ),
+            ListTile(
+              leading: const Icon(Icons.bug_report),
+              title: const Text('Report a Bug'),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const BugReportPage(),
+                ),
+              ),            ),
           ],
         );
       },

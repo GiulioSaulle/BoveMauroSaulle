@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../../screens/authentication/signin.dart';
+import '../../screens/bug_report.dart';
 import '../../screens/home/university_homepage.dart';
 import '../../screens/info/university_info.dart';
 import '../../models/university.dart';
@@ -48,7 +49,9 @@ Widget customDrawer(BuildContext context, University university) {
                       child: Align(
                         alignment: Alignment.bottomCenter,
                         child: Text(
-                          university.name.isNotEmpty ? university.name : 'Company Name',
+                          university.name.isNotEmpty
+                              ? university.name
+                              : 'Company Name',
                           style: const TextStyle(
                             color: Color(0xFF040C37),
                             fontSize: 20, // Larger font size
@@ -69,7 +72,8 @@ Widget customDrawer(BuildContext context, University university) {
               onTap: () => Navigator.pushReplacement(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => UniversityHomePage(university: university),
+                  builder: (context) =>
+                      UniversityHomePage(university: university),
                 ),
               ),
             ),
@@ -123,6 +127,16 @@ Widget customDrawer(BuildContext context, University university) {
                   (Route<dynamic> route) => false,
                 );
               },
+            ),
+            ListTile(
+              leading: const Icon(Icons.bug_report),
+              title: const Text('Report a Bug'),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const BugReportPage(),
+                ),
+              ),
             ),
           ],
         );
