@@ -20,7 +20,7 @@ import 'package:swe2/screens/internship/internship_company/internship_creation.d
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  group('internship creation', () {
+  group('internship review and hiring', () {
     late String uid1;
     late String uid2;
     setUpAll(() async {
@@ -31,6 +31,7 @@ void main() {
       QuerySnapshot<Map<String, dynamic>> querySnapshot =
       await FirebaseFirestore.instance.collection('test_var').get();
 
+      // take the values of the 2 students that needs to be reinserted for testing.
       for (var doc in querySnapshot.docs) {
         Map<String, dynamic> data = doc.data();
         if (data.containsKey('uid1')) {
@@ -46,9 +47,10 @@ void main() {
     });
 
 
-    testWidgets('Navigates through internship creation', (tester) async {
+    testWidgets('Company review some student, reject one and hire another one', (tester) async {
       await tester.pumpWidget(MyApp(user: null,));
 
+      //login as ussual test company
       final emailField = find.byType(TextField).at(0);
       final passwordField = find.byType(TextField).at(1);
       final loginButton = find.byType(ElevatedButton);
@@ -66,19 +68,19 @@ void main() {
       await Future.delayed(Duration(seconds: 5));
       expect(find.byType(CompanyHomePage), findsOneWidget);
 
+      // find right internship in interviewing that we use for testing purpose.
       bool found = false;
       int maxScrollAttempts = 20;
       int scrollAttempts = 0;
 
       while (!found && scrollAttempts < maxScrollAttempts) {
         final InternshipInterviewingFinder = find.text("InternshipInterviewing");
-
         try {
           InternshipInterviewingFinder.evaluate().firstWhere(
                 (element) => (element.widget as Text).data == "InternshipInterviewing",
             orElse: () => throw Exception(),
           );
-          found = true; // Fixed variable name from 'found' to 'found2'
+          found = true;
         } catch (_) {
           await tester.drag(find.byType(Scrollable).at(0), const Offset(0, -400));
           await tester.pumpAndSettle();
@@ -87,12 +89,13 @@ void main() {
       }
 
 
+      // localize the item and click
       final elementWithInternshipInterviewing = find.descendant(
         of: find.byType(InternshipTile),
         matching: find.text('InternshipInterviewing'),
       );
 
-      //update db for user finding
+      //assure db is updated for user finding
       FirebaseFirestore.instance
           .collection('internships')
           .doc("UgunhMVITiIw1lLz4QwQ")
@@ -103,9 +106,11 @@ void main() {
       await tester.pumpAndSettle();
       await Future.delayed(Duration(seconds: 2));
 
+      // scroll down
       await tester.drag(find.byType(Scrollable).at(0), const Offset(0, -300));
       await Future.delayed(Duration(seconds: 2));
 
+      // find first student and give a feedback for his interview happened outside the system
       var interview = find.text('Interview').first;
       expect(interview, findsOneWidget);
       await tester.tap(interview);
@@ -140,7 +145,7 @@ void main() {
         var ratingBarFinder = ratingBars.at(i);
         expect(ratingBarFinder, findsOneWidget);
 
-        // Get the position and size of the RatingBar
+        //Get the position and size of the RatingBar
         final ratingBarRect = tester.getRect(ratingBarFinder);
 
         //calculate the tap position for the desired rating
@@ -200,7 +205,7 @@ void main() {
       //remove the "Email: " prefix
       final email = emailText.replaceFirst('Email: ', '');
 
-      // Now you can use the email variable later in your test
+      // Now we can use the email variable later in your test
       print('Extracted Email: $email');
 
       late Future<Student> student;
@@ -226,6 +231,7 @@ void main() {
       await tester.pumpAndSettle();
 
 
+      // return back and simulate a little bit of time and then return back and hire a candidate
       bool found2 = false;
       int maxScrollAttempts2 = 20;
       int scrollAttempts2 = 0;
@@ -238,7 +244,7 @@ void main() {
                 (element) => (element.widget as Text).data == "InternshipInterviewing",
             orElse: () => throw Exception(),
           );
-          found2 = true; // Fixed variable name from 'found' to 'found2'
+          found2 = true;
         } catch (_) {
           await tester.drag(find.byType(Scrollable).at(0), const Offset(0, -400));
           await tester.pumpAndSettle();
@@ -362,6 +368,7 @@ void main() {
 
       await Future.delayed(Duration(seconds: 5));
 
+      //make sure also to update the status after emptying the employee field.
       FirebaseFirestore.instance
           .collection('internships')
           .doc("UgunhMVITiIw1lLz4QwQ")

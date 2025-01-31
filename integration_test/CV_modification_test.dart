@@ -72,8 +72,9 @@ void main() {
       await tester.tap(AddExperience.first);
       await tester.pumpAndSettle();
       await Future.delayed(Duration(seconds: 1));
-      FocusManager.instance.primaryFocus?.unfocus();
+      FocusManager.instance.primaryFocus?.unfocus(); // to remove keyboard out of the way
 
+      //scroll down
       await tester.drag(find.byType(MaterialApp), const Offset(0.0, -200),);
       await Future.delayed(Duration(seconds: 2));
 
@@ -88,6 +89,7 @@ void main() {
       await Future.delayed(Duration(seconds: 1));
       FocusManager.instance.primaryFocus?.unfocus();
 
+      // scroll down
       await tester.drag(find.byType(MaterialApp), const Offset(0.0, -300),);
       await Future.delayed(Duration(seconds: 2));
 
@@ -103,6 +105,7 @@ void main() {
       FocusManager.instance.primaryFocus?.unfocus();
       await Future.delayed(Duration(seconds: 2));
 
+      // scroll down
       await tester.drag(find.byType(MaterialApp), const Offset(0.0, -200),);
       await Future.delayed(Duration(seconds: 2));
 
@@ -114,32 +117,32 @@ void main() {
       await Future.delayed(Duration(seconds: 1));
 
       //  Exit Modify CV using hamburger menu
-      // Reopen navigation drawer
       final menuIcon2 = find.byIcon(Icons.menu);
       await tester.tap(menuIcon2);
       await tester.pumpAndSettle();
       await Future.delayed(Duration(seconds: 2));
 
 
-      // Tap Modify CV again to exit
+      // Tap on home to exit page
       final homeButton = find.text('Home');
       await tester.tap(homeButton);
       await tester.pumpAndSettle();
       await Future.delayed(Duration(seconds: 2));
 
+      // reopen menu
       final menuIcon3 = find.byIcon(Icons.menu);
       await tester.tap(menuIcon3);
       await tester.pumpAndSettle();
       await Future.delayed(Duration(seconds: 2));
 
 
-      // Tap Modify CV again to exit
+      // Tap Modify CV again to check modifications applied
       final modifyCVButton = find.text('Modify CV');
       await tester.tap(modifyCVButton);
       await tester.pumpAndSettle();
       await Future.delayed(Duration(seconds: 2));
 
-      // 2. Scroll and verify added text with retry mechanism
+      // Scroll and verify added text
       final textsToFind = [
         '- Experience in C',
         '- Packet tracer',
@@ -154,7 +157,7 @@ void main() {
         for (int attempt = 0; attempt < maxScrollAttempts; attempt++) {
           await tester.pumpAndSettle();
 
-          // Check if text is visible
+          // Check if some text of the ones to find is visible
           if (find.text(text).evaluate().isNotEmpty) {
             textFound = true;
             break;
@@ -170,7 +173,6 @@ void main() {
       }
 
       // Cleanup  data
-      // Add this at the END of your test
       try {
         final studentDocRef = FirebaseFirestore.instance
             .collection('student')

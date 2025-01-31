@@ -48,6 +48,7 @@ void main() {
       await Future.delayed(Duration(seconds: 5));
       expect(find.byType(CompanyHomePage), findsOneWidget);
 
+      // search for the internship test called "InternshipCVcollection".
       bool found = false;
       int maxScrollAttempts = 20;
       int scrollAttempts = 0;
@@ -74,6 +75,7 @@ void main() {
         matching: find.text('InternshipCVcollection'),
       );
 
+      // tap on that internship
       expect(element, findsAny);
       await tester.tap(element.first);
       await tester.pumpAndSettle();
@@ -83,11 +85,12 @@ void main() {
       final statusPageFinder = find.byType(CompanyInternshipStatus);
       expect(statusPageFinder, findsOneWidget);
 
-      //retrieve the internshipId from the widget
+      //retrieve the internshipId from the widget (although technically we already have it)
       final statusPageWidget = tester.widget<CompanyInternshipStatus>(statusPageFinder);
       final internshipId = statusPageWidget.internship.id;
 
       //verify the description field
+      //verifying it's our internship that we added for testing purpose.
       var description = find.byType(Text).at(7);
       print(description);
       var descriptionWidget = tester.widget<Text>(description);

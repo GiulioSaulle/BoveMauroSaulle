@@ -22,7 +22,7 @@ void main() {
       );
     });
 
-    testWidgets('Navigates through internship creation', (tester) async {
+    testWidgets('Create new internship setting pseudo/random values', (tester) async {
       //load the main app
       await tester.pumpWidget(MyApp(user: null,));
 
@@ -190,20 +190,24 @@ void main() {
       await tester.tap(createButton);
       await tester.pumpAndSettle();
 
-
+      //CLEAN UP STEP: from now on we find the newly added internship and we verify we can
+      //delete it (since it is in the CV collection). According to RASD and DD this is possible
+      //and this lets us also clean up the db in order to avoid having a milion copies of the
+      //same mock up internship if this test is run multiple times.
       bool found = false;
       int maxScrollAttempts = 20;
       int scrollAttempts = 0;
 
       while (!found && scrollAttempts < maxScrollAttempts) {
-        final InternshipOngoingFinder = find.text("Internship Title");
-
+        final InternshipOngoingFinder = find.text("Internship Title"); // name of the newly added Internship
+        // We do not consider the case in which tester add another internship at informatics with the same
+        // name but seems a bit excessive.
         try {
           InternshipOngoingFinder.evaluate().firstWhere(
                 (element) => (element.widget as Text).data == "Internship Title",
             orElse: () => throw Exception(),
           );
-          found = true; // Fixed variable name from 'found' to 'found2'
+          found = true;
         } catch (_) {
           await tester.drag(find.byType(Scrollable).at(0), const Offset(0, -400));
           await tester.pumpAndSettle();
@@ -222,6 +226,7 @@ void main() {
       await tester.pumpAndSettle();
       await Future.delayed(const Duration(seconds: 2));
 
+      //after having found the newly added internship we delete it.
       final delete = find.byIcon(Icons.delete);
       await tester.tap(delete);
       await tester.pumpAndSettle();

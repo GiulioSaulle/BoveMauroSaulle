@@ -203,7 +203,7 @@ void main() {
           final data = docSnapshot.data();
           if (data?['status'] != "Ongoing") {
             FirebaseFirestore.instance
-                .collection('Ongoing')
+                .collection('internships')
                 .doc("psNGneYcFYhGvLgBNdW8")
                 .update({'status': "Ongoing"});
           } else {
