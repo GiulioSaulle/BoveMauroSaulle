@@ -14,6 +14,9 @@ class _BugReportPageState extends State<BugReportPage> {
 
   @override
   Widget build(BuildContext context) {
+    double screenWidth = MediaQuery.of(context).size.width;
+    double imageRadius = screenWidth * 0.13;
+
     return Scaffold(
       appBar: AppBar(title: const Text("Report a Bug"), centerTitle: true),
       body: Padding(
@@ -21,21 +24,24 @@ class _BugReportPageState extends State<BugReportPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            const Text(
-              "Thank you by the team!",
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 20),
             //team images
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                _bugTypeIcon("images/AlloyMan.jpg"),
-                _bugTypeIcon("images/Allnighter.jpg"),
-                _bugTypeIcon("images/Areosol.jpg"),
+                _bugTypeIcon("images/AlloyMan.jpg", imageRadius),
+                _bugTypeIcon("images/Allnighter.jpg", imageRadius),
+                _bugTypeIcon("images/Areosol.jpg", imageRadius),
               ],
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 10),
+
+            const Text(
+              "Thank you by the team!",
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+
+            const SizedBox(height: 30),
 
             //bug description input field
             TextField(
@@ -73,11 +79,11 @@ class _BugReportPageState extends State<BugReportPage> {
   }
 
   //bug type icon widget
-  Widget _bugTypeIcon(String assetPath) {
+  Widget _bugTypeIcon(String assetPath, double radius) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8.0),
       child: CircleAvatar(
-        radius: 50,
+        radius: radius,
         backgroundImage: AssetImage(assetPath),
       ),
     );
