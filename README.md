@@ -80,13 +80,22 @@
         <li><strong>Implementation, Integration, and Test Plan</strong>: Steps for implementing and testing components.</li>
         <li><strong>Effort Spent</strong>: Hours worked by each group member.</li>
     </ol>
-    <h2>Project Schedule</h2>
+    <h2>Deliverables position and info</h2>
     <p>
       Integrations with overleaf and github led to having only one person to appear as the committer one, to get actual 
       informations about the history of the document, here are the links to the projects (check the upper-right field "History"):
       <ul>
         <li><strong>RASD & DD</strong>: https://www.overleaf.com/1472287554nrwjqpsxbzbj#85c3eb</li>
+        <li><strong>ITD & ATD</strong>: https://www.overleaf.com/1472287554nrwjqpsxbzbj#85c3eb</li>
       </ul>
+    </p>
+    <p>
+        To better organize the working environment, the implemented code has a dedicated branch where the code can be pulled directly into the IDE.
+        To see a DEMO of our app you can see the delivery folder APK or use the following link:
+        <ul>
+        <li><strong>Implementation code</strong>: is in the branch implementation</li>
+        <li><strong>Web release</strong>: https://sandc-a6d1a.firebaseapp.com/</li>
+        </ul>
     </p>
       <h2>License</h2>
     <p>
