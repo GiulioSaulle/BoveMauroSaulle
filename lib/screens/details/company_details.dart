@@ -19,7 +19,7 @@ class CompanyDetailPage extends StatelessWidget {
   //fetch internships using model company existing method
   //then filter it by rules:
   //generic students can only see CVCollection internships
-  //the student with matching id can se also Interviewing and Ongoing internships
+  //the student with matching id can se also Interviewing, Ongoing and completed internships
   Future<List<Internship>> _fetchInternships() async {
     List<Internship> companyInternships =
         await Internship.getByCompany(company.uid);
@@ -90,13 +90,13 @@ class CompanyDetailPage extends StatelessWidget {
                   //handle errors in the snapshot
                   print("snapshot ${snapshot.data}");
                   if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const Center(child: CircularProgressIndicator()); // loading data.
                   } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
                     return const Center(
                         child: Text('No internships available.'));
                   }
 
-                  final internships = snapshot.data!;
+                  final internships = snapshot.data!; // (! is the null assert operator)
                   //build the internships list
                   return ListView.builder(
                     itemCount: internships.length,
@@ -107,6 +107,8 @@ class CompanyDetailPage extends StatelessWidget {
                           internship: internship,
                           onTap: () async {
                             bool isStudent = await currentUserIsStudent();
+                            // Page of the internship changes a little if you are a student
+                            // since you need to be able to apply.
                             //logic to redirect correctly
                             if (isStudent) {
                               Navigator.push(

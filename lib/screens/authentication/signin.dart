@@ -12,7 +12,7 @@ bool _obscurePassword = true; // State to toggle password visibility
 //permits also to access the sign up selection page for different type of user
 class SignIn extends StatefulWidget {
 
-  const SignIn({super.key});
+  const SignIn({super.key}); // a concise way to define a constant constructor for the SignIn widget
 
   @override
   _SignInState createState() => _SignInState();

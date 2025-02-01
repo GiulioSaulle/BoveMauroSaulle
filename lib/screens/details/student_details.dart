@@ -16,7 +16,7 @@ if (dart.library.html) '../../services/web_helper/web_helper.dart';
 //this is the detail page to visualize info about students
 class StudentDetailPage extends StatefulWidget {
   final String studentId;
-  final String? source;
+  final String? source; // source can be nullable
   final String companyId;
 
   const StudentDetailPage(
@@ -45,7 +45,8 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
     isUniversity = currentUserIsUniversity();
   }
 
-  //fetch and show the list of internships to invite the student
+  //fetch and show the list of internships to invite the selected student.
+  //(functionality avaible just for company)
   Future<void> _showInternshipList(BuildContext context) async {
     //internships of the company
     List<Internship> internships =
