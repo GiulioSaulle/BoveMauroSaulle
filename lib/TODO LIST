@@ -4,20 +4,7 @@ TODO:
 
 ALL TEST PASSES
 92% files
-78% lines
-
-X signup as a new company
-X signup as a new university
-Student_apply_test.dart
-X Student Apply Integration Test
-
-X Feedback Process Test
-
-
-TODO ADDITIONAL:
-    - foto dello studente :-)
-
-
+80% lines
 
 NOTES:
     - functions like in notification, that are similar for types of users, can be used with decorator

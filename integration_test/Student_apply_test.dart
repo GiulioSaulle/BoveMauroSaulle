@@ -93,6 +93,7 @@ void main() {
             await tester.pumpAndSettle();
             await Future.delayed(Duration(seconds: 3));
           }
+          await tester.pumpAndSettle();
 
           //apply for the internship
           final applyButton = find.text('Apply');
