@@ -10,7 +10,6 @@ import 'package:swe2/screens/home/university_homepage.dart';
 import 'package:swe2/screens/home/student_homepage.dart';
 import 'package:swe2/screens/authentication/signin.dart';
 import 'package:swe2/models/student.dart';
-import 'package:swe2/services/notification_services/messaging_service.dart';
 
 //this loading page is needed to differentiate between student/company/university type of user.
 //this is a common page to fetch the main page of the app (homepage) of every entity, being called
@@ -29,7 +28,6 @@ class LoadingPage extends StatefulWidget {
 //this uses the auth option of fireauth to create an authenticated user
 //also create a corresponding insance in the DB as a Doc with the same id as the user id
 class _LoadingPageState extends State<LoadingPage> {
-  late final MessagingService _messagingService = FirebaseMessagingService();
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 

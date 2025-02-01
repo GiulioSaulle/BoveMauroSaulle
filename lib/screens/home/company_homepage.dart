@@ -168,6 +168,7 @@ class _CompanyHomePageState extends State<CompanyHomePage>
                           const SizedBox(width: 10),
                           Expanded(
                             child: DropdownButton<String>(
+                              key: Key('sortBy'),
                               value: _sortOption,
                               isExpanded: true,
                               // Allow dropdown to expand horizontally
@@ -216,6 +217,7 @@ class _CompanyHomePageState extends State<CompanyHomePage>
                                   )),
                               const SizedBox(width: 3),
                               Switch(
+                                key: Key('mySwitch'),
                                 value: _showMineOnly,
                                 onChanged: (value) {
                                   setState(() {

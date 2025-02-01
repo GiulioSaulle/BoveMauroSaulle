@@ -2,6 +2,10 @@ TODO:
     - refactor general code & commenting
     - finire testing robusti
 
+ALL TEST PASSES
+92% files
+78% lines
+
 X signup as a new company
 X signup as a new university
 Student_apply_test.dart

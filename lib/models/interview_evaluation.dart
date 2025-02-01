@@ -23,20 +23,6 @@ class InterviewEvaluation {
     required this.date,
   });
 
-  //convert FeedbackModel to a map for Firestore
-  Map<String, dynamic> toMap() {
-    return {
-      'studentId': studentId,
-      'internshipId': internshipId,
-      'note': note,
-      'communicationSkills': communicationSkills,
-      'technicalKnowledge': technicalKnowledge,
-      'problemSolving': problemSolving,
-      'culturalFit': culturalFit,
-      'date': date,
-    };
-  }
-
   //create an InterviewEvaluation object from Firestore data
   factory InterviewEvaluation.fromMap(Map<String, dynamic> data) {
     return InterviewEvaluation(
@@ -155,7 +141,7 @@ class InterviewEvaluation {
   }
 
 
-
+  //get previous evaluations for a specific student and internship
   static Future<List<InterviewEvaluation>> getPreviousEvaluations(
       String studentId) async {
     try {

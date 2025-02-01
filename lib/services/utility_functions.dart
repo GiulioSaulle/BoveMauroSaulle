@@ -2,36 +2,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:swe2/models/student.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../models/company.dart';
 import '../models/university.dart';
-
-class CustomTabBar extends StatelessWidget {
-  final TabController tabController;
-  final List<String> tabTitles;
-
-  const CustomTabBar({
-    super.key,
-    required this.tabController,
-    required this.tabTitles,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return TabBar(
-      controller: tabController,
-      indicator: BoxDecoration(
-        color: Colors.orange.withOpacity(0.2), // Highlight background color
-        borderRadius: BorderRadius.circular(10),
-      ),
-      tabs: tabTitles
-          .map((title) =>
-          Tab(
-            text: title,
-          ))
-          .toList(),
-    );
-  }
-}
 
 String formatDate(DateTime date) {
   String day = date.day.toString().padLeft(2, '0');
@@ -102,6 +75,21 @@ Future<void> cleanUp({
     print('Cleanup completed: User and Firestore document deleted.');
   } catch (e) {
     print('Error during cleanup: $e');
+  }
+}
+
+//function for email
+Future<void> sendBugReportEmail(String email, String bugMessage) async {
+  final Uri params = Uri(
+    scheme: 'mailto',
+    path: email,
+    query: 'subject=Bug Report&body=$bugMessage',
+  );
+
+  if (await canLaunchUrl(params)) {
+    await launchUrl(params);
+  } else {
+    print("could not launch email app.");
   }
 }
 

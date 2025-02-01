@@ -148,6 +148,7 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
     }
   }
 
+  //build the cv fields lists to show
   Widget _buildCvField(String title, dynamic content) {
     if (content == null || content.isEmpty) {
       return const SizedBox.shrink();

@@ -136,14 +136,14 @@ void main() {
       await tester.pumpAndSettle();
 
 
-      final arrowback = find.byIcon(Icons.arrow_back);
+      var arrowback = find.byIcon(Icons.arrow_back);
       await tester.tap(arrowback);
       await tester.pumpAndSettle();
       await Future.delayed(Duration(seconds: 2));
 
 
 
-      final menu = find.byIcon(Icons.menu);
+      var menu = find.byIcon(Icons.menu);
       await tester.tap(menu);
       await tester.pumpAndSettle();
       await Future.delayed(Duration(seconds: 2));
@@ -185,7 +185,7 @@ void main() {
                 (element) => (element.widget as Text).data == "InternshipCompleted",
             orElse: () => throw Exception(),
           );
-          found2 = true; // Fixed variable name from 'found' to 'found2'
+          found2 = true;
         } catch (_) {
           await tester.drag(find.byType(Scrollable).at(0), const Offset(0, -400));
           await tester.pumpAndSettle();
@@ -224,6 +224,31 @@ void main() {
 
 
       expect(elementWithComment, findsAny);
+
+      //now go back
+      arrowback = find.byIcon(Icons.arrow_back);
+      await tester.tap(arrowback);
+      await tester.pumpAndSettle();
+      await Future.delayed(Duration(seconds: 2));
+
+
+      menu = find.byIcon(Icons.menu);
+      await tester.tap(menu);
+      await tester.pumpAndSettle();
+      await Future.delayed(Duration(seconds: 2));
+
+      //logout as student
+      final notification = find.byIcon(Icons.notifications);
+      await tester.tap(notification);
+      await tester.pumpAndSettle();
+      await Future.delayed(Duration(seconds: 2));
+
+      // We verify if there is a notification which contains the word Student Feedback Received
+      // and the title of the internship for which this student has given feedback
+      final feedbackReceived = find.textContaining("Student Feedback Received");
+      final company = find.textContaining("InternshipCompleted");
+      expect(feedbackReceived, findsAny);
+      expect(company, findsAny);
 
       //Clean up
 

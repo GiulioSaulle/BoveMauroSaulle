@@ -135,7 +135,6 @@ class _UniversityHomePageState extends State<UniversityHomePage>
                           const SizedBox(width: 10),
                           Expanded(
                             child: DropdownButton<String>(
-                              key: Key('sortBy'),
                               value: _sortOption,
                               isExpanded: true,
                               items: const [
@@ -167,7 +166,6 @@ class _UniversityHomePageState extends State<UniversityHomePage>
                           const Text('Show Mine Only'),
                           const SizedBox(width: 3),
                           Switch(
-                            key: Key('mySwitch'),
                             value: _showMineOnly,
                             onChanged: (value) {
                               setState(() {

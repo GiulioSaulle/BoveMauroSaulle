@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:swe2/firebase_options.dart';
 import 'package:swe2/main.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:swe2/screens/home/company_homepage.dart';
 import 'package:swe2/screens/home/student_homepage.dart';
@@ -167,8 +166,6 @@ void main() {
       // Verify exact error message
       expect(find.text('The email address is badly formatted.'), findsOneWidget);
     });
-
-
 
   });
 }

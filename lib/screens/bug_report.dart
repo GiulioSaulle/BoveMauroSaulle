@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
-
+import '../services/utility_functions.dart';
 class BugReportPage extends StatefulWidget {
   const BugReportPage({super.key});
 
@@ -41,12 +40,12 @@ class _BugReportPageState extends State<BugReportPage> {
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
 
-            const SizedBox(height: 30),
+            const SizedBox(height: 20),
 
             //bug description input field
             TextField(
               controller: _bugController,
-              maxLines: 5,
+              maxLines: 3,
               decoration: const InputDecoration(
                 hintText: "Describe the bug",
                 border: OutlineInputBorder(),
@@ -59,7 +58,7 @@ class _BugReportPageState extends State<BugReportPage> {
               onPressed: () async {
                 String bugMessage = _bugController.text.trim();
                 if (bugMessage.isNotEmpty) {
-                  await _sendBugReportEmail(email, bugMessage);
+                  await sendBugReportEmail(email, bugMessage);
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(content: Text("Bug Report Sent Successfully!")),
                   );
@@ -87,20 +86,5 @@ class _BugReportPageState extends State<BugReportPage> {
         backgroundImage: AssetImage(assetPath),
       ),
     );
-  }
-
-  //function for email
-  Future<void> _sendBugReportEmail(String email, String bugMessage) async {
-    final Uri params = Uri(
-      scheme: 'mailto',
-      path: email,
-      query: 'subject=Bug Report&body=$bugMessage',
-    );
-
-    if (await canLaunchUrl(params)) {
-      await launchUrl(params);
-    } else {
-      print("could not launch email app.");
-    }
   }
 }

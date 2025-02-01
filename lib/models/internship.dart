@@ -265,27 +265,6 @@ class Internship {
     }
   }
 
-
-  //update terms on block.This can be done by company iff the internship is in CV collection state
-  Future<void> updateTerms(Map<String, dynamic> newTerms) async {
-    try {
-      await _firestore.collection('internships').doc(id).update({'terms': newTerms});
-      terms = newTerms;
-    } catch (e) {
-      throw Exception("Error updating terms: $e");
-    }
-  }
-
-  //update benefits on block.
-  Future<void> updateBenefits(Map<String, dynamic> newBenefits) async {
-    try {
-      await _firestore.collection('internships').doc(id).update({'benefits': newBenefits});
-      benefits = newBenefits;
-    } catch (e) {
-      throw Exception("Error updating benefits: $e");
-    }
-  }
-
   //retrieves a specific internship by ID
   static Future<Internship> getById(String id) async {
     try {
@@ -297,54 +276,6 @@ class Internship {
       }
     } catch (e) {
       throw Exception("Error fetching internship: $e");
-    }
-  }
-
-  //retrieves title of internship by ID
-  static Future<String> getTitleById(String id) async {
-    try {
-      DocumentSnapshot<Map<String, dynamic>> doc = await FirebaseFirestore.instance
-          .collection('internships')
-          .doc(id)
-          .get();
-
-      if (doc.exists) {
-        return doc.data()?['title'] ?? 'No Title';
-      } else {
-        throw Exception("Internship with ID $id does not exist");
-      }
-    } catch (e) {
-      throw Exception("Error fetching internship title: $e");
-    }
-  }
-
-  static Future<List<Internship>> getAll() async {
-    try {
-      QuerySnapshot snapshot = await FirebaseFirestore.instance.collection('internships').get();
-      return snapshot.docs.map((doc) => Internship.fromDocument(doc)).toList();
-    } catch (e) {
-      throw Exception("Error fetching internships: $e");
-    }
-  }
-
-  //retrieves internships where the `tasks` field matches one or more tasks
-  static Future<List<Internship>> getByTasks(List<String> tasks) async {
-    try {
-      Query query;
-      if (tasks.length == 1) {
-        query = FirebaseFirestore.instance
-            .collection('internships')
-            .where('tasks', arrayContains: tasks.first);
-      } else {
-        query = FirebaseFirestore.instance
-            .collection('internships')
-            .where('tasks', arrayContainsAny: tasks);
-      }
-
-      QuerySnapshot snapshot = await query.get();
-      return snapshot.docs.map((doc) => Internship.fromDocument(doc)).toList();
-    } catch (e) {
-      throw Exception("Error fetching internships by tasks: $e");
     }
   }
 
@@ -362,25 +293,6 @@ class Internship {
     }
   }
 
-  //get terms by block
-  Future<Map<String, dynamic>> getTerms() async {
-    try {
-      DocumentSnapshot doc = await _firestore.collection('internships').doc(id).get();
-      return (doc['terms'] as Map<String, dynamic>) ?? {};
-    } catch (e) {
-      throw Exception("Error fetching terms: $e");
-    }
-  }
-
-  //get benefits by block
-  Future<Map<String, dynamic>> getBenefits() async {
-    try {
-      DocumentSnapshot doc = await _firestore.collection('internships').doc(id).get();
-      return (doc['benefits'] as Map<String, dynamic>) ?? {};
-    } catch (e) {
-      throw Exception("Error fetching benefits: $e");
-    }
-  }
 
   //add a new interaction to the 'interactions' collection. This collections
   //in Firebase is used for example to keep track of the hiring.
@@ -524,7 +436,7 @@ class Internship {
     }
   }
 
-    //fetches applicants for the internship instance
+  //fetches applicants for the internship instance
   static Future<List<Map<String, String>>> fetchApplicants(String id) async {
     try {
       //retrieve the internship document from Firestore

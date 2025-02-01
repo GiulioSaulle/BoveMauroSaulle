@@ -205,36 +205,6 @@ class Student {
     }
   }
 
-  //add an experience to the CV
-  Future<void> addExperience(String experience) async {
-    try {
-      cv['experience'] = Set<String>.from(cv['experience'] ?? {})..add(experience);
-      await updateFirestore({'cv': cv});
-    } catch (e) {
-      throw Exception("Error adding experience: $e");
-    }
-  }
-
-  //add a skill to the CV
-  Future<void> addSkill(String skill) async {
-    try {
-      cv['skills'] = Set<String>.from(cv['skills'] ?? {})..add(skill);
-      await updateFirestore({'cv': cv});
-    } catch (e) {
-      throw Exception("Error adding skill: $e");
-    }
-  }
-
-  //add an attitude to the CV
-  Future<void> addAttitude(String attitude) async {
-    try {
-      cv['attitudes'] = Set<String>.from(cv['attitudes'] ?? {})..add(attitude);
-      await updateFirestore({'cv': cv});
-    } catch (e) {
-      throw Exception("Error adding attitude: $e");
-    }
-  }
-
   //fetches a student by a specific field and its value
   static Future<Student> getStudentByField(String fieldName, dynamic value) async {
     try {
@@ -289,36 +259,5 @@ class Student {
       print("Error marking message as read: $e");
       throw Exception("Could not mark message as read.");
     }
-  }
-
-  //mark as read a message (update the field on db)
-  Future<void> getCurrentEvaluation(String messageId) async {
-    try {
-
-    } catch (e) {
-      print("Error marking message as read: $e");
-      throw Exception("Could not mark message as read.");
-    }
-  }
-
-
-
-  //clear all data locally
-  void clearData() {
-    name = '';
-    surname = '';
-    email = '';
-    enrollmentYear = '';
-    webpage = '';
-    university = '';
-    phone = '';
-    bio = '';
-    cv = {
-      'experience': <String>{},
-      'skills': <String>{},
-      'attitudes': <String>{},
-      'curriculum': '',
-    };
-    print("Student data cleared");
   }
 }
