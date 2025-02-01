@@ -116,6 +116,7 @@ class _StudentDetailPageState extends State<StudentDetailPage> {
     );
   }
 
+  //view pdf
   void _viewPdf() async {
     try {
       //fetch student

@@ -14,6 +14,8 @@ import 'package:swe2/models/student.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'dart:typed_data';
 
+import 'details/student_details.dart';
+
 
 //this is used to modify cv by student
 class StudentCVPage extends StatefulWidget {
@@ -65,17 +67,15 @@ class _StudentCVPageState extends State<StudentCVPage> {
         _isLoading = true;
       });
 
-      Map<String, dynamic> updatedCV = {
-        'experience': _experiences,
-        'skills': _skills,
-        'attitudes': _attitudes,
-      };
-
       try {
         await FirebaseFirestore.instance
             .collection('student')
             .doc(widget.student.uid)
-            .update({'cv': updatedCV});
+            .update({
+          'cv.experience': _experiences,
+          'cv.skills': _skills,
+          'cv.attitudes': _attitudes,
+        });
 
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('CV updated successfully')),
@@ -93,58 +93,7 @@ class _StudentCVPageState extends State<StudentCVPage> {
   }
 
   //upload the cv from button
-  //THE MAXIMUM SIZE IS 1 MB
-  /*
-  Future<void> _uploadPDF() async {
-    setState(() {
-      _isLoading = true;
-    });
-
-    try {
-      //THIS WORKS ON ANDROID NOT IN WEB
-      FilePickerResult? result = await FilePicker.platform.pickFiles(
-        type: FileType.custom,
-        allowedExtensions: ['pdf'],
-        withData: true,
-      );
-
-      if (result != null) {
-        String? path = result.files.single.path;
-
-        if (path == null) return;
-
-        File file = File(path);
-        List<int> fileBytes = await file.readAsBytes();
-        String base64File = base64Encode(fileBytes);
-
-        await FirebaseFirestore.instance
-            .collection('student')
-            .doc(widget.student.uid)
-            .update({'cv.curriculum': base64File});
-
-        setState(() {
-          _cvMessage = "CV uploaded successfully!";
-        });
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("CV uploaded successfully!")),
-        );
-      }
-    } catch (e) {
-      print(e);
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Failed to upload CV: $e")),
-      );
-    } finally {
-      setState(() {
-        _isLoading = false;
-      });
-    }
-  }
-
-   */
-
+  //THE MAXIMUM SIZE IS
   Future<void> _uploadPDF() async {
     //open file picker
     FilePickerResult? result = await FilePicker.platform.pickFiles(
@@ -225,6 +174,11 @@ class _StudentCVPageState extends State<StudentCVPage> {
           'cv.curriculum': downloadURL,
         });
 
+        //update local
+        setState(() {
+          widget.student.cv['curriculum'] = downloadURL;
+        });
+
       } else {
         print("upload failed. Final state: ${snapshot.state}");
       }
@@ -232,6 +186,41 @@ class _StudentCVPageState extends State<StudentCVPage> {
       print("error during upload: $e");
     }
   }
+
+  //view pdf
+  void _viewPdf() async {
+    try {
+      //fetch student
+      Student? student =
+      await Student.getStudentByField('uid', widget.student.uid);
+
+      if (student != null) {
+        //get CV
+        final String? cvUrl = student.cv['curriculum'];
+        if (cvUrl != null && cvUrl.isNotEmpty) {
+          // go to pdf view screen
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => PdfViewerScreen(
+                pdfUrl: cvUrl,
+              ),
+            ),
+          );
+        } else {
+          throw Exception("No CV available for this student.");
+        }
+      } else {
+        throw Exception("Student not found.");
+      }
+    } catch (e) {
+      print("Error fetching CV URL: $e");
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Error loading CV: $e")),
+      );
+    }
+  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -364,6 +353,29 @@ class _StudentCVPageState extends State<StudentCVPage> {
                                 child: const Text("Upload PDF\n Curriculum"),
                               ),
                             ),
+                            // PDF view
+                            Flexible(
+                              child:ElevatedButton(
+                                onPressed: () {
+                                  if (widget.student.cv['curriculum'] != null &&
+                                      widget.student.cv['curriculum'].isNotEmpty &&
+                                      widget.student.cv['curriculum'] != " ") {
+                                    _viewPdf();
+                                  } else {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                          content: Text(
+                                              'No CV available for this student.')),
+                                    );
+                                  }
+                                },
+                                child: const Text(
+                                  'View CV',
+                                  style: TextStyle(
+                                      fontSize: 18, color: Colors.white),
+                                ),
+                              ),
+                            ),
                             // Save Button
                             Flexible(
                               child: ElevatedButton(
@@ -382,7 +394,7 @@ class _StudentCVPageState extends State<StudentCVPage> {
                                 Text(
                                   _cvMessage!,
                                   style: const TextStyle(color: Colors.green),
-                                  maxLines: 2, // Allow 2 lines if needed
+                                  maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                 ),
                               ],
