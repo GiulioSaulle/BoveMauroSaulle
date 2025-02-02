@@ -95,6 +95,7 @@
         <ul>
         <li><strong>Implementation code</strong>: is in the branch implementation</li>
         <li><strong>Web release</strong>: https://sandc-a6d1a.firebaseapp.com/</li>
+        <li><strong>APK release</strong>: https://drive.google.com/drive/folders/174w064O7yhxd7XKbj5u1hI-9-Se1PTPr?usp=drive_link</li>
         </ul>
     </p>
       <h2>License</h2>
